@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
+#[ORM\Table(name: "employees")]
 class Employee
 {
     #[ORM\Id]
@@ -26,7 +27,8 @@ class Employee
     private ?string $position = null;
 
     #[ORM\ManyToOne(inversedBy: 'employees')]
-    private ?Branch $branch_id = null;
+    #[ORM\JoinColumn(name: "branch_id", referencedColumnName: "id", nullable: false)]
+    private ?Branch $branch = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $hire_date = null;
@@ -34,7 +36,7 @@ class Employee
     /**
      * @var Collection<int, Rent>
      */
-    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'employee_id')]
+    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'employee')]
     private Collection $rents;
 
     public function __construct()
@@ -55,7 +57,6 @@ class Employee
     public function setFirstName(string $first_name): static
     {
         $this->first_name = $first_name;
-
         return $this;
     }
 
@@ -67,7 +68,6 @@ class Employee
     public function setLastName(string $last_name): static
     {
         $this->last_name = $last_name;
-
         return $this;
     }
 
@@ -79,19 +79,17 @@ class Employee
     public function setPosition(string $position): static
     {
         $this->position = $position;
-
         return $this;
     }
 
-    public function getBranchId(): ?Branch
+    public function getBranch(): ?Branch
     {
-        return $this->branch_id;
+        return $this->branch;
     }
 
-    public function setBranchId(?Branch $branch_id): static
+    public function setBranch(?Branch $branch): static
     {
-        $this->branch_id = $branch_id;
-
+        $this->branch = $branch;
         return $this;
     }
 
@@ -103,7 +101,6 @@ class Employee
     public function setHireDate(\DateTime $hire_date): static
     {
         $this->hire_date = $hire_date;
-
         return $this;
     }
 
@@ -119,7 +116,7 @@ class Employee
     {
         if (!$this->rents->contains($rent)) {
             $this->rents->add($rent);
-            $rent->setEmployeeId($this);
+            $rent->setEmployee($this);
         }
 
         return $this;
@@ -128,9 +125,8 @@ class Employee
     public function removeRent(Rent $rent): static
     {
         if ($this->rents->removeElement($rent)) {
-            // set the owning side to null (unless already changed)
-            if ($rent->getEmployeeId() === $this) {
-                $rent->setEmployeeId(null);
+            if ($rent->getEmployee() === $this) {
+                $rent->setEmployee(null);
             }
         }
 

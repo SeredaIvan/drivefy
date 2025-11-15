@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
+#[ORM\Table(name: "payments")]
 class Payment
 {
     #[ORM\Id]
@@ -15,7 +16,8 @@ class Payment
     private ?int $id = null;
 
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Rent $rent_id = null;
+    #[ORM\JoinColumn(name: "rent_id", referencedColumnName: "id", nullable: false)]
+    private ?Rent $rent = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $payment_date = null;
@@ -31,15 +33,14 @@ class Payment
         return $this->id;
     }
 
-    public function getRentId(): ?Rent
+    public function getRent(): ?Rent
     {
-        return $this->rent_id;
+        return $this->rent;
     }
 
-    public function setRentId(?Rent $rent_id): static
+    public function setRent(?Rent $rent): static
     {
-        $this->rent_id = $rent_id;
-
+        $this->rent = $rent;
         return $this;
     }
 
@@ -51,7 +52,6 @@ class Payment
     public function setPaymentDate(\DateTime $payment_date): static
     {
         $this->payment_date = $payment_date;
-
         return $this;
     }
 
@@ -63,7 +63,6 @@ class Payment
     public function setAmount(string $amount): static
     {
         $this->amount = $amount;
-
         return $this;
     }
 
@@ -75,7 +74,6 @@ class Payment
     public function setMethod(\PaymentEnum $method): static
     {
         $this->method = $method;
-
         return $this;
     }
 }

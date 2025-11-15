@@ -10,6 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: RentRepository::class)]
+#[ORM\Table(name: "rents")]
 class Rent
 {
     #[ORM\Id]
@@ -18,13 +19,16 @@ class Rent
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    private ?Client $client_id = null;
+    #[ORM\JoinColumn(name: "client_id", referencedColumnName: "id", nullable: false)]
+    private ?Client $client = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    private ?Car $car_id = null;
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    private ?Car $car = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    private ?Employee $employee_id = null;
+    #[ORM\JoinColumn(name: "employee_id", referencedColumnName: "id", nullable: false)]
+    private ?Employee $employee = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $start_date = null;
@@ -41,7 +45,7 @@ class Rent
     /**
      * @var Collection<int, Fine>
      */
-    #[ORM\OneToMany(targetEntity: Fine::class, mappedBy: 'rent_id')]
+    #[ORM\OneToMany(targetEntity: Fine::class, mappedBy: 'rent')]
     private Collection $fines;
 
     public function __construct()
@@ -54,39 +58,36 @@ class Rent
         return $this->id;
     }
 
-    public function getClientId(): ?Client
+    public function getClient(): ?Client
     {
-        return $this->client_id;
+        return $this->client;
     }
 
-    public function setClientId(?Client $client_id): static
+    public function setClient(?Client $client): static
     {
-        $this->client_id = $client_id;
-
+        $this->client = $client;
         return $this;
     }
 
-    public function getCarId(): ?Car
+    public function getCar(): ?Car
     {
-        return $this->car_id;
+        return $this->car;
     }
 
-    public function setCarId(?Car $car_id): static
+    public function setCar(?Car $car): static
     {
-        $this->car_id = $car_id;
-
+        $this->car = $car;
         return $this;
     }
 
-    public function getEmployeeId(): ?Employee
+    public function getEmployee(): ?Employee
     {
-        return $this->employee_id;
+        return $this->employee;
     }
 
-    public function setEmployeeId(?Employee $employee_id): static
+    public function setEmployee(?Employee $employee): static
     {
-        $this->employee_id = $employee_id;
-
+        $this->employee = $employee;
         return $this;
     }
 
@@ -98,7 +99,6 @@ class Rent
     public function setStartDate(\DateTime $start_date): static
     {
         $this->start_date = $start_date;
-
         return $this;
     }
 
@@ -110,7 +110,6 @@ class Rent
     public function setEndDate(\DateTime $end_date): static
     {
         $this->end_date = $end_date;
-
         return $this;
     }
 
@@ -122,7 +121,6 @@ class Rent
     public function setTotalAmount(string $total_amount): static
     {
         $this->total_amount = $total_amount;
-
         return $this;
     }
 
@@ -134,7 +132,6 @@ class Rent
     public function setStatus(RentStatus $status): static
     {
         $this->status = $status;
-
         return $this;
     }
 
@@ -150,21 +147,18 @@ class Rent
     {
         if (!$this->fines->contains($fine)) {
             $this->fines->add($fine);
-            $fine->setRentId($this);
+            $fine->setRent($this);
         }
-
         return $this;
     }
 
     public function removeFine(Fine $fine): static
     {
         if ($this->fines->removeElement($fine)) {
-            // set the owning side to null (unless already changed)
-            if ($fine->getRentId() === $this) {
-                $fine->setRentId(null);
+            if ($fine->getRent() === $this) {
+                $fine->setRent(null);
             }
         }
-
         return $this;
     }
 }

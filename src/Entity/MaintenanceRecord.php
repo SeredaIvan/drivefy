@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MaintenanceRecordRepository::class)]
+#[ORM\Table(name: "maintenance_records")]
 class MaintenanceRecord
 {
     #[ORM\Id]
@@ -15,7 +16,8 @@ class MaintenanceRecord
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'maintenanceRecords')]
-    private ?Car $car_id = null;
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    private ?Car $car = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date = null;
@@ -31,15 +33,14 @@ class MaintenanceRecord
         return $this->id;
     }
 
-    public function getCarId(): ?Car
+    public function getCar(): ?Car
     {
-        return $this->car_id;
+        return $this->car;
     }
 
-    public function setCarId(?Car $car_id): static
+    public function setCar(?Car $car): static
     {
-        $this->car_id = $car_id;
-
+        $this->car = $car;
         return $this;
     }
 
@@ -51,7 +52,6 @@ class MaintenanceRecord
     public function setDate(\DateTime $date): static
     {
         $this->date = $date;
-
         return $this;
     }
 
@@ -63,7 +63,6 @@ class MaintenanceRecord
     public function setDescription(string $description): static
     {
         $this->description = $description;
-
         return $this;
     }
 
@@ -75,7 +74,6 @@ class MaintenanceRecord
     public function setCost(string $cost): static
     {
         $this->cost = $cost;
-
         return $this;
     }
 }

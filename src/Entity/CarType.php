@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CarTypeRepository::class)]
+#[ORM\Table(name: "car_types")]
 class CarType
 {
     #[ORM\Id]
