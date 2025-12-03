@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Branch;
 use App\Service\BranchService;
 use App\Validator\BranchValidator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -63,7 +64,7 @@ class BranchController extends AbstractController
         );
 
         return $this->json(
-            ['data' => $this->serializeBranch($branch)],
+            ['id' => $branch->getId()],
             Response::HTTP_CREATED
         );
     }
@@ -94,10 +95,9 @@ class BranchController extends AbstractController
             $branch,
             $data['name'] ?? null,
             $data['address'] ?? null,
-            $data['phone'] ?? null
         );
 
-        return $this->json(['data' => $this->serializeBranch($branch)]);
+        return $this->json(['id' => $branch->getId()]);
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
@@ -118,13 +118,12 @@ class BranchController extends AbstractController
         return $this->json(null, Response::HTTP_NO_CONTENT);
     }
 
-    private function serializeBranch($branch): array
+    private function serializeBranch(Branch $branch): array
     {
         return [
             'id' => $branch->getId(),
             'name' => $branch->getName(),
-            'address' => $branch->getAddress(),
-            'phone' => $branch->getPhone()
+            'address' => $branch->getAddress()
         ];
     }
 }

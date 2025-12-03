@@ -40,6 +40,7 @@ class Rent
     private ?string $total_amount = null;
 
     #[ORM\Column(enumType: RentStatus::class)]
+
     private ?RentStatus $status = null;
 
     /**
@@ -47,7 +48,11 @@ class Rent
      */
     #[ORM\OneToMany(targetEntity: Fine::class, mappedBy: 'rent')]
     private Collection $fines;
-
+    /**
+     * @var Collection<int, Payment>
+     */
+    #[ORM\OneToOne(targetEntity: Payment::class, mappedBy: 'rent', cascade: ['persist', 'remove'])]
+    private ?Payment $payment = null;
     public function __construct()
     {
         $this->fines = new ArrayCollection();
@@ -159,6 +164,21 @@ class Rent
                 $fine->setRent(null);
             }
         }
+        return $this;
+    }
+    public function getPayment(): ?Payment
+    {
+        return $this->payment;
+    }
+
+    public function setPayment(?Payment $payment): static
+    {
+        $this->payment = $payment;
+
+        if ($payment && $payment->getRent() !== $this) {
+            $payment->setRent($this);
+        }
+
         return $this;
     }
 }

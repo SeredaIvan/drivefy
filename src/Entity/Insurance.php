@@ -15,7 +15,7 @@ class Insurance
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'insurance', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
     private ?Car $car = null;
 
@@ -27,6 +27,10 @@ class Insurance
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $expiry_date = null;
+    /**
+     * @var Insurance|null
+     */
+
 
     public function getId(): ?int
     {
@@ -76,4 +80,5 @@ class Insurance
         $this->expiry_date = $expiry_date;
         return $this;
     }
+
 }

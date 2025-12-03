@@ -53,7 +53,7 @@ class Car
     /**
      * @var Collection<int, MaintenanceRecord>
      */
-    #[ORM\OneToMany(targetEntity: MaintenanceRecord::class, mappedBy: 'car')]
+    #[ORM\OneToMany(targetEntity: MaintenanceRecord::class, mappedBy: 'car', cascade: ['remove'], orphanRemoval: true)]
     private Collection $maintenanceRecords;
 
     /**
@@ -61,6 +61,10 @@ class Car
      */
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'car')]
     private Collection $reviews;
+    #[ORM\OneToOne(mappedBy: 'car', targetEntity: Insurance::class, cascade: ['remove'], orphanRemoval: true)]
+    private ?Insurance $insurance = null;
+
+
 
     public function __construct()
     {
@@ -68,10 +72,6 @@ class Car
         $this->maintenanceRecords = new ArrayCollection();
         $this->reviews = new ArrayCollection();
     }
-
-    // -------------------------
-    // Getters & Setters
-    // -------------------------
 
     public function getId(): ?int
     {
@@ -255,4 +255,18 @@ class Car
 
         return $this;
     }
+    public function getInsurance(): ?Insurance
+    {
+        return $this->insurance;
+    }
+
+    public function setInsurance(?Insurance $insurance): static
+    {
+        $this->insurance = $insurance;
+        if ($insurance && $insurance->getCar() !== $this) {
+            $insurance->setCar($this);
+        }
+        return $this;
+    }
+
 }

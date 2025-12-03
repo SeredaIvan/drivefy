@@ -9,8 +9,7 @@ class BranchValidator
 {
     public function __construct(
         private BranchRepository $branchRepository
-    ) {
-    }
+    ) {}
 
     public function validate(
         string $name,
@@ -34,10 +33,8 @@ class BranchValidator
 
         if (empty(trim($phone))) {
             $errors['phone'] = 'Телефон не може бути порожнім';
-        } elseif (strlen($phone) > 20) {
-            $errors['phone'] = 'Телефон не може бути довшим за 20 символів';
-        } elseif (!preg_match('/^[\d\s\+\-\(\)]+$/', $phone)) {
-            $errors['phone'] = 'Телефон має неправильний формат';
+        } elseif (!preg_match('/^\+?[0-9\s\-]{7,20}$/', $phone)) {
+            $errors['phone'] = 'Некоректний формат телефону';
         }
 
         return $errors;

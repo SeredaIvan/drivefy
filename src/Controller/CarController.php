@@ -21,28 +21,22 @@ class CarController extends AbstractController
         private CarService $carService,
         private CarValidator $carValidator,
         private EntityManagerInterface $entityManager
-    ) {
-    }
+    ) {}
 
     #[Route('', methods: ['GET'])]
     public function index(): JsonResponse
     {
         $cars = $this->carService->getAllCars();
-
-        return $this->json([
-            'data' => array_map(fn($car) => $this->serializeCar($car), $cars)
-        ]);
+        return $this->json(['data' => array_map(fn($car) => $this->serializeCar($car), $cars)]);
     }
 
     #[Route('/{id}', methods: ['GET'])]
     public function show(int $id): JsonResponse
     {
         $car = $this->carService->getCarById($id);
-
         if (!$car) {
             return $this->json(['error' => 'Автомобіль не знайдено'], Response::HTTP_NOT_FOUND);
         }
-
         return $this->json(['data' => $this->serializeCar($car)]);
     }
 
@@ -50,7 +44,6 @@ class CarController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
         $errors = $this->carValidator->validate(
             $data['brand'] ?? '',
             $data['model'] ?? '',
@@ -58,23 +51,18 @@ class CarController extends AbstractController
             $data['licensePlate'] ?? '',
             $data['dailyPrice'] ?? ''
         );
-
         if (!empty($errors)) {
             return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
         }
-
         $type = $this->entityManager->getRepository(CarType::class)->find($data['typeId'] ?? 0);
         if (!$type) {
             return $this->json(['error' => 'Тип автомобіля не знайдено'], Response::HTTP_BAD_REQUEST);
         }
-
         $branch = $this->entityManager->getRepository(Branch::class)->find($data['branchId'] ?? 0);
         if (!$branch) {
             return $this->json(['error' => 'Філію не знайдено'], Response::HTTP_BAD_REQUEST);
         }
-
         $status = isset($data['status']) ? CarStatus::from($data['status']) : CarStatus::AVAILABLE;
-
         $car = $this->carService->createCar(
             $data['brand'],
             $data['model'],
@@ -85,24 +73,17 @@ class CarController extends AbstractController
             $data['dailyPrice'],
             $status
         );
-
-        return $this->json(
-            ['data' => $this->serializeCar($car)],
-            Response::HTTP_CREATED
-        );
+        return $this->json(['id' => $car->getId()], Response::HTTP_CREATED);
     }
 
-    #[Route('/{id}', methods: ['PUT'])]
+    #[Route('/{id}', methods: ['PUT', 'PATCH'])]
     public function update(int $id, Request $request): JsonResponse
     {
         $car = $this->carService->getCarById($id);
-
         if (!$car) {
             return $this->json(['error' => 'Автомобіль не знайдено'], Response::HTTP_NOT_FOUND);
         }
-
         $data = json_decode($request->getContent(), true);
-
         $errors = $this->carValidator->validate(
             $data['brand'] ?? $car->getBrand(),
             $data['model'] ?? $car->getModel(),
@@ -111,29 +92,16 @@ class CarController extends AbstractController
             $data['dailyPrice'] ?? $car->getDailyPrice(),
             $car
         );
-
         if (!empty($errors)) {
             return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
         }
-
-        $type = null;
-        if (isset($data['typeId'])) {
-            $type = $this->entityManager->getRepository(CarType::class)->find($data['typeId']);
-            if (!$type) {
-                return $this->json(['error' => 'Тип автомобіля не знайдено'], Response::HTTP_BAD_REQUEST);
-            }
-        }
-
-        $branch = null;
-        if (isset($data['branchId'])) {
-            $branch = $this->entityManager->getRepository(Branch::class)->find($data['branchId']);
-            if (!$branch) {
-                return $this->json(['error' => 'Філію не знайдено'], Response::HTTP_BAD_REQUEST);
-            }
-        }
-
+        $type = $data['typeId'] ?? null
+            ? $this->entityManager->getRepository(CarType::class)->find($data['typeId'])
+            : null;
+        $branch = $data['branchId'] ?? null
+            ? $this->entityManager->getRepository(Branch::class)->find($data['branchId'])
+            : null;
         $status = isset($data['status']) ? CarStatus::from($data['status']) : null;
-
         $car = $this->carService->updateCar(
             $car,
             $data['brand'] ?? null,
@@ -145,21 +113,17 @@ class CarController extends AbstractController
             $data['dailyPrice'] ?? null,
             $status
         );
-
-        return $this->json(['data' => $this->serializeCar($car)]);
+        return $this->json(['id' => $car->getId()]);
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
     public function delete(int $id): JsonResponse
     {
         $car = $this->carService->getCarById($id);
-
         if (!$car) {
             return $this->json(['error' => 'Автомобіль не знайдено'], Response::HTTP_NOT_FOUND);
         }
-
         $this->carService->deleteCar($car);
-
         return $this->json(null, Response::HTTP_NO_CONTENT);
     }
 
@@ -179,7 +143,8 @@ class CarController extends AbstractController
             ],
             'branch' => [
                 'id' => $car->getBranch()->getId(),
-                'name' => $car->getBranch()->getName()
+                'name' => $car->getBranch()->getName(),
+                'address' => $car->getBranch()->getAddress(),
             ]
         ];
     }

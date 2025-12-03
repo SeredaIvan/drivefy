@@ -11,13 +11,12 @@ class BranchService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private BranchRepository $branchRepository
-    ) {
-    }
+    ) {}
 
     public function createBranch(
         string $name,
         string $address,
-        string $phone
+        string $phone,
     ): Branch {
         $branch = new Branch();
         $branch->setName($name)
@@ -34,7 +33,7 @@ class BranchService
         Branch $branch,
         ?string $name = null,
         ?string $address = null,
-        ?string $phone = null
+        ?string $phone = null,
     ): Branch {
         if ($name !== null) {
             $branch->setName($name);
@@ -57,12 +56,8 @@ class BranchService
             throw new \RuntimeException('Неможливо видалити філію, яка має співробітників');
         }
 
-        try {
-            $this->entityManager->remove($branch);
-            $this->entityManager->flush();
-        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
-            throw new \RuntimeException('Неможливо видалити філію, до неї прив\'язані інші записи');
-        }
+        $this->entityManager->remove($branch);
+        $this->entityManager->flush();
     }
 
     public function getBranchById(int $id): ?Branch

@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Enum;
+
 enum PaymentEnum:string
 {
     case CARD= 'card';

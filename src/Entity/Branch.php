@@ -6,6 +6,7 @@ use App\Repository\BranchRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: BranchRepository::class)]
 #[ORM\Table(name: "branches")]
@@ -14,21 +15,23 @@ class Branch
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['branch:list', 'branch:item'])]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255)]
+    #[Groups(['branch:list', 'branch:item'])]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['branch:item'])]
     private ?string $address = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['branch:item'])]
     private ?string $phone = null;
 
-    /**
-     * @var Collection<int, Employee>
-     */
-    #[ORM\OneToMany(targetEntity: Employee::class, mappedBy: 'branch')]
+    #[ORM\OneToMany(mappedBy: 'branch', targetEntity: Employee::class)]
+    #[Groups(['branch:item'])]
     private Collection $employees;
 
     public function __construct()
@@ -74,9 +77,6 @@ class Branch
         return $this;
     }
 
-    /**
-     * @return Collection<int, Employee>
-     */
     public function getEmployees(): Collection
     {
         return $this->employees;

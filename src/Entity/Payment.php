@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\PaymentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Enum\PaymentEnum;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\Table(name: "payments")]
@@ -25,8 +26,8 @@ class Payment
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0)]
     private ?string $amount = null;
 
-    #[ORM\Column(enumType: \PaymentEnum::class)]
-    private ?\PaymentEnum $method = null;
+    #[ORM\Column(enumType: PaymentEnum::class)]
+    private ?PaymentEnum $method = null;
 
     public function getId(): ?int
     {
@@ -66,12 +67,12 @@ class Payment
         return $this;
     }
 
-    public function getMethod(): ?\PaymentEnum
+    public function getMethod(): ?PaymentEnum
     {
         return $this->method;
     }
 
-    public function setMethod(\PaymentEnum $method): static
+    public function setMethod(PaymentEnum $method): static
     {
         $this->method = $method;
         return $this;
