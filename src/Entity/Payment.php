@@ -5,8 +5,10 @@ namespace App\Entity;
 use App\Repository\PaymentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Enum\PaymentEnum;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
+#[ORM\Table(name: "payments")]
 class Payment
 {
     #[ORM\Id]
@@ -15,7 +17,8 @@ class Payment
     private ?int $id = null;
 
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Rent $rent_id = null;
+    #[ORM\JoinColumn(name: "rent_id", referencedColumnName: "id", nullable: false)]
+    private ?Rent $rent = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $payment_date = null;
@@ -23,23 +26,22 @@ class Payment
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0)]
     private ?string $amount = null;
 
-    #[ORM\Column(enumType: \PaymentEnum::class)]
-    private ?\PaymentEnum $method = null;
+    #[ORM\Column(enumType: PaymentEnum::class)]
+    private ?PaymentEnum $method = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getRentId(): ?Rent
+    public function getRent(): ?Rent
     {
-        return $this->rent_id;
+        return $this->rent;
     }
 
-    public function setRentId(?Rent $rent_id): static
+    public function setRent(?Rent $rent): static
     {
-        $this->rent_id = $rent_id;
-
+        $this->rent = $rent;
         return $this;
     }
 
@@ -51,7 +53,6 @@ class Payment
     public function setPaymentDate(\DateTime $payment_date): static
     {
         $this->payment_date = $payment_date;
-
         return $this;
     }
 
@@ -63,19 +64,17 @@ class Payment
     public function setAmount(string $amount): static
     {
         $this->amount = $amount;
-
         return $this;
     }
 
-    public function getMethod(): ?\PaymentEnum
+    public function getMethod(): ?PaymentEnum
     {
         return $this->method;
     }
 
-    public function setMethod(\PaymentEnum $method): static
+    public function setMethod(PaymentEnum $method): static
     {
         $this->method = $method;
-
         return $this;
     }
 }

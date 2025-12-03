@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
+#[ORM\Table(name: "reviews")]
 class Review
 {
     #[ORM\Id]
@@ -15,10 +16,12 @@ class Review
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'reviews')]
-    private ?Client $client_id = null;
+    #[ORM\JoinColumn(name: "client_id", referencedColumnName: "id", nullable: false)]
+    private ?Client $client = null;
 
     #[ORM\ManyToOne(inversedBy: 'reviews')]
-    private ?Car $car_id = null;
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    private ?Car $car = null;
 
     #[ORM\Column]
     private ?int $rating = null;
@@ -34,27 +37,25 @@ class Review
         return $this->id;
     }
 
-    public function getClientId(): ?Client
+    public function getClient(): ?Client
     {
-        return $this->client_id;
+        return $this->client;
     }
 
-    public function setClientId(?Client $client_id): static
+    public function setClient(?Client $client): static
     {
-        $this->client_id = $client_id;
-
+        $this->client = $client;
         return $this;
     }
 
-    public function getCarId(): ?Car
+    public function getCar(): ?Car
     {
-        return $this->car_id;
+        return $this->car;
     }
 
-    public function setCarId(?Car $car_id): static
+    public function setCar(?Car $car): static
     {
-        $this->car_id = $car_id;
-
+        $this->car = $car;
         return $this;
     }
 
@@ -66,7 +67,6 @@ class Review
     public function setRating(int $rating): static
     {
         $this->rating = $rating;
-
         return $this;
     }
 
@@ -78,7 +78,6 @@ class Review
     public function setComment(string $comment): static
     {
         $this->comment = $comment;
-
         return $this;
     }
 
@@ -90,7 +89,6 @@ class Review
     public function setDate(\DateTime $date): static
     {
         $this->date = $date;
-
         return $this;
     }
 }

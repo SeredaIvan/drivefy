@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: FineRepository::class)]
+#[ORM\Table(name: "fines")]
 class Fine
 {
     #[ORM\Id]
@@ -15,10 +16,11 @@ class Fine
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'fines')]
-    private ?Rent $rent_id = null;
+    #[ORM\JoinColumn(name: "rent_id", referencedColumnName: "id", nullable: false)]
+    private ?Rent $rent = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    private ?string $desctription = null;
+    private ?string $description = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0)]
     private ?string $amount = null;
@@ -28,27 +30,25 @@ class Fine
         return $this->id;
     }
 
-    public function getRentId(): ?Rent
+    public function getRent(): ?Rent
     {
-        return $this->rent_id;
+        return $this->rent;
     }
 
-    public function setRentId(?Rent $rent_id): static
+    public function setRent(?Rent $rent): static
     {
-        $this->rent_id = $rent_id;
-
+        $this->rent = $rent;
         return $this;
     }
 
-    public function getDesctription(): ?string
+    public function getDescription(): ?string
     {
-        return $this->desctription;
+        return $this->description;
     }
 
-    public function setDesctription(string $desctription): static
+    public function setDescription(string $description): static
     {
-        $this->desctription = $desctription;
-
+        $this->description = $description;
         return $this;
     }
 
@@ -60,7 +60,6 @@ class Fine
     public function setAmount(string $amount): static
     {
         $this->amount = $amount;
-
         return $this;
     }
 }

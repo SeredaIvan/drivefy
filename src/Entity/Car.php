@@ -10,6 +10,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CarRepository::class)]
+#[ORM\Table(name: "cars")]
 class Car
 {
     #[ORM\Id]
@@ -46,20 +47,24 @@ class Car
     /**
      * @var Collection<int, Rent>
      */
-    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'car_id')]
+    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'car')]
     private Collection $rents;
 
     /**
      * @var Collection<int, MaintenanceRecord>
      */
-    #[ORM\OneToMany(targetEntity: MaintenanceRecord::class, mappedBy: 'car_id')]
+    #[ORM\OneToMany(targetEntity: MaintenanceRecord::class, mappedBy: 'car', cascade: ['remove'], orphanRemoval: true)]
     private Collection $maintenanceRecords;
 
     /**
      * @var Collection<int, Review>
      */
-    #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'car_id')]
+    #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'car')]
     private Collection $reviews;
+    #[ORM\OneToOne(mappedBy: 'car', targetEntity: Insurance::class, cascade: ['remove'], orphanRemoval: true)]
+    private ?Insurance $insurance = null;
+
+
 
     public function __construct()
     {
@@ -67,10 +72,6 @@ class Car
         $this->maintenanceRecords = new ArrayCollection();
         $this->reviews = new ArrayCollection();
     }
-
-    // -------------------------
-    // Getters & Setters
-    // -------------------------
 
     public function getId(): ?int
     {
@@ -177,7 +178,7 @@ class Car
     {
         if (!$this->rents->contains($rent)) {
             $this->rents->add($rent);
-            $rent->setCarId($this);
+            $rent->setCar($this);
         }
 
         return $this;
@@ -187,8 +188,8 @@ class Car
     {
         if ($this->rents->removeElement($rent)) {
             // set the owning side to null (unless already changed)
-            if ($rent->getCarId() === $this) {
-                $rent->setCarId(null);
+            if ($rent->getCar() === $this) {
+                $rent->setCar(null);
             }
         }
 
@@ -207,7 +208,7 @@ class Car
     {
         if (!$this->maintenanceRecords->contains($maintenanceRecord)) {
             $this->maintenanceRecords->add($maintenanceRecord);
-            $maintenanceRecord->setCarId($this);
+            $maintenanceRecord->setCar($this);
         }
 
         return $this;
@@ -217,8 +218,8 @@ class Car
     {
         if ($this->maintenanceRecords->removeElement($maintenanceRecord)) {
             // set the owning side to null (unless already changed)
-            if ($maintenanceRecord->getCarId() === $this) {
-                $maintenanceRecord->setCarId(null);
+            if ($maintenanceRecord->getCar() === $this) {
+                $maintenanceRecord->setCar(null);
             }
         }
 
@@ -237,7 +238,7 @@ class Car
     {
         if (!$this->reviews->contains($review)) {
             $this->reviews->add($review);
-            $review->setCarId($this);
+            $review->setCar($this);
         }
 
         return $this;
@@ -247,11 +248,25 @@ class Car
     {
         if ($this->reviews->removeElement($review)) {
             // set the owning side to null (unless already changed)
-            if ($review->getCarId() === $this) {
-                $review->setCarId(null);
+            if ($review->getCar() === $this) {
+                $review->setCar(null);
             }
         }
 
         return $this;
     }
+    public function getInsurance(): ?Insurance
+    {
+        return $this->insurance;
+    }
+
+    public function setInsurance(?Insurance $insurance): static
+    {
+        $this->insurance = $insurance;
+        if ($insurance && $insurance->getCar() !== $this) {
+            $insurance->setCar($this);
+        }
+        return $this;
+    }
+
 }

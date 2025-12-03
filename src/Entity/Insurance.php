@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: InsuranceRepository::class)]
+#[ORM\Table(name: "insurances")]
 class Insurance
 {
     #[ORM\Id]
@@ -14,8 +15,9 @@ class Insurance
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Car $car_id = null;
+    #[ORM\OneToOne(inversedBy: 'insurance', cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    private ?Car $car = null;
 
     #[ORM\Column(length: 100)]
     private ?string $company_name = null;
@@ -25,21 +27,24 @@ class Insurance
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $expiry_date = null;
+    /**
+     * @var Insurance|null
+     */
+
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCarId(): ?Car
+    public function getCar(): ?Car
     {
-        return $this->car_id;
+        return $this->car;
     }
 
-    public function setCarId(?Car $car_id): static
+    public function setCar(?Car $car): static
     {
-        $this->car_id = $car_id;
-
+        $this->car = $car;
         return $this;
     }
 
@@ -51,7 +56,6 @@ class Insurance
     public function setCompanyName(string $company_name): static
     {
         $this->company_name = $company_name;
-
         return $this;
     }
 
@@ -63,7 +67,6 @@ class Insurance
     public function setPolicyNumber(string $policy_number): static
     {
         $this->policy_number = $policy_number;
-
         return $this;
     }
 
@@ -75,7 +78,7 @@ class Insurance
     public function setExpiryDate(\DateTime $expiry_date): static
     {
         $this->expiry_date = $expiry_date;
-
         return $this;
     }
+
 }

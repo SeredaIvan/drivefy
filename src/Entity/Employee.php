@@ -3,12 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\EmployeeRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
+#[ORM\Table(name: "employees")]
 class Employee
 {
     #[ORM\Id]
@@ -17,30 +15,20 @@ class Employee
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $first_name = null;
+    private ?string $firstName = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $last_name = null;
+    private ?string $lastName = null;
 
     #[ORM\Column(length: 50)]
     private ?string $position = null;
 
     #[ORM\ManyToOne(inversedBy: 'employees')]
-    private ?Branch $branch_id = null;
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Branch $branch = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $hire_date = null;
-
-    /**
-     * @var Collection<int, Rent>
-     */
-    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'employee_id')]
-    private Collection $rents;
-
-    public function __construct()
-    {
-        $this->rents = new ArrayCollection();
-    }
+    #[ORM\Column(type: 'date')]
+    private ?\DateTimeInterface $hireDate = null;
 
     public function getId(): ?int
     {
@@ -49,25 +37,23 @@ class Employee
 
     public function getFirstName(): ?string
     {
-        return $this->first_name;
+        return $this->firstName;
     }
 
-    public function setFirstName(string $first_name): static
+    public function setFirstName(string $firstName): static
     {
-        $this->first_name = $first_name;
-
+        $this->firstName = $firstName;
         return $this;
     }
 
     public function getLastName(): ?string
     {
-        return $this->last_name;
+        return $this->lastName;
     }
 
-    public function setLastName(string $last_name): static
+    public function setLastName(string $lastName): static
     {
-        $this->last_name = $last_name;
-
+        $this->lastName = $lastName;
         return $this;
     }
 
@@ -79,61 +65,28 @@ class Employee
     public function setPosition(string $position): static
     {
         $this->position = $position;
-
         return $this;
     }
 
-    public function getBranchId(): ?Branch
+    public function getBranch(): ?Branch
     {
-        return $this->branch_id;
+        return $this->branch;
     }
 
-    public function setBranchId(?Branch $branch_id): static
+    public function setBranch(?Branch $branch): static
     {
-        $this->branch_id = $branch_id;
-
+        $this->branch = $branch;
         return $this;
     }
 
-    public function getHireDate(): ?\DateTime
+    public function getHireDate(): ?\DateTimeInterface
     {
-        return $this->hire_date;
+        return $this->hireDate;
     }
 
-    public function setHireDate(\DateTime $hire_date): static
+    public function setHireDate(\DateTimeInterface $hireDate): static
     {
-        $this->hire_date = $hire_date;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Rent>
-     */
-    public function getRents(): Collection
-    {
-        return $this->rents;
-    }
-
-    public function addRent(Rent $rent): static
-    {
-        if (!$this->rents->contains($rent)) {
-            $this->rents->add($rent);
-            $rent->setEmployeeId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRent(Rent $rent): static
-    {
-        if ($this->rents->removeElement($rent)) {
-            // set the owning side to null (unless already changed)
-            if ($rent->getEmployeeId() === $this) {
-                $rent->setEmployeeId(null);
-            }
-        }
-
+        $this->hireDate = $hireDate;
         return $this;
     }
 }

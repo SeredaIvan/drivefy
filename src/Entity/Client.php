@@ -8,12 +8,16 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
+#[ORM\Table(name: "clients")]
 class Client
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $first_name = null;
 
     #[ORM\Column(length: 50)]
     private ?string $last_name = null;
@@ -33,13 +37,13 @@ class Client
     /**
      * @var Collection<int, Rent>
      */
-    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'client_id')]
+    #[ORM\OneToMany(targetEntity: Rent::class, mappedBy: 'client')]
     private Collection $rents;
 
     /**
      * @var Collection<int, Review>
      */
-    #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'client_id')]
+    #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'client')]
     private Collection $reviews;
 
     public function __construct()
@@ -53,6 +57,17 @@ class Client
         return $this->id;
     }
 
+    public function getFirstName(): ?string
+    {
+        return $this->first_name;
+    }
+
+    public function setFirstName(string $first_name): static
+    {
+        $this->first_name = $first_name;
+        return $this;
+    }
+
     public function getLastName(): ?string
     {
         return $this->last_name;
@@ -61,7 +76,6 @@ class Client
     public function setLastName(string $last_name): static
     {
         $this->last_name = $last_name;
-
         return $this;
     }
 
@@ -73,7 +87,6 @@ class Client
     public function setPhone(string $phone): static
     {
         $this->phone = $phone;
-
         return $this;
     }
 
@@ -85,7 +98,6 @@ class Client
     public function setEmail(string $email): static
     {
         $this->email = $email;
-
         return $this;
     }
 
@@ -97,7 +109,6 @@ class Client
     public function setDriverLicenseNumber(string $driver_license_number): static
     {
         $this->driver_license_number = $driver_license_number;
-
         return $this;
     }
 
@@ -109,7 +120,6 @@ class Client
     public function setRegistrationDate(\DateTimeImmutable $registration_date): static
     {
         $this->registration_date = $registration_date;
-
         return $this;
     }
 
@@ -125,7 +135,7 @@ class Client
     {
         if (!$this->rents->contains($rent)) {
             $this->rents->add($rent);
-            $rent->setClientId($this);
+            $rent->setClient($this);
         }
 
         return $this;
@@ -134,9 +144,8 @@ class Client
     public function removeRent(Rent $rent): static
     {
         if ($this->rents->removeElement($rent)) {
-            // set the owning side to null (unless already changed)
-            if ($rent->getClientId() === $this) {
-                $rent->setClientId(null);
+            if ($rent->getClient() === $this) {
+                $rent->setClient(null);
             }
         }
 
@@ -155,7 +164,7 @@ class Client
     {
         if (!$this->reviews->contains($review)) {
             $this->reviews->add($review);
-            $review->setClientId($this);
+            $review->setClient($this);
         }
 
         return $this;
@@ -164,9 +173,8 @@ class Client
     public function removeReview(Review $review): static
     {
         if ($this->reviews->removeElement($review)) {
-            // set the owning side to null (unless already changed)
-            if ($review->getClientId() === $this) {
-                $review->setClientId(null);
+            if ($review->getClient() === $this) {
+                $review->setClient(null);
             }
         }
 
