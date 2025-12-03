@@ -6,25 +6,32 @@ use App\Repository\BranchRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: BranchRepository::class)]
+#[ORM\Table(name: "branches")]
 class Branch
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['branch:list', 'branch:item'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['branch:list', 'branch:item'])]
+    private ?string $name = null;
+
+    #[ORM\Column(length: 255)]
+    #[Groups(['branch:item'])]
     private ?string $address = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['branch:item'])]
     private ?string $phone = null;
 
-    /**
-     * @var Collection<int, Employee>
-     */
-    #[ORM\OneToMany(targetEntity: Employee::class, mappedBy: 'branch_id')]
+    #[ORM\OneToMany(mappedBy: 'branch', targetEntity: Employee::class)]
+    #[Groups(['branch:item'])]
     private Collection $employees;
 
     public function __construct()
@@ -37,6 +44,17 @@ class Branch
         return $this->id;
     }
 
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+        return $this;
+    }
+
     public function getAddress(): ?string
     {
         return $this->address;
@@ -45,7 +63,6 @@ class Branch
     public function setAddress(string $address): static
     {
         $this->address = $address;
-
         return $this;
     }
 
@@ -57,13 +74,9 @@ class Branch
     public function setPhone(string $phone): static
     {
         $this->phone = $phone;
-
         return $this;
     }
 
-    /**
-     * @return Collection<int, Employee>
-     */
     public function getEmployees(): Collection
     {
         return $this->employees;
@@ -73,7 +86,7 @@ class Branch
     {
         if (!$this->employees->contains($employee)) {
             $this->employees->add($employee);
-            $employee->setBranchId($this);
+            $employee->setBranch($this);
         }
 
         return $this;
@@ -82,9 +95,8 @@ class Branch
     public function removeEmployee(Employee $employee): static
     {
         if ($this->employees->removeElement($employee)) {
-            // set the owning side to null (unless already changed)
-            if ($employee->getBranchId() === $this) {
-                $employee->setBranchId(null);
+            if ($employee->getBranch() === $this) {
+                $employee->setBranch(null);
             }
         }
 
