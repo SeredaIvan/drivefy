@@ -11,9 +11,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Response;
 
 #[Route('/fines')]
+#[IsGranted('ROLE_EMPLOYEE')]
 class FineController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['rent_id', 'description', 'amount'];

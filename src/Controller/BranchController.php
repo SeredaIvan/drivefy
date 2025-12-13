@@ -10,9 +10,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/branches')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class BranchController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['name', 'address', 'phone'];
@@ -58,6 +60,7 @@ class BranchController extends AbstractController
     }
 
     #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function create(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true);
@@ -77,6 +80,7 @@ class BranchController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function update(int $id, Request $request): JsonResponse
     {
         $branch = $this->branchService->getBranchById($id);
@@ -94,6 +98,7 @@ class BranchController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): JsonResponse
     {
         $branch = $this->branchService->getBranchById($id);
