@@ -25,7 +25,7 @@ security:
         api:
             pattern: ^/api
             stateless: true
-            jwt: ~
+            custom_authenticator: lexik_jwt_authentication.jwt_token_authenticator
 
         main:
             lazy: true
