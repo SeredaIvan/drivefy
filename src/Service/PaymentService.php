@@ -10,7 +10,10 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class PaymentService
 {
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private RequestCheckerService $requestCheckerService
+    ) {}
 
     public function createPayment(
         Rent $rent,
@@ -26,14 +29,26 @@ class PaymentService
             throw new \RuntimeException("Payment already exists for this rent");
         }
 
+        $payment = $this->createPaymentObject($rent, $paymentDate, $amount, $method);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($payment);
+        
+        $this->em->persist($payment);
+
+        return $payment;
+    }
+
+    private function createPaymentObject(
+        Rent $rent,
+        \DateTime $paymentDate,
+        string $amount,
+        PaymentEnum $method
+    ): Payment {
         $payment = (new Payment())
             ->setRent($rent)
             ->setPaymentDate($paymentDate)
             ->setAmount($amount)
             ->setMethod($method);
-
-        $this->em->persist($payment);
-        $this->em->flush();
 
         return $payment;
     }
@@ -48,21 +63,17 @@ class PaymentService
         return $this->em->getRepository(Payment::class)->find($id);
     }
 
-    public function updatePayment(
-        Payment $payment,
-        \DateTime $paymentDate,
-        string $amount,
-        PaymentEnum $method
-    ): Payment
+    public function updatePayment(Payment $payment, array $data): void
     {
-        $payment
-            ->setPaymentDate($paymentDate)
-            ->setAmount($amount)
-            ->setMethod($method);
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($payment, $method)) {
+                continue;
+            }
+            $payment->$method($value);
+        }
 
-        $this->em->flush();
-
-        return $payment;
+        $this->requestCheckerService->validateRequestDataByConstraints($payment);
     }
 
     public function deletePayment(Payment $payment): void

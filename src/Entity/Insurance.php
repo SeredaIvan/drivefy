@@ -5,9 +5,12 @@ namespace App\Entity;
 use App\Repository\InsuranceRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: InsuranceRepository::class)]
 #[ORM\Table(name: "insurances")]
+#[UniqueEntity(fields: ['policy_number'], message: 'This policy number already exists.')]
 class Insurance
 {
     #[ORM\Id]
@@ -16,16 +19,23 @@ class Insurance
     private ?int $id = null;
 
     #[ORM\OneToOne(inversedBy: 'insurance', cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'Car cannot be null.')]
     private ?Car $car = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Company name cannot be blank.')]
+    #[Assert\Length(max: 100)]
     private ?string $company_name = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\NotBlank(message: 'Policy number cannot be blank.')]
+    #[Assert\Length(max: 100)]
     private ?string $policy_number = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'Expiry date cannot be null.')]
+    #[Assert\GreaterThanOrEqual('today', message: 'Expiry date must be today or in the future.')]
     private ?\DateTime $expiry_date = null;
     /**
      * @var Insurance|null
