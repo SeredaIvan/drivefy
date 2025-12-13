@@ -12,9 +12,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/cars')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class CarController extends AbstractController
 {
     private const ITEMS_PER_PAGE = 10;
@@ -56,6 +58,7 @@ class CarController extends AbstractController
     }
 
     #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -87,6 +90,7 @@ class CarController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT', 'PATCH'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function update(int $id, Request $request): JsonResponse
     {
         $car = $this->carService->getCarById($id);
@@ -116,6 +120,7 @@ class CarController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): JsonResponse
     {
         $car = $this->carService->getCarById($id);

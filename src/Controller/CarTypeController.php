@@ -10,9 +10,11 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/car-types')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class CarTypeController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['name'];
@@ -60,6 +62,7 @@ class CarTypeController extends AbstractController
     }
 
     #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function create(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true) ?? [];
@@ -75,6 +78,7 @@ class CarTypeController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function update(int $id, Request $request): JsonResponse
     {
         $type = $this->service->getById($id);
@@ -95,6 +99,7 @@ class CarTypeController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): JsonResponse
     {
         $type = $this->service->getById($id);

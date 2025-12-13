@@ -51,6 +51,10 @@ class Client
     #[Assert\NotNull(message: 'Registration date cannot be null.')]
     private ?\DateTimeImmutable $registration_date = null;
 
+    #[ORM\OneToOne(targetEntity: User::class, cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?User $user = null;
+
     /**
      * @var Collection<int, Rent>
      */
@@ -194,6 +198,18 @@ class Client
                 $review->setClient(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user): static
+    {
+        $this->user = $user;
 
         return $this;
     }

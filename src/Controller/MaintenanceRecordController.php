@@ -11,8 +11,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/maintenance-records')]
+#[IsGranted('ROLE_EMPLOYEE')]
 class MaintenanceRecordController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['car_id', 'date', 'description', 'cost'];
