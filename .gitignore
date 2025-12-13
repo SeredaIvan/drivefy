@@ -48,3 +48,7 @@ desktop.ini
 # Linux
 *~
 ###< OS Files ###
+
+###> lexik/jwt-authentication-bundle ###
+/config/jwt/*.pem
+###< lexik/jwt-authentication-bundle ###
