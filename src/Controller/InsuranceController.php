@@ -11,10 +11,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Response;
 
 
 #[Route('/insurances')]
+#[IsGranted('ROLE_EMPLOYEE')]
 class InsuranceController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['car_id', 'company_name', 'policy_number', 'expiry_date'];

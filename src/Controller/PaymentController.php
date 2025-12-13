@@ -12,10 +12,12 @@ use App\Enum\PaymentEnum;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Response;
 
 #[Route('/payments')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class PaymentController extends AbstractController
 {
     public function __construct(
@@ -52,6 +54,7 @@ class PaymentController extends AbstractController
     }
 
     #[Route('', methods: ['GET'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function list(): JsonResponse
     {
         $payments = $this->paymentService->getAllPayments();
@@ -71,6 +74,7 @@ class PaymentController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): Response
     {
         $payment = $this->paymentRepository->find($id);

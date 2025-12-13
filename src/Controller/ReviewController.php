@@ -12,9 +12,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/reviews')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class ReviewController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['client_id', 'car_id', 'rating'];
@@ -76,6 +78,7 @@ class ReviewController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function update(int $id, Request $request): JsonResponse
     {
         $review = $this->em->getRepository(Review::class)->find($id);
@@ -109,6 +112,7 @@ class ReviewController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): JsonResponse
     {
         $review = $this->em->getRepository(Review::class)->find($id);

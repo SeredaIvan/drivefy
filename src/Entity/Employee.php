@@ -38,6 +38,10 @@ class Employee
     #[Assert\NotNull(message: 'Hire date cannot be null.')]
     private ?\DateTimeInterface $hireDate = null;
 
+    #[ORM\OneToOne(targetEntity: User::class, cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?User $user = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -95,6 +99,17 @@ class Employee
     public function setHireDate(\DateTimeInterface $hireDate): static
     {
         $this->hireDate = $hireDate;
+        return $this;
+    }
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user): static
+    {
+        $this->user = $user;
+
         return $this;
     }
 }

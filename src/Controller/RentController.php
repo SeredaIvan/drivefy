@@ -11,12 +11,14 @@ use App\Service\RequestCheckerService;
 use App\Enum\RentStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 #[Route('/rents')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class RentController extends AbstractController
 {
     public function __construct(
@@ -65,6 +67,7 @@ class RentController extends AbstractController
     }
 
     #[Route('', methods: ['GET'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function list(): JsonResponse
     {
         $rents = $this->rentService->getAllRents();
@@ -85,6 +88,7 @@ class RentController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): Response
     {
         $rent = $this->rentService->getRentById($id);

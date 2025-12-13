@@ -8,10 +8,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\HttpFoundation\Response;
-
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/clients')]
+#[IsGranted('IS_AUTHENTICATED_FULLY')]
 class ClientController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = [
@@ -26,6 +26,7 @@ class ClientController extends AbstractController
     ) {}
 
     #[Route('', methods: ['GET'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function list(Request $request): JsonResponse
     {
         $requestData = $request->query->all();
@@ -58,6 +59,7 @@ class ClientController extends AbstractController
     }
 
     #[Route('', methods: ['POST'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function create(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true);
@@ -93,6 +95,7 @@ class ClientController extends AbstractController
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
+    #[IsGranted('ROLE_EMPLOYEE')]
     public function delete(int $id): JsonResponse
     {
         $client = $this->clientService->getClientById($id);
