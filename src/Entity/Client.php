@@ -2,13 +2,32 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\Delete;
 use App\Repository\ClientRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Annotation\Groups;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Post(denormalizationContext: ['groups' => ['client:write']]),
+        new Get(),
+        new Put(denormalizationContext: ['groups' => ['client:write']]),
+        new Delete()
+    ],
+    normalizationContext: ['groups' => ['client:read']],
+    denormalizationContext: ['groups' => ['client:write']],
+    paginationEnabled: true
+)]
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ORM\Table(name: "clients")]
 #[UniqueEntity(fields: ['phone'], message: 'This phone number is already registered.')]
@@ -19,40 +38,48 @@ class Client
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['client:read', 'client:write'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\NotBlank(message: 'First name cannot be blank.')]
     #[Assert\Length(min: 1, max: 50, minMessage: 'First name must be at least {{ limit }} characters.', maxMessage: 'First name cannot exceed {{ limit }} characters.')]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $first_name = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\NotBlank(message: 'Last name cannot be blank.')]
     #[Assert\Length(min: 1, max: 50, minMessage: 'Last name must be at least {{ limit }} characters.', maxMessage: 'Last name cannot exceed {{ limit }} characters.')]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $last_name = null;
 
     #[ORM\Column(length: 20, unique: true)]
     #[Assert\NotBlank(message: 'Phone cannot be blank.')]
     #[Assert\Length(min: 1, max: 20)]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $phone = null;
 
     #[ORM\Column(length: 100, unique: true)]
     #[Assert\NotBlank(message: 'Email cannot be blank.')]
     #[Assert\Email(message: 'The email "{{ value }}" is not a valid email.')]
     #[Assert\Length(max: 100)]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 50, unique: true)]
     #[Assert\NotBlank(message: 'Driver license number cannot be blank.')]
     #[Assert\Length(max: 50)]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $driver_license_number = null;
 
     #[ORM\Column]
     #[Assert\NotNull(message: 'Registration date cannot be null.')]
+    #[Groups(['client:read'])]
     private ?\DateTimeImmutable $registration_date = null;
 
     #[ORM\OneToOne(targetEntity: User::class, cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: true)]
+    #[Groups(['client:read', 'client:write'])]
     private ?User $user = null;
 
     /**
@@ -71,6 +98,7 @@ class Client
     {
         $this->rents = new ArrayCollection();
         $this->reviews = new ArrayCollection();
+        $this->registration_date = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
