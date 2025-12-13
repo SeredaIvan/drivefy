@@ -40,4 +40,39 @@ class CarTypeRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    /**
+     * @param array $data
+     * @param int $itemsPerPage
+     * @param int $page
+     * @return array
+     */
+    public function getAllCarTypesByFilter(array $data, int $itemsPerPage, int $page): array
+    {
+        $queryBuilder = $this->createQueryBuilder('carType');
+
+        // Filter by name
+        if (isset($data['name'])) {
+            $queryBuilder->andWhere('carType.name LIKE :name')
+                ->setParameter('name', '%' . $data['name'] . '%');
+        }
+
+        // Pagination
+        $paginator = new \Doctrine\ORM\Tools\Pagination\Paginator($queryBuilder);
+        $totalItems = count($paginator);
+        $pagesCount = ceil($totalItems / $itemsPerPage);
+
+        $paginator
+            ->getQuery()
+            ->setFirstResult($itemsPerPage * ($page - 1))
+            ->setMaxResults($itemsPerPage);
+
+        return [
+            'items' => $paginator->getQuery()->getResult(),
+            'totalPageCount' => $pagesCount,
+            'totalItems' => $totalItems,
+            'currentPage' => $page,
+            'itemsPerPage' => $itemsPerPage
+        ];
+    }
 }
