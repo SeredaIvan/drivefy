@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class CarTypeController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['name'];
+    private const ITEMS_PER_PAGE = 10;
 
     public function __construct(
         private CarTypeService $service,
@@ -24,14 +25,21 @@ class CarTypeController extends AbstractController
     ) {}
 
     #[Route('', methods: ['GET'])]
-    public function list(): JsonResponse
+    public function list(Request $request): JsonResponse
     {
-        $types = $this->service->getAll();
+        $requestData = $request->query->all();
 
-        $data = array_map(fn(CarType $t) => [
-            'id' => $t->getId(),
-            'name' => $t->getName()
-        ], $types);
+        $itemsPerPage = isset($requestData['itemsPerPage'])
+            ? (int)$requestData['itemsPerPage']
+            : self::ITEMS_PER_PAGE;
+
+        $page = isset($requestData['page'])
+            ? (int)$requestData['page']
+            : 1;
+
+        $data = $this->entityManager
+            ->getRepository(CarType::class)
+            ->getAllCarTypesByFilter($requestData, $itemsPerPage, $page);
 
         return new JsonResponse($data);
     }

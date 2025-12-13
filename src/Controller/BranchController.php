@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class BranchController extends AbstractController
 {
     private const REQUIRED_FIELDS_FOR_CREATE = ['name', 'address', 'phone'];
+    private const ITEMS_PER_PAGE = 10;
 
     public function __construct(
         private BranchService $branchService,
@@ -25,13 +26,23 @@ class BranchController extends AbstractController
     }
 
     #[Route('', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $branches = $this->branchService->getAllBranches();
+        $requestData = $request->query->all();
 
-        return $this->json([
-            'data' => array_map(fn($branch) => $this->serializeBranch($branch), $branches)
-        ]);
+        $itemsPerPage = isset($requestData['itemsPerPage'])
+            ? (int)$requestData['itemsPerPage']
+            : self::ITEMS_PER_PAGE;
+
+        $page = isset($requestData['page'])
+            ? (int)$requestData['page']
+            : 1;
+
+        $data = $this->entityManager
+            ->getRepository(Branch::class)
+            ->getAllBranchesByFilter($requestData, $itemsPerPage, $page);
+
+        return new JsonResponse($data);
     }
 
     #[Route('/{id}', methods: ['GET'])]
