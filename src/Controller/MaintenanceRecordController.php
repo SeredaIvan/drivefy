@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Car;
 use App\Entity\MaintenanceRecord;
 use App\Service\MaintenanceRecordService;
-use App\Validator\MaintenanceRecordValidator;
+use App\Service\RequestCheckerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,9 +15,11 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/maintenance-records')]
 class MaintenanceRecordController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['car_id', 'date', 'description', 'cost'];
+
     public function __construct(
         private readonly MaintenanceRecordService $service,
-        private readonly MaintenanceRecordValidator $validator,
+        private readonly RequestCheckerService $requestCheckerService,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -25,11 +27,7 @@ class MaintenanceRecordController extends AbstractController
     public function create(Request $request): Response
     {
         $data = json_decode($request->getContent(), true);
-
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $this->requestCheckerService->check($data, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $car = $this->em->getRepository(Car::class)->find($data['car_id']);
         if (!$car) {
@@ -42,6 +40,7 @@ class MaintenanceRecordController extends AbstractController
             $data['description'],
             $data['cost']
         );
+        $this->em->flush();
 
         return $this->json(['id' => $record->getId()], 201);
     }
@@ -78,6 +77,7 @@ class MaintenanceRecordController extends AbstractController
             'cost' => $record->getCost(),
         ]);
     }
+
     #[Route('/{id}', methods: ['PUT', 'PATCH'])]
     public function update(int $id, Request $request): Response
     {
@@ -87,31 +87,20 @@ class MaintenanceRecordController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
 
         if (isset($data['car_id'])) {
             $car = $this->em->getRepository(Car::class)->find($data['car_id']);
-            if (!$car) {
-                return $this->json(['errors' => ['Car not found']], 404);
+            if ($car) {
+                $data['car'] = $car;
             }
-            $record->setCar($car);
+            unset($data['car_id']);
         }
 
         if (isset($data['date'])) {
-            $record->setDate(new \DateTime($data['date']));
+            $data['date'] = new \DateTime($data['date']);
         }
 
-        if (isset($data['description'])) {
-            $record->setDescription($data['description']);
-        }
-
-        if (isset($data['cost'])) {
-            $record->setCost($data['cost']);
-        }
-
+        $this->service->updateMaintenanceRecord($record, $data);
         $this->em->flush();
 
         return $this->json([

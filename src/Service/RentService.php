@@ -11,9 +11,30 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class RentService
 {
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private RequestCheckerService $requestCheckerService
+    ) {}
 
     public function createRent(
+        Client $client,
+        Car $car,
+        Employee $employee,
+        \DateTime $start,
+        \DateTime $end,
+        string $totalAmount,
+        RentStatus $status
+    ): Rent {
+        $rent = $this->createRentObject($client, $car, $employee, $start, $end, $totalAmount, $status);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($rent);
+        
+        $this->em->persist($rent);
+
+        return $rent;
+    }
+
+    private function createRentObject(
         Client $client,
         Car $car,
         Employee $employee,
@@ -31,10 +52,20 @@ class RentService
         $rent->setTotalAmount($totalAmount);
         $rent->setStatus($status);
 
-        $this->em->persist($rent);
-        $this->em->flush();
-
         return $rent;
+    }
+
+    public function updateRent(Rent $rent, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($rent, $method)) {
+                continue;
+            }
+            $rent->$method($value);
+        }
+
+        $this->requestCheckerService->validateRequestDataByConstraints($rent);
     }
 
     public function getAllRents(): array

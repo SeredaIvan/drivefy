@@ -6,7 +6,7 @@ use App\Entity\Client;
 use App\Entity\Car;
 use App\Entity\Review;
 use App\Service\ReviewService;
-use App\Validator\ReviewValidator;
+use App\Service\RequestCheckerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,9 +17,11 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/reviews')]
 class ReviewController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['client_id', 'car_id', 'rating'];
+
     public function __construct(
         private readonly ReviewService $service,
-        private readonly ReviewValidator $validator,
+        private readonly RequestCheckerService $requestCheckerService,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -27,11 +29,7 @@ class ReviewController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return new JsonResponse(['errors' => $errors], 400);
-        }
+        $this->requestCheckerService->check($data, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $client = $this->em->getRepository(Client::class)->find($data['client_id']);
         $car = $this->em->getRepository(Car::class)->find($data['car_id']);
@@ -48,9 +46,10 @@ class ReviewController extends AbstractController
             $client,
             $car,
             (int) $data['rating'],
-            $data['comment'],
+            $data['comment'] ?? null,
             new \DateTime()
         );
+        $this->em->flush();
 
         return new JsonResponse(['id' => $review->getId()], 201);
     }
@@ -86,31 +85,24 @@ class ReviewController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return new JsonResponse(['errors' => $errors], 400);
-        }
 
         if (isset($data['client_id'])) {
             $client = $this->em->getRepository(Client::class)->find($data['client_id']);
-            if (!$client) {
-                return new JsonResponse(['error' => 'Client not found'], 404);
+            if ($client) {
+                $data['client'] = $client;
             }
-            $review->setClient($client);
+            unset($data['client_id']);
         }
 
         if (isset($data['car_id'])) {
             $car = $this->em->getRepository(Car::class)->find($data['car_id']);
-            if (!$car) {
-                return new JsonResponse(['error' => 'Car not found'], 404);
+            if ($car) {
+                $data['car'] = $car;
             }
-            $review->setCar($car);
+            unset($data['car_id']);
         }
 
-        $review->setRating((int)($data['rating'] ?? $review->getRating()))
-            ->setComment($data['comment'] ?? $review->getComment())
-            ->setDate(new \DateTime());
-
+        $this->service->updateReview($review, $data);
         $this->em->flush();
 
         return new JsonResponse(['id' => $review->getId()]);
@@ -125,8 +117,7 @@ class ReviewController extends AbstractController
             return new JsonResponse(['error' => 'Review not found'], 404);
         }
 
-        $this->em->remove($review);
-        $this->em->flush();
+        $this->service->deleteReview($review);
 
         return $this->json(null,Response::HTTP_NO_CONTENT);
     }

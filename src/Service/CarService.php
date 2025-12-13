@@ -13,7 +13,8 @@ class CarService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private CarRepository $carRepository
+        private CarRepository $carRepository,
+        private RequestCheckerService $requestCheckerService
     ) {
     }
 
@@ -27,6 +28,25 @@ class CarService
         string $dailyPrice,
         CarStatus $status = CarStatus::AVAILABLE
     ): Car {
+        $car = $this->createCarObject($brand, $model, $year, $licensePlate, $type, $branch, $dailyPrice, $status);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($car);
+        
+        $this->entityManager->persist($car);
+
+        return $car;
+    }
+
+    private function createCarObject(
+        string $brand,
+        string $model,
+        int $year,
+        string $licensePlate,
+        CarType $type,
+        Branch $branch,
+        string $dailyPrice,
+        CarStatus $status
+    ): Car {
         $car = new Car();
         $car->setBrand($brand)
             ->setModel($model)
@@ -37,51 +57,20 @@ class CarService
             ->setDailyPrice($dailyPrice)
             ->setStatus($status);
 
-        $this->entityManager->persist($car);
-        $this->entityManager->flush();
-
         return $car;
     }
 
-    public function updateCar(
-        Car $car,
-        ?string $brand = null,
-        ?string $model = null,
-        ?int $year = null,
-        ?string $licensePlate = null,
-        ?CarType $type = null,
-        ?Branch $branch = null,
-        ?string $dailyPrice = null,
-        ?CarStatus $status = null
-    ): Car {
-        if ($brand !== null) {
-            $car->setBrand($brand);
-        }
-        if ($model !== null) {
-            $car->setModel($model);
-        }
-        if ($year !== null) {
-            $car->setYear($year);
-        }
-        if ($licensePlate !== null) {
-            $car->setLicensePlate($licensePlate);
-        }
-        if ($type !== null) {
-            $car->setType($type);
-        }
-        if ($branch !== null) {
-            $car->setBranch($branch);
-        }
-        if ($dailyPrice !== null) {
-            $car->setDailyPrice($dailyPrice);
-        }
-        if ($status !== null) {
-            $car->setStatus($status);
+    public function updateCar(Car $car, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($car, $method)) {
+                continue;
+            }
+            $car->$method($value);
         }
 
-        $this->entityManager->flush();
-
-        return $car;
+        $this->requestCheckerService->validateRequestDataByConstraints($car);
     }
 
     public function deleteCar(Car $car): void

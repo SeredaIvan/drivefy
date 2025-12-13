@@ -1,5 +1,6 @@
 
 ###> symfony/framework-bundle ###
+/.env
 /.env.local
 /.env.local.php
 /.env.*.local
@@ -18,3 +19,32 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+# Environment file with secrets - DO NOT COMMIT
+# Use .env.dist as template
+
+###> IDE Configuration Files ###
+# PhpStorm / IntelliJ IDEA
+/.idea/
+*.iml
+
+# VSCode
+/.vscode/
+
+# Other editors
+*.swp
+*.swo
+*~
+###< IDE Configuration Files ###
+
+###> OS Files ###
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Linux
+*~
+###< OS Files ###

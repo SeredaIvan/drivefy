@@ -10,25 +10,40 @@ class CarTypeService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private CarTypeRepository $carTypeRepository
+        private CarTypeRepository $carTypeRepository,
+        private RequestCheckerService $requestCheckerService
     ) {}
 
     public function createCarType(string $name): CarType
     {
-        $type = new CarType();
-        $type->setName($name);
-
+        $type = $this->createCarTypeObject($name);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($type);
+        
         $this->entityManager->persist($type);
-        $this->entityManager->flush();
 
         return $type;
     }
 
-    public function updateCarType(CarType $type, string $name): CarType
+    private function createCarTypeObject(string $name): CarType
     {
+        $type = new CarType();
         $type->setName($name);
-        $this->entityManager->flush();
+
         return $type;
+    }
+
+    public function updateCarType(CarType $type, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($type, $method)) {
+                continue;
+            }
+            $type->$method($value);
+        }
+
+        $this->requestCheckerService->validateRequestDataByConstraints($type);
     }
 
     public function deleteCarType(CarType $type): void
