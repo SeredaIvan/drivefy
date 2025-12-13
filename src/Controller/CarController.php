@@ -6,7 +6,7 @@ use App\Entity\CarType;
 use App\Entity\Branch;
 use App\Enum\CarStatus;
 use App\Service\CarService;
-use App\Validator\CarValidator;
+use App\Service\RequestCheckerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,7 +19,7 @@ class CarController extends AbstractController
 {
     public function __construct(
         private CarService $carService,
-        private CarValidator $carValidator,
+        private RequestCheckerService $requestCheckerService,
         private EntityManagerInterface $entityManager
     ) {}
 
@@ -44,25 +44,18 @@ class CarController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $errors = $this->carValidator->validate(
-            $data['brand'] ?? '',
-            $data['model'] ?? '',
-            $data['year'] ?? 0,
-            $data['licensePlate'] ?? '',
-            $data['dailyPrice'] ?? ''
-        );
-        if (!empty($errors)) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
-        }
-        $type = $this->entityManager->getRepository(CarType::class)->find($data['typeId'] ?? 0);
+        $this->requestCheckerService->check($data, ['brand', 'model', 'year', 'licensePlate', 'typeId', 'branchId', 'dailyPrice']);
+
+        $type = $this->entityManager->getRepository(CarType::class)->find($data['typeId']);
         if (!$type) {
             return $this->json(['error' => 'Тип автомобіля не знайдено'], Response::HTTP_BAD_REQUEST);
         }
-        $branch = $this->entityManager->getRepository(Branch::class)->find($data['branchId'] ?? 0);
+        $branch = $this->entityManager->getRepository(Branch::class)->find($data['branchId']);
         if (!$branch) {
             return $this->json(['error' => 'Філію не знайдено'], Response::HTTP_BAD_REQUEST);
         }
         $status = isset($data['status']) ? CarStatus::from($data['status']) : CarStatus::AVAILABLE;
+
         $car = $this->carService->createCar(
             $data['brand'],
             $data['model'],
@@ -73,6 +66,8 @@ class CarController extends AbstractController
             $data['dailyPrice'],
             $status
         );
+        $this->entityManager->flush();
+
         return $this->json(['id' => $car->getId()], Response::HTTP_CREATED);
     }
 
@@ -84,35 +79,24 @@ class CarController extends AbstractController
             return $this->json(['error' => 'Автомобіль не знайдено'], Response::HTTP_NOT_FOUND);
         }
         $data = json_decode($request->getContent(), true);
-        $errors = $this->carValidator->validate(
-            $data['brand'] ?? $car->getBrand(),
-            $data['model'] ?? $car->getModel(),
-            $data['year'] ?? $car->getYear(),
-            $data['licensePlate'] ?? $car->getLicensePlate(),
-            $data['dailyPrice'] ?? $car->getDailyPrice(),
-            $car
-        );
-        if (!empty($errors)) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
+
+        if (isset($data['typeId'])) {
+            $type = $this->entityManager->getRepository(CarType::class)->find($data['typeId']);
+            if ($type) $data['type'] = $type;
+            unset($data['typeId']);
         }
-        $type = $data['typeId'] ?? null
-            ? $this->entityManager->getRepository(CarType::class)->find($data['typeId'])
-            : null;
-        $branch = $data['branchId'] ?? null
-            ? $this->entityManager->getRepository(Branch::class)->find($data['branchId'])
-            : null;
-        $status = isset($data['status']) ? CarStatus::from($data['status']) : null;
-        $car = $this->carService->updateCar(
-            $car,
-            $data['brand'] ?? null,
-            $data['model'] ?? null,
-            $data['year'] ?? null,
-            $data['licensePlate'] ?? null,
-            $type,
-            $branch,
-            $data['dailyPrice'] ?? null,
-            $status
-        );
+        if (isset($data['branchId'])) {
+            $branch = $this->entityManager->getRepository(Branch::class)->find($data['branchId']);
+            if ($branch) $data['branch'] = $branch;
+            unset($data['branchId']);
+        }
+        if (isset($data['status'])) {
+            $data['status'] = CarStatus::from($data['status']);
+        }
+
+        $this->carService->updateCar($car, $data);
+        $this->entityManager->flush();
+
         return $this->json(['id' => $car->getId()]);
     }
 

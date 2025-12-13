@@ -5,15 +5,29 @@ namespace App\Service;
 use App\Entity\Employee;
 use App\Repository\EmployeeRepository;
 use App\Repository\BranchRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 class EmployeeService
 {
     public function __construct(
+        private readonly EntityManagerInterface $em,
         private readonly EmployeeRepository $employeeRepository,
-        private readonly BranchRepository $branchRepository
+        private readonly BranchRepository $branchRepository,
+        private RequestCheckerService $requestCheckerService
     ) {}
 
     public function create(array $data): Employee
+    {
+        $employee = $this->createEmployeeObject($data);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($employee);
+        
+        $this->employeeRepository->persistAndFlush($employee);
+
+        return $employee;
+    }
+
+    private function createEmployeeObject(array $data): Employee
     {
         $employee = new Employee();
         $employee->setFirstName($data['first_name']);
@@ -24,12 +38,10 @@ class EmployeeService
         $branch = $this->branchRepository->find($data['branch_id']);
         $employee->setBranch($branch);
 
-        $this->employeeRepository->persistAndFlush($employee);
-
         return $employee;
     }
 
-    public function update(Employee $employee, array $data): Employee
+    public function update(Employee $employee, array $data): void
     {
         if (isset($data['first_name'])) $employee->setFirstName($data['first_name']);
         if (isset($data['last_name'])) $employee->setLastName($data['last_name']);
@@ -40,9 +52,7 @@ class EmployeeService
             $employee->setBranch($branch);
         }
 
-        $this->employeeRepository->persistAndFlush($employee);
-
-        return $employee;
+        $this->requestCheckerService->validateRequestDataByConstraints($employee);
     }
 
     public function delete(Employee $employee): void

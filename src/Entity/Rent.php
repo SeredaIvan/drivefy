@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RentRepository::class)]
 #[ORM\Table(name: "rents")]
@@ -19,28 +20,35 @@ class Rent
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    #[ORM\JoinColumn(name: "client_id", referencedColumnName: "id", nullable: false)]
+    #[ORM\JoinColumn(name: "client_id", referencedColumnName: "id", nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'Client cannot be null.')]
     private ?Client $client = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false)]
+    #[ORM\JoinColumn(name: "car_id", referencedColumnName: "id", nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'Car cannot be null.')]
     private ?Car $car = null;
 
     #[ORM\ManyToOne(inversedBy: 'rents')]
-    #[ORM\JoinColumn(name: "employee_id", referencedColumnName: "id", nullable: false)]
+    #[ORM\JoinColumn(name: "employee_id", referencedColumnName: "id", nullable: true, onDelete: 'SET NULL')]
     private ?Employee $employee = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'Start date cannot be null.')]
     private ?\DateTime $start_date = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'End date cannot be null.')]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'start_date', message: 'End date must be greater than or equal to start date.')]
     private ?\DateTime $end_date = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 0)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: 'Total amount cannot be blank.')]
+    #[Assert\PositiveOrZero(message: 'Total amount must be zero or positive.')]
     private ?string $total_amount = null;
 
     #[ORM\Column(enumType: RentStatus::class)]
-
+    #[Assert\NotNull(message: 'Status cannot be null.')]
     private ?RentStatus $status = null;
 
     /**

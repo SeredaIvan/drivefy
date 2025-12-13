@@ -10,7 +10,8 @@ class BranchService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private BranchRepository $branchRepository
+        private BranchRepository $branchRepository,
+        private RequestCheckerService $requestCheckerService
     ) {}
 
     public function createBranch(
@@ -18,36 +19,39 @@ class BranchService
         string $address,
         string $phone,
     ): Branch {
+        $branch = $this->createBranchObject($name, $address, $phone);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($branch);
+        
+        $this->entityManager->persist($branch);
+
+        return $branch;
+    }
+
+    private function createBranchObject(
+        string $name,
+        string $address,
+        string $phone
+    ): Branch {
         $branch = new Branch();
         $branch->setName($name)
             ->setAddress($address)
             ->setPhone($phone);
 
-        $this->entityManager->persist($branch);
-        $this->entityManager->flush();
-
         return $branch;
     }
 
-    public function updateBranch(
-        Branch $branch,
-        ?string $name = null,
-        ?string $address = null,
-        ?string $phone = null,
-    ): Branch {
-        if ($name !== null) {
-            $branch->setName($name);
-        }
-        if ($address !== null) {
-            $branch->setAddress($address);
-        }
-        if ($phone !== null) {
-            $branch->setPhone($phone);
+    public function updateBranch(Branch $branch, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($branch, $method)) {
+                continue;
+            }
+            $branch->$method($value);
         }
 
-        $this->entityManager->flush();
-
-        return $branch;
+        $this->requestCheckerService->validateRequestDataByConstraints($branch);
     }
 
     public function deleteBranch(Branch $branch): void

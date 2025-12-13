@@ -4,7 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Branch;
 use App\Service\BranchService;
-use App\Validator\BranchValidator;
+use App\Service\RequestCheckerService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,9 +15,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/branches')]
 class BranchController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['name', 'address', 'phone'];
+
     public function __construct(
         private BranchService $branchService,
-        private BranchValidator $branchValidator
+        private RequestCheckerService $requestCheckerService,
+        private EntityManagerInterface $entityManager
     ) {
     }
 
@@ -45,23 +49,15 @@ class BranchController extends AbstractController
     #[Route('', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
-
-        $errors = $this->branchValidator->validate(
-            $data['name'] ?? '',
-            $data['address'] ?? '',
-            $data['phone'] ?? ''
-        );
-
-        if (!empty($errors)) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
-        }
+        $requestData = json_decode($request->getContent(), true);
+        $this->requestCheckerService->check($requestData, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $branch = $this->branchService->createBranch(
-            $data['name'],
-            $data['address'],
-            $data['phone']
+            $requestData['name'],
+            $requestData['address'],
+            $requestData['phone']
         );
+        $this->entityManager->flush();
 
         return $this->json(
             ['id' => $branch->getId()],
@@ -78,24 +74,10 @@ class BranchController extends AbstractController
             return $this->json(['error' => 'Філію не знайдено'], Response::HTTP_NOT_FOUND);
         }
 
-        $data = json_decode($request->getContent(), true);
+        $requestData = json_decode($request->getContent(), true);
 
-        $errors = $this->branchValidator->validate(
-            $data['name'] ?? $branch->getName(),
-            $data['address'] ?? $branch->getAddress(),
-            $data['phone'] ?? $branch->getPhone(),
-            $branch
-        );
-
-        if (!empty($errors)) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
-        }
-
-        $branch = $this->branchService->updateBranch(
-            $branch,
-            $data['name'] ?? null,
-            $data['address'] ?? null,
-        );
+        $this->branchService->updateBranch($branch, $requestData);
+        $this->entityManager->flush();
 
         return $this->json(['id' => $branch->getId()]);
     }

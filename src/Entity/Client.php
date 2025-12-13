@@ -6,9 +6,14 @@ use App\Repository\ClientRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ORM\Table(name: "clients")]
+#[UniqueEntity(fields: ['phone'], message: 'This phone number is already registered.')]
+#[UniqueEntity(fields: ['email'], message: 'This email is already registered.')]
+#[UniqueEntity(fields: ['driver_license_number'], message: 'This driver license number is already registered.')]
 class Client
 {
     #[ORM\Id]
@@ -17,21 +22,33 @@ class Client
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'First name cannot be blank.')]
+    #[Assert\Length(min: 1, max: 50, minMessage: 'First name must be at least {{ limit }} characters.', maxMessage: 'First name cannot exceed {{ limit }} characters.')]
     private ?string $first_name = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Last name cannot be blank.')]
+    #[Assert\Length(min: 1, max: 50, minMessage: 'Last name must be at least {{ limit }} characters.', maxMessage: 'Last name cannot exceed {{ limit }} characters.')]
     private ?string $last_name = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank(message: 'Phone cannot be blank.')]
+    #[Assert\Length(min: 1, max: 20)]
     private ?string $phone = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\NotBlank(message: 'Email cannot be blank.')]
+    #[Assert\Email(message: 'The email "{{ value }}" is not a valid email.')]
+    #[Assert\Length(max: 100)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 50)]
+    #[ORM\Column(length: 50, unique: true)]
+    #[Assert\NotBlank(message: 'Driver license number cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $driver_license_number = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Registration date cannot be null.')]
     private ?\DateTimeImmutable $registration_date = null;
 
     /**

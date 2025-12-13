@@ -6,7 +6,7 @@ use App\Entity\Rent;
 use App\Entity\Payment;
 use App\Repository\PaymentRepository;
 use App\Service\PaymentService;
-use App\Validator\PaymentValidator;
+use App\Service\RequestCheckerService;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\PaymentEnum;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,7 +20,7 @@ class PaymentController extends AbstractController
 {
     public function __construct(
         private readonly PaymentService $paymentService,
-        private readonly PaymentValidator $validator,
+        private readonly RequestCheckerService $requestCheckerService,
         private readonly EntityManagerInterface $em,
         private readonly PaymentRepository $paymentRepository,
     ) {}
@@ -29,11 +29,7 @@ class PaymentController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $this->requestCheckerService->check($data, ['rent_id', 'payment_date', 'amount', 'method']);
 
         $rent = $this->em->getRepository(Rent::class)->find($data['rent_id']);
         if (!$rent) {
@@ -47,6 +43,7 @@ class PaymentController extends AbstractController
                 $data['amount'],
                 PaymentEnum::from($data['method'])
             );
+            $this->em->flush();
         } catch (\RuntimeException $e) {
             return $this->json(['errors' => [$e->getMessage()]], 409);
         }

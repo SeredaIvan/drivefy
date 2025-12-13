@@ -8,9 +8,12 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: CarRepository::class)]
 #[ORM\Table(name: "cars")]
+#[UniqueEntity(fields: ['licensePlate'], message: 'This license plate is already registered.')]
 class Car
 {
     #[ORM\Id]
@@ -19,29 +22,40 @@ class Car
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Brand cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $brand = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Model cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $model = null;
 
     #[ORM\Column(type: 'integer')]
+    #[Assert\NotNull(message: 'Year cannot be null.')]
+    #[Assert\Range(min: 1980, max: 2100, notInRangeMessage: 'Year must be between {{ min }} and current year.')]
     private ?int $year = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank(message: 'License plate cannot be blank.')]
+    #[Assert\Length(max: 20)]
     private ?string $licensePlate = null;
 
     #[ORM\ManyToOne(inversedBy: 'cars')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    #[Assert\NotNull(message: 'Car type cannot be null.')]
     private ?CarType $type = null;
 
     #[ORM\ManyToOne(inversedBy: 'cars')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Branch $branch = null;
 
     #[ORM\Column(enumType: CarStatus::class)]
     private ?CarStatus $status = CarStatus::AVAILABLE;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: 'Daily price cannot be blank.')]
+    #[Assert\PositiveOrZero(message: 'Daily price must be zero or positive.')]
     private ?string $dailyPrice = null;
 
     /**

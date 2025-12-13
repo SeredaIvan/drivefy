@@ -10,10 +10,27 @@ class ClientService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private ClientRepository $clientRepository
+        private ClientRepository $clientRepository,
+        private RequestCheckerService $requestCheckerService
     ) {}
 
     public function createClient(
+        string $firstName,
+        string $lastName,
+        string $phone,
+        string $email,
+        string $driverLicenseNumber
+    ): Client {
+        $client = $this->createClientObject($firstName, $lastName, $phone, $email, $driverLicenseNumber);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($client);
+        
+        $this->entityManager->persist($client);
+
+        return $client;
+    }
+
+    private function createClientObject(
         string $firstName,
         string $lastName,
         string $phone,
@@ -28,29 +45,20 @@ class ClientService
             ->setDriverLicenseNumber($driverLicenseNumber)
             ->setRegistrationDate(new \DateTimeImmutable());
 
-        $this->entityManager->persist($client);
-        $this->entityManager->flush();
-
         return $client;
     }
 
-    public function updateClient(
-        Client $client,
-        string $firstName,
-        string $lastName,
-        string $phone,
-        string $email,
-        string $driverLicenseNumber
-    ): Client {
-        $client->setFirstName($firstName)
-            ->setLastName($lastName)
-            ->setPhone($phone)
-            ->setEmail($email)
-            ->setDriverLicenseNumber($driverLicenseNumber);
+    public function updateClient(Client $client, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($client, $method)) {
+                continue;
+            }
+            $client->$method($value);
+        }
 
-        $this->entityManager->flush();
-
-        return $client;
+        $this->requestCheckerService->validateRequestDataByConstraints($client);
     }
 
     public function deleteClient(Client $client): void

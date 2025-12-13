@@ -11,10 +11,26 @@ class InsuranceService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private InsuranceRepository $insuranceRepository
+        private InsuranceRepository $insuranceRepository,
+        private RequestCheckerService $requestCheckerService
     ) {}
 
     public function createInsurance(
+        Car $car,
+        string $companyName,
+        string $policyNumber,
+        \DateTime $expiryDate
+    ): Insurance {
+        $insurance = $this->createInsuranceObject($car, $companyName, $policyNumber, $expiryDate);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($insurance);
+        
+        $this->entityManager->persist($insurance);
+
+        return $insurance;
+    }
+
+    private function createInsuranceObject(
         Car $car,
         string $companyName,
         string $policyNumber,
@@ -26,31 +42,20 @@ class InsuranceService
             ->setPolicyNumber($policyNumber)
             ->setExpiryDate($expiryDate);
 
-        $this->entityManager->persist($insurance);
-        $this->entityManager->flush();
-
         return $insurance;
     }
 
-    public function updateInsurance(
-        Insurance $insurance,
-        ?string $companyName = null,
-        ?string $policyNumber = null,
-        ?\DateTime $expiryDate = null
-    ): Insurance {
-        if ($companyName !== null) {
-            $insurance->setCompanyName($companyName);
-        }
-        if ($policyNumber !== null) {
-            $insurance->setPolicyNumber($policyNumber);
-        }
-        if ($expiryDate !== null) {
-            $insurance->setExpiryDate($expiryDate);
+    public function updateInsurance(Insurance $insurance, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($insurance, $method)) {
+                continue;
+            }
+            $insurance->$method($value);
         }
 
-        $this->entityManager->flush();
-
-        return $insurance;
+        $this->requestCheckerService->validateRequestDataByConstraints($insurance);
     }
 
     public function deleteInsurance(Insurance $insurance): void

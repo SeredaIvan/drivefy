@@ -3,7 +3,8 @@
 namespace App\Controller;
 
 use App\Service\ClientService;
-use App\Validator\ClientValidator;
+use App\Service\RequestCheckerService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,9 +14,14 @@ use Symfony\Component\HttpFoundation\Response;
 #[Route('/clients')]
 class ClientController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = [
+        'first_name', 'last_name', 'phone', 'email', 'driver_license_number'
+    ];
+
     public function __construct(
         private readonly ClientService $clientService,
-        private readonly ClientValidator $clientValidator
+        private readonly RequestCheckerService $requestCheckerService,
+        private readonly EntityManagerInterface $entityManager
     ) {}
 
     #[Route('', methods: ['GET'])]
@@ -40,22 +46,20 @@ class ClientController extends AbstractController
     #[Route('', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
-
-        $errors = $this->clientValidator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $requestData = json_decode($request->getContent(), true);
+        $this->requestCheckerService->check($requestData, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $client = $this->clientService->createClient(
-            $data['first_name'],
-            $data['last_name'],
-            $data['phone'],
-            $data['email'],
-            $data['driver_license_number']
+            $requestData['first_name'],
+            $requestData['last_name'],
+            $requestData['phone'],
+            $requestData['email'],
+            $requestData['driver_license_number']
         );
 
-        return $this->json(['id' => $client->getId()], 201);
+        $this->entityManager->flush();
+
+        return $this->json($this->serializeClient($client), Response::HTTP_CREATED);
     }
 
     #[Route('/{id}', methods: ['PUT'])]
@@ -66,23 +70,12 @@ class ClientController extends AbstractController
             return $this->json(['error' => 'Client not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true);
+        $requestData = json_decode($request->getContent(), true);
 
-        $errors = $this->clientValidator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $this->clientService->updateClient($client, $requestData);
+        $this->entityManager->flush();
 
-        $this->clientService->updateClient(
-            $client,
-            $data['first_name'],
-            $data['last_name'],
-            $data['phone'],
-            $data['email'],
-            $data['driver_license_number']
-        );
-
-        return $this->json(['id' => $id]);
+        return $this->json($this->serializeClient($client));
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
@@ -95,7 +88,7 @@ class ClientController extends AbstractController
 
         $this->clientService->deleteClient($client);
 
-        return $this->json(null,Response::HTTP_NO_CONTENT);
+        return $this->json(null, Response::HTTP_NO_CONTENT);
     }
 
     private function serializeClient($client): array

@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Fine;
 use App\Entity\Rent;
 use App\Service\FineService;
-use App\Validator\FineValidator;
+use App\Service\RequestCheckerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,10 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
 #[Route('/fines')]
 class FineController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['rent_id', 'description', 'amount'];
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly FineService $fineService,
-        private readonly FineValidator $fineValidator
+        private readonly RequestCheckerService $requestCheckerService
     ) {}
 
     #[Route('', methods: ['GET'])]
@@ -45,11 +47,7 @@ class FineController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $errors = $this->fineValidator->validate($data);
-
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $this->requestCheckerService->check($data, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $rent = $this->em->getRepository(Rent::class)->find($data['rent_id']);
         if (!$rent) {
@@ -61,6 +59,7 @@ class FineController extends AbstractController
             $data['description'],
             $data['amount']
         );
+        $this->em->flush();
 
         return $this->json(['id' => $fine->getId()], 201);
     }
@@ -75,13 +74,9 @@ class FineController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        $errors = $this->fineValidator->validate($data);
 
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
-
-        $this->fineService->updateFine($fine, $data['description'], $data['amount']);
+        $this->fineService->updateFine($fine, $data);
+        $this->em->flush();
 
         return $this->json(['id' => $fine->getId()]);
     }

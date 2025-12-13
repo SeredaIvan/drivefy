@@ -4,8 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Insurance;
 use App\Service\InsuranceService;
-use App\Validator\InsuranceValidator;
+use App\Service\RequestCheckerService;
 use App\Repository\CarRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,10 +17,13 @@ use Symfony\Component\HttpFoundation\Response;
 #[Route('/insurances')]
 class InsuranceController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['car_id', 'company_name', 'policy_number', 'expiry_date'];
+
     public function __construct(
         private InsuranceService $insuranceService,
-        private InsuranceValidator $validator,
-        private CarRepository $carRepository
+        private RequestCheckerService $requestCheckerService,
+        private CarRepository $carRepository,
+        private EntityManagerInterface $em
     ) {}
 
     #[Route('', methods: ['GET'])]
@@ -48,13 +52,9 @@ class InsuranceController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
+        $this->requestCheckerService->check($data, self::REQUIRED_FIELDS_FOR_CREATE);
 
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
-        }
-
-        $car = $this->carRepository->find($data['car_id'] ?? 0);
+        $car = $this->carRepository->find($data['car_id']);
         if (!$car) {
             return $this->json(['error' => 'Авто не знайдено'], Response::HTTP_BAD_REQUEST);
         }
@@ -65,6 +65,7 @@ class InsuranceController extends AbstractController
             $data['policy_number'],
             new \DateTime($data['expiry_date'])
         );
+        $this->em->flush();
 
         return $this->json(['id' => $insurance->getId()], Response::HTTP_CREATED);
     }
@@ -80,17 +81,13 @@ class InsuranceController extends AbstractController
 
         $data = json_decode($request->getContent(), true) ?? [];
 
-        $errors = $this->validator->validate($data, $insurance);
-        if ($errors) {
-            return $this->json(['errors' => $errors], Response::HTTP_BAD_REQUEST);
+        if (isset($data['expiry_date'])) {
+            $data['expiryDate'] = new \DateTime($data['expiry_date']);
+            unset($data['expiry_date']);
         }
 
-        $this->insuranceService->updateInsurance(
-            $insurance,
-            $data['company_name'] ?? null,
-            $data['policy_number'] ?? null,
-            isset($data['expiry_date']) ? new \DateTime($data['expiry_date']) : null
-        );
+        $this->insuranceService->updateInsurance($insurance, $data);
+        $this->em->flush();
 
         return $this->json(['id' => $insurance->getId()]);
     }
