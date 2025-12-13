@@ -8,20 +8,52 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class MaintenanceRecordService
 {
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private RequestCheckerService $requestCheckerService
+    ) {}
 
-    public function createMaintenanceRecord(Car $car, \DateTime $date, string $description, string $cost): MaintenanceRecord
-    {
+    public function createMaintenanceRecord(
+        Car $car,
+        \DateTime $date,
+        string $description,
+        string $cost
+    ): MaintenanceRecord {
+        $record = $this->createMaintenanceRecordObject($car, $date, $description, $cost);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($record);
+        
+        $this->em->persist($record);
+
+        return $record;
+    }
+
+    private function createMaintenanceRecordObject(
+        Car $car,
+        \DateTime $date,
+        string $description,
+        string $cost
+    ): MaintenanceRecord {
         $record = new MaintenanceRecord();
         $record->setCar($car);
         $record->setDate($date);
         $record->setDescription($description);
         $record->setCost($cost);
 
-        $this->em->persist($record);
-        $this->em->flush();
-
         return $record;
+    }
+
+    public function updateMaintenanceRecord(MaintenanceRecord $record, array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($record, $method)) {
+                continue;
+            }
+            $record->$method($value);
+        }
+
+        $this->requestCheckerService->validateRequestDataByConstraints($record);
     }
 
     public function getAllRecords(): array

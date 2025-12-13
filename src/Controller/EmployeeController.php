@@ -5,7 +5,8 @@ namespace App\Controller;
 use App\Entity\Employee;
 use App\Repository\EmployeeRepository;
 use App\Service\EmployeeService;
-use App\Validator\EmployeeValidator;
+use App\Service\RequestCheckerService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,10 +16,13 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/employees')]
 class EmployeeController extends AbstractController
 {
+    private const REQUIRED_FIELDS_FOR_CREATE = ['first_name', 'last_name', 'position', 'branch_id', 'hire_date'];
+
     public function __construct(
         private readonly EmployeeRepository $employeeRepository,
-        private readonly EmployeeValidator $validator,
-        private readonly EmployeeService $service
+        private readonly RequestCheckerService $requestCheckerService,
+        private readonly EmployeeService $service,
+        private readonly EntityManagerInterface $em
     ) {}
 
     #[Route('', methods: ['GET'])]
@@ -47,9 +51,10 @@ class EmployeeController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $this->validator->validate($data);
+        $this->requestCheckerService->check($data, self::REQUIRED_FIELDS_FOR_CREATE);
 
         $employee = $this->service->create($data);
+        $this->em->flush();
 
         return $this->json(['id'=>$employee->getId()], 201);
     }
@@ -64,11 +69,11 @@ class EmployeeController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        $this->validator->validate($data);
 
-        $updated = $this->service->update($employee, $data);
+        $this->service->update($employee, $data);
+        $this->em->flush();
 
-        return $this->json(['id'=>$employee->getId()], 201);
+        return $this->json(['id'=>$employee->getId()]);
     }
 
     #[Route('/{id}', methods: ['DELETE'])]

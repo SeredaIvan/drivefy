@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\EmployeeRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EmployeeRepository::class)]
 #[ORM\Table(name: "employees")]
@@ -15,19 +16,26 @@ class Employee
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'First name cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Last name cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Position cannot be blank.')]
+    #[Assert\Length(max: 50)]
     private ?string $position = null;
 
     #[ORM\ManyToOne(inversedBy: 'employees')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Branch $branch = null;
 
     #[ORM\Column(type: 'date')]
+    #[Assert\NotNull(message: 'Hire date cannot be null.')]
     private ?\DateTimeInterface $hireDate = null;
 
     public function getId(): ?int

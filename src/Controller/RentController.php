@@ -6,8 +6,8 @@ use App\Entity\Client;
 use App\Entity\Car;
 use App\Entity\Employee;
 use App\Entity\Rent;
-use App\Validator\RentValidator;
 use App\Service\RentService;
+use App\Service\RequestCheckerService;
 use App\Enum\RentStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +21,7 @@ class RentController extends AbstractController
 {
     public function __construct(
         private readonly RentService $rentService,
-        private readonly RentValidator $validator,
+        private readonly RequestCheckerService $requestCheckerService,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -29,11 +29,7 @@ class RentController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-
-        $errors = $this->validator->validate($data);
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
+        $this->requestCheckerService->check($data, ['client_id', 'car_id', 'employee_id', 'start_date', 'end_date', 'total_amount', 'status']);
 
         $client = $this->em->getRepository(Client::class)->find($data['client_id']);
         if (!$client) {
@@ -60,6 +56,7 @@ class RentController extends AbstractController
                 $data['total_amount'],
                 RentStatus::from($data['status'])
             );
+            $this->em->flush();
         } catch (\RuntimeException $e) {
             return $this->json(['errors' => [$e->getMessage()]], 409);
         }

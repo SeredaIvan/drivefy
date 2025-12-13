@@ -8,29 +8,43 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class FineService
 {
-    public function __construct(private readonly EntityManagerInterface $em) {}
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private RequestCheckerService $requestCheckerService
+    ) {}
 
     public function createFine(Rent $rent, string $description, string $amount): Fine
+    {
+        $fine = $this->createFineObject($rent, $description, $amount);
+        
+        $this->requestCheckerService->validateRequestDataByConstraints($fine);
+        
+        $this->em->persist($fine);
+
+        return $fine;
+    }
+
+    private function createFineObject(Rent $rent, string $description, string $amount): Fine
     {
         $fine = new Fine();
         $fine->setRent($rent)
             ->setDescription($description)
             ->setAmount($amount);
 
-        $this->em->persist($fine);
-        $this->em->flush();
-
         return $fine;
     }
 
-    public function updateFine(Fine $fine, string $description, string $amount): Fine
+    public function updateFine(Fine $fine, array $data): void
     {
-        $fine->setDescription($description)
-            ->setAmount($amount);
+        foreach ($data as $key => $value) {
+            $method = 'set' . ucfirst(strtolower($key));
+            if (!method_exists($fine, $method)) {
+                continue;
+            }
+            $fine->$method($value);
+        }
 
-        $this->em->flush();
-
-        return $fine;
+        $this->requestCheckerService->validateRequestDataByConstraints($fine);
     }
 
     public function deleteFine(Fine $fine): void
