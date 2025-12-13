@@ -40,4 +40,63 @@ class ClientRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * @param array $data
+     * @param int $itemsPerPage
+     * @param int $page
+     * @return array
+     */
+    public function getAllClientsByFilter(array $data, int $itemsPerPage, int $page): array
+    {
+        $queryBuilder = $this->createQueryBuilder('client');
+
+        // Filter by first_name
+        if (isset($data['first_name'])) {
+            $queryBuilder->andWhere('client.first_name LIKE :first_name')
+                ->setParameter('first_name', '%' . $data['first_name'] . '%');
+        }
+
+        // Filter by last_name
+        if (isset($data['last_name'])) {
+            $queryBuilder->andWhere('client.last_name LIKE :last_name')
+                ->setParameter('last_name', '%' . $data['last_name'] . '%');
+        }
+
+        // Filter by phone
+        if (isset($data['phone'])) {
+            $queryBuilder->andWhere('client.phone LIKE :phone')
+                ->setParameter('phone', '%' . $data['phone'] . '%');
+        }
+
+        // Filter by email
+        if (isset($data['email'])) {
+            $queryBuilder->andWhere('client.email LIKE :email')
+                ->setParameter('email', '%' . $data['email'] . '%');
+        }
+
+        // Filter by driver_license_number (exact match)
+        if (isset($data['driver_license_number'])) {
+            $queryBuilder->andWhere('client.driver_license_number = :driver_license_number')
+                ->setParameter('driver_license_number', $data['driver_license_number']);
+        }
+
+        // Pagination
+        $paginator = new \Doctrine\ORM\Tools\Pagination\Paginator($queryBuilder);
+        $totalItems = count($paginator);
+        $pagesCount = ceil($totalItems / $itemsPerPage);
+
+        $paginator
+            ->getQuery()
+            ->setFirstResult($itemsPerPage * ($page - 1))
+            ->setMaxResults($itemsPerPage);
+
+        return [
+            'items' => $paginator->getQuery()->getResult(),
+            'totalPageCount' => $pagesCount,
+            'totalItems' => $totalItems,
+            'currentPage' => $page,
+            'itemsPerPage' => $itemsPerPage
+        ];
+    }
 }

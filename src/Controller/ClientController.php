@@ -17,6 +17,7 @@ class ClientController extends AbstractController
     private const REQUIRED_FIELDS_FOR_CREATE = [
         'first_name', 'last_name', 'phone', 'email', 'driver_license_number'
     ];
+    private const ITEMS_PER_PAGE = 10;
 
     public function __construct(
         private readonly ClientService $clientService,
@@ -25,10 +26,23 @@ class ClientController extends AbstractController
     ) {}
 
     #[Route('', methods: ['GET'])]
-    public function list(): JsonResponse
+    public function list(Request $request): JsonResponse
     {
-        $clients = $this->clientService->getAllClients();
-        return $this->json(array_map([$this, 'serializeClient'], $clients));
+        $requestData = $request->query->all();
+
+        $itemsPerPage = isset($requestData['itemsPerPage'])
+            ? (int)$requestData['itemsPerPage']
+            : self::ITEMS_PER_PAGE;
+
+        $page = isset($requestData['page'])
+            ? (int)$requestData['page']
+            : 1;
+
+        $data = $this->entityManager
+            ->getRepository(\App\Entity\Client::class)
+            ->getAllClientsByFilter($requestData, $itemsPerPage, $page);
+
+        return new JsonResponse($data);
     }
 
     #[Route('/{id}', methods: ['GET'])]

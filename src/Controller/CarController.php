@@ -17,6 +17,8 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/cars')]
 class CarController extends AbstractController
 {
+    private const ITEMS_PER_PAGE = 10;
+
     public function __construct(
         private CarService $carService,
         private RequestCheckerService $requestCheckerService,
@@ -24,10 +26,23 @@ class CarController extends AbstractController
     ) {}
 
     #[Route('', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $cars = $this->carService->getAllCars();
-        return $this->json(['data' => array_map(fn($car) => $this->serializeCar($car), $cars)]);
+        $requestData = $request->query->all();
+
+        $itemsPerPage = isset($requestData['itemsPerPage'])
+            ? (int)$requestData['itemsPerPage']
+            : self::ITEMS_PER_PAGE;
+
+        $page = isset($requestData['page'])
+            ? (int)$requestData['page']
+            : 1;
+
+        $data = $this->entityManager
+            ->getRepository(\App\Entity\Car::class)
+            ->getAllCarsByFilter($requestData, $itemsPerPage, $page);
+
+        return new JsonResponse($data);
     }
 
     #[Route('/{id}', methods: ['GET'])]

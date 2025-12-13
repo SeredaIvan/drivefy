@@ -40,4 +40,51 @@ class BranchRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * @param array $data
+     * @param int $itemsPerPage
+     * @param int $page
+     * @return array
+     */
+    public function getAllBranchesByFilter(array $data, int $itemsPerPage, int $page): array
+    {
+        $queryBuilder = $this->createQueryBuilder('branch');
+
+        // Filter by name
+        if (isset($data['name'])) {
+            $queryBuilder->andWhere('branch.name LIKE :name')
+                ->setParameter('name', '%' . $data['name'] . '%');
+        }
+
+        // Filter by address
+        if (isset($data['address'])) {
+            $queryBuilder->andWhere('branch.address LIKE :address')
+                ->setParameter('address', '%' . $data['address'] . '%');
+        }
+
+        // Filter by phone
+        if (isset($data['phone'])) {
+            $queryBuilder->andWhere('branch.phone LIKE :phone')
+                ->setParameter('phone', '%' . $data['phone'] . '%');
+        }
+
+        // Pagination
+        $paginator = new \Doctrine\ORM\Tools\Pagination\Paginator($queryBuilder);
+        $totalItems = count($paginator);
+        $pagesCount = ceil($totalItems / $itemsPerPage);
+
+        $paginator
+            ->getQuery()
+            ->setFirstResult($itemsPerPage * ($page - 1))
+            ->setMaxResults($itemsPerPage);
+
+        return [
+            'items' => $paginator->getQuery()->getResult(),
+            'totalPageCount' => $pagesCount,
+            'totalItems' => $totalItems,
+            'currentPage' => $page,
+            'itemsPerPage' => $itemsPerPage
+        ];
+    }
 }
