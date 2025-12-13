@@ -5,3 +5,19 @@ api:
 
 api_login_check:
     path: /api/login_check
+
+api_rent_cancel:
+    method: 'PUT'
+    path: '/api/rents/{id}/cancel'
+    controller: App\Action\CancelRentAction
+    defaults:
+        _api_resource_class: App\Entity\Rent
+        _api_item_operation_name: 'cancel'
+
+api_rent_complete:
+    method: 'PUT'
+    path: '/api/rents/{id}/complete'
+    controller: App\Action\CompleteRentAction
+    defaults:
+        _api_resource_class: App\Entity\Rent
+        _api_item_operation_name: 'complete'
