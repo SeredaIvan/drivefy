@@ -1,0 +1,77 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  Query,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { CarsService } from './cars.service';
+import { CreateCarDto } from './dto/create-car.dto';
+import { UpdateCarDto } from './dto/update-car.dto';
+import { FindCarsQueryDto } from './dto/find-cars-query.dto';
+import { CarStatus } from '../../enums/car-status.enum';
+
+@ApiTags('Cars')
+@Controller('cars')
+export class CarsController {
+  constructor(private readonly carsService: CarsService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new car', description: 'Creates a new car record in the system.' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'The car has been successfully created.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input data.' })
+  create(@Body() createCarDto: CreateCarDto) {
+    return this.carsService.create(createCarDto);
+  }
+
+  @Get()
+  @ApiOperation({ 
+    summary: 'Get all cars with pagination and filtering', 
+    description: 'Returns a paginated list of cars. Supports filtering by brand, model, license plate, status, car type, and pickup point.' 
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of cars.' })
+  findAll(@Query() query: FindCarsQueryDto) {
+    return this.carsService.findAll(query);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a car by id', description: 'Returns a single car record by its UUID.' })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'The car record was found and returned.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car with given UUID not found.' })
+  findOne(@Param('id') id: string) {
+    return this.carsService.findOne(id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update a car', description: 'Updates an existing car record by its UUID.' })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'The car has been successfully updated.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
+  update(@Param('id') id: string, @Body() updateCarDto: UpdateCarDto) {
+    return this.carsService.update(id, updateCarDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a car', description: 'Deletes a car record by its UUID.' })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'The car has been successfully deleted.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
+  remove(@Param('id') id: string) {
+    return this.carsService.remove(id);
+  }
+
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Update car status', description: 'Updates the status of an existing car.' })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'The car status has been successfully updated.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
+  updateStatus(@Param('id') id: string, @Body('status') status: CarStatus) {
+    return this.carsService.updateStatus(id, status);
+  }
+}
