@@ -50,7 +50,7 @@ import { RentsModule } from './modules/rents/rents.module';
           PickupPoint,
         ],
         autoLoadModels: true,
-        synchronize: true,
+        synchronize: false,
       }),
     }),
     AuthModule,
