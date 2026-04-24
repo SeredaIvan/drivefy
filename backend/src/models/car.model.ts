@@ -1,11 +1,14 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, HasOne } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
 import { CarType } from './car-type.model';
 import { PickupPoint } from './pickup-point.model';
 import { CarStatus } from '../enums/car-status.enum';
-import { Rent } from './rent.model';
+import { Rental } from './rental.model';
 import { Insurance } from './insurance.model';
 import { MaintenanceRecord } from './maintenance-record.model';
 import { Review } from './review.model';
+import { CarBrand } from './car-brand.model';
+import { CarModel } from './car-model.model';
+import { Company } from './company.model';
 import { CarAttributes, CarCreationAttributes } from '../database/types/car.types';
 
 @Table({ tableName: 'cars' })
@@ -17,17 +20,35 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   id: string;
 
+  @ForeignKey(() => CarBrand)
   @Column({
-    type: DataType.STRING(255),
+    type: DataType.INTEGER,
     allowNull: false,
   })
-  brand: string;
+  brandId: number;
 
+  @BelongsTo(() => CarBrand)
+  carBrand: CarBrand;
+
+  @ForeignKey(() => CarModel)
   @Column({
-    type: DataType.STRING(255),
+    type: DataType.INTEGER,
     allowNull: false,
   })
-  model: string;
+  modelId: number;
+
+  @BelongsTo(() => CarModel)
+  carModel: CarModel;
+
+  @ForeignKey(() => Company)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+  })
+  companyId: number;
+
+  @BelongsTo(() => Company)
+  company: Company;
 
   @Column({
     type: DataType.INTEGER,
@@ -61,6 +82,16 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => PickupPoint)
   pickupPoint: PickupPoint;
 
+  @ForeignKey(() => Insurance)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+  })
+  insuranceId: number;
+
+  @BelongsTo(() => Insurance)
+  insurance: Insurance;
+
   @Column({
     type: DataType.DECIMAL(10, 2),
     allowNull: false,
@@ -73,11 +104,21 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   status: CarStatus;
 
-  @HasMany(() => Rent)
-  rents: Rent[];
+  @Column({
+    type: DataType.DECIMAL(3, 1),
+    allowNull: false,
+  })
+  engineCapacity: number;
 
-  @HasOne(() => Insurance)
-  insurance: Insurance;
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  viewsCount: number;
+
+  @HasMany(() => Rental)
+  rentals: Rental[];
 
   @HasMany(() => MaintenanceRecord)
   maintenanceRecords: MaintenanceRecord[];

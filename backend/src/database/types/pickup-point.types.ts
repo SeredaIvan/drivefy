@@ -6,15 +6,15 @@ export interface PickupPointAttributes {
   address: string;
   phone: string;
   isSalon: boolean;
-  companyId?: number;
-  cityId?: number;
+  companyId: number;
+  cityId: number;
   mapLocation?: string;
-  viewsCount?: number;
+  viewsCount: number;
   createDate: Date;
   updatedDate: Date;
 }
 
 export interface PickupPointCreationAttributes
-  extends Optional<PickupPointAttributes, 'id' | 'name' | 'companyId' | 'cityId' | 'mapLocation' | 'viewsCount' | 'createDate' | 'updatedDate'> {}
+  extends Optional<PickupPointAttributes, 'id' | 'mapLocation' | 'viewsCount' | 'createDate' | 'updatedDate'> {}
 
 export type PickupPointUpdateAttributes = Partial<PickupPointCreationAttributes>;

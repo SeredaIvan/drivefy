@@ -3,7 +3,8 @@ import { PaymentEnum } from '../../enums/payment-enum.enum';
 
 export interface PaymentAttributes {
   id: number;
-  rentId: number;
+  rentalId: number;
+  pickupPointId?: number;
   payment_date: Date;
   amount: string;
   method: PaymentEnum;
@@ -12,6 +13,6 @@ export interface PaymentAttributes {
 }
 
 export interface PaymentCreationAttributes
-  extends Optional<PaymentAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<PaymentAttributes, 'id' | 'pickupPointId' | 'createdAt' | 'updatedAt'> {}
 
 export type PaymentUpdateAttributes = Partial<PaymentCreationAttributes>;

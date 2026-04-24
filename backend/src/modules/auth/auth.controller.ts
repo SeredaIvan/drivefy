@@ -1,39 +1,28 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Controller, Request, Post, UseGuards, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { CreateClientDto } from './dto/create-client.dto';
-import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { LocalAuthGuard } from './local-auth.guard';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @Post('register/client')
-  @ApiOperation({ summary: 'Register a new client' })
-  @ApiResponse({ status: 201, description: 'Client registered successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  @ApiResponse({ status: 409, description: 'User already exists' })
-  async registerClient(@Body() dto: CreateClientDto) {
-    return this.authService.registerClient(dto);
-  }
-
-  @Post('register/employee')
-  @ApiOperation({ summary: 'Register a new employee' })
-  @ApiResponse({ status: 201, description: 'Employee registered successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  @ApiResponse({ status: 409, description: 'User already exists' })
-  async registerEmployee(@Body() dto: CreateEmployeeDto) {
-    return this.authService.registerEmployee(dto);
-  }
-
+  @UseGuards(LocalAuthGuard)
   @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login and get JWT' })
-  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiOperation({ summary: 'User login' })
+  @ApiResponse({ status: 201, description: 'Return JWT access token' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  async login(@Request() req, @Body() loginDto: LoginDto) {
+    return this.authService.login(req.user);
+  }
+
+  @Post('register')
+  @ApiOperation({ summary: 'User registration' })
+  @ApiResponse({ status: 201, description: 'User successfully registered' })
+  async register(@Body() registerDto: RegisterDto) {
+    return this.authService.register(registerDto);
   }
 }

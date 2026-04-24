@@ -1,0 +1,71 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { Review } from '../../models/review.model';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsString, IsInt, IsOptional, Max, Min } from 'class-validator';
+
+export class CreateReviewDto {
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @IsNotEmpty()
+  createdBy: number;
+
+  @ApiProperty({ example: '660e8400-e29b-41d4-a716-446655440001' })
+  @IsString()
+  @IsNotEmpty()
+  carId: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsInt()
+  @IsOptional()
+  rentalId?: number;
+
+  @ApiProperty({ example: 5 })
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  @IsNotEmpty()
+  rating: number;
+
+  @ApiPropertyOptional({ example: 'Great car!' })
+  @IsString()
+  @IsOptional()
+  comment?: string;
+}
+
+@Injectable()
+export class ReviewService {
+  constructor(
+    @InjectModel(Review)
+    private reviewModel: typeof Review,
+  ) {}
+
+  async findAll(): Promise<Review[]> {
+    return this.reviewModel.findAll({ include: { all: true } });
+  }
+
+  async findOne(id: number): Promise<Review> {
+    const review = await this.reviewModel.findByPk(id, { include: { all: true } });
+    if (!review) {
+      throw new NotFoundException(`Review with ID ${id} not found`);
+    }
+    return review;
+  }
+
+  async create(dto: CreateReviewDto): Promise<Review> {
+    return this.reviewModel.create({
+      ...dto,
+      date: new Date(),
+    } as any);
+  }
+
+  async update(id: number, dto: Partial<CreateReviewDto>): Promise<Review> {
+    const review = await this.findOne(id);
+    return review.update(dto as any);
+  }
+
+  async remove(id: number): Promise<void> {
+    const review = await this.findOne(id);
+    await review.destroy();
+  }
+}
