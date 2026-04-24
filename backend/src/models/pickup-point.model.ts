@@ -1,7 +1,8 @@
-import { Table, Column, Model, DataType, HasMany } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, HasMany, ForeignKey, BelongsTo } from 'sequelize-typescript';
 import { User } from './user.model';
 import { Car } from './car.model';
-import { Employee } from './employee.model';
+import { City } from './city.model';
+import { Company } from './company.model';
 import { PickupPointAttributes, PickupPointCreationAttributes } from '../database/types/pickup-point.types';
 
 @Table({ tableName: 'pickup_points', timestamps: false })
@@ -15,7 +16,7 @@ export class PickupPoint extends Model<PickupPointAttributes, PickupPointCreatio
 
   @Column({
     type: DataType.STRING(100),
-    allowNull: true,
+    allowNull: false,
   })
   name: string;
 
@@ -38,17 +39,25 @@ export class PickupPoint extends Model<PickupPointAttributes, PickupPointCreatio
   })
   isSalon: boolean;
 
+  @ForeignKey(() => Company)
   @Column({
     type: DataType.INTEGER,
-    allowNull: true,
+    allowNull: false,
   })
   companyId: number;
 
+  @BelongsTo(() => Company)
+  company: Company;
+
+  @ForeignKey(() => City)
   @Column({
     type: DataType.INTEGER,
-    allowNull: true,
+    allowNull: false,
   })
   cityId: number;
+
+  @BelongsTo(() => City)
+  city: City;
 
   @Column({
     type: DataType.STRING(255),
@@ -58,7 +67,7 @@ export class PickupPoint extends Model<PickupPointAttributes, PickupPointCreatio
 
   @Column({
     type: DataType.INTEGER,
-    allowNull: true,
+    allowNull: false,
     defaultValue: 0,
   })
   viewsCount: number;
@@ -84,7 +93,4 @@ export class PickupPoint extends Model<PickupPointAttributes, PickupPointCreatio
 
   @HasMany(() => Car)
   cars: Car[];
-
-  @HasMany(() => Employee)
-  employees: Employee[];
 }

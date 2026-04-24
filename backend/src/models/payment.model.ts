@@ -1,5 +1,6 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
-import { Rent } from './rent.model';
+import { Rental } from './rental.model';
+import { PickupPoint } from './pickup-point.model';
 import { PaymentEnum } from '../enums/payment-enum.enum';
 import { PaymentAttributes, PaymentCreationAttributes } from '../database/types/payment.types';
 
@@ -12,15 +13,25 @@ export class Payment extends Model<PaymentAttributes, PaymentCreationAttributes>
   })
   id: number;
 
-  @ForeignKey(() => Rent)
+  @ForeignKey(() => Rental)
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
   })
-  rentId: number;
+  rentalId: number;
 
-  @BelongsTo(() => Rent)
-  rent: Rent;
+  @BelongsTo(() => Rental)
+  rental: Rental;
+
+  @ForeignKey(() => PickupPoint)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  pickupPointId: number;
+
+  @BelongsTo(() => PickupPoint)
+  pickupPoint: PickupPoint;
 
   @Column({
     type: DataType.DATE,

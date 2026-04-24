@@ -1,7 +1,9 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
 import { UserAttributes, UserCreationAttributes } from '../database/types/user.types';
 import { PickupPoint } from './pickup-point.model';
 import { UserRole } from '../enums/user-role.enum';
+import { Rental } from './rental.model';
+import { Review } from './review.model';
 
 @Table({ tableName: 'users', timestamps: false })
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -82,4 +84,13 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
     allowNull: false,
   })
   password: string;
+
+  @HasMany(() => Rental, 'clientId')
+  rentals: Rental[];
+
+  @HasMany(() => Rental, 'employeeId')
+  managedRentals: Rental[];
+
+  @HasMany(() => Review, 'createdBy')
+  reviews: Review[];
 }

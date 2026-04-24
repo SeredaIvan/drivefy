@@ -2,8 +2,9 @@ import { Optional } from 'sequelize';
 
 export interface ReviewAttributes {
   id: number;
-  clientId: number;
+  createdBy: number;
   carId: string;
+  rentalId?: number;
   rating: number;
   comment?: string;
   date: Date;
@@ -12,6 +13,6 @@ export interface ReviewAttributes {
 }
 
 export interface ReviewCreationAttributes
-  extends Optional<ReviewAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<ReviewAttributes, 'id' | 'rentalId' | 'comment' | 'createdAt' | 'updatedAt'> {}
 
 export type ReviewUpdateAttributes = Partial<ReviewCreationAttributes>;

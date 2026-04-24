@@ -1,0 +1,134 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { Op, WhereOptions, Includeable } from 'sequelize';
+import { Car } from '../../models/car.model';
+import { CarBrand } from '../../models/car-brand.model';
+import { CarModel } from '../../models/car-model.model';
+import { CarType } from '../../models/car-type.model';
+import { PickupPoint } from '../../models/pickup-point.model';
+import { Insurance } from '../../models/insurance.model';
+import { CreateCarDto } from './dto/create-car.dto';
+import { UpdateCarDto } from './dto/update-car.dto';
+import { FindCarsQueryDto } from './dto/find-cars-query.dto';
+import { CarStatus } from '../../enums/car-status.enum';
+
+@Injectable()
+export class CarsService {
+  constructor(
+    @InjectModel(Car)
+    private carModel: typeof Car,
+  ) {}
+
+  async findAll(query: FindCarsQueryDto): Promise<{ data: Car[]; total: number; page: number; limit: number }> {
+    const { 
+      page = 1, 
+      limit = 30, 
+      brand, 
+      model, 
+      brandId, 
+      modelId, 
+      companyId, 
+      licensePlate, 
+      status, 
+      typeId, 
+      pickupPointId 
+    } = query;
+    const offset = (page - 1) * limit;
+
+    const where: WhereOptions = {};
+    const include: Includeable[] = [
+      { model: CarBrand, as: 'carBrand' },
+      { model: CarModel, as: 'carModel' },
+      { model: CarType, as: 'type' },
+      { model: PickupPoint, as: 'pickupPoint' },
+      { model: Insurance, as: 'insurance' }
+    ];
+
+    if (brandId) {
+      where.brandId = brandId;
+    }
+    if (modelId) {
+      where.modelId = modelId;
+    }
+    if (companyId) {
+      where.companyId = companyId;
+    }
+    if (licensePlate) {
+      where.licensePlate = { [Op.like]: `%${licensePlate}%` };
+    }
+    if (status) {
+      where.status = status;
+    }
+    if (typeId) {
+      where.typeId = typeId;
+    }
+    if (pickupPointId) {
+      where.pickupPointId = pickupPointId;
+    }
+
+    // Handle string searches for brand and model via associations
+    if (brand) {
+      const brandInclude = include.find(i => (i as any).as === 'carBrand');
+      if (brandInclude) {
+        (brandInclude as any).where = { name: { [Op.like]: `%${brand}%` } };
+      }
+    }
+    if (model) {
+      const modelInclude = include.find(i => (i as any).as === 'carModel');
+      if (modelInclude) {
+        (modelInclude as any).where = { name: { [Op.like]: `%${model}%` } };
+      }
+    }
+
+    const { rows, count } = await this.carModel.findAndCountAll({
+      where,
+      limit,
+      offset,
+      include,
+      distinct: true,
+      order: [['id', 'DESC']],
+    });
+
+    return {
+      data: rows,
+      total: count,
+      page,
+      limit,
+    };
+  }
+
+  async findOne(id: string): Promise<Car> {
+    const car = await this.carModel.findByPk(id, { 
+      include: [
+        { model: CarBrand, as: 'carBrand' },
+        { model: CarModel, as: 'carModel' },
+        { model: CarType, as: 'type' },
+        { model: PickupPoint, as: 'pickupPoint' },
+        { model: Insurance, as: 'insurance' }
+      ] 
+    });
+    if (!car) {
+      throw new NotFoundException(`Car with ID ${id} not found`);
+    }
+    return car;
+  }
+
+  async create(createCarDto: CreateCarDto): Promise<Car> {
+    return this.carModel.create(createCarDto as any);
+  }
+
+  async update(id: string, updateCarDto: UpdateCarDto): Promise<Car> {
+    const car = await this.findOne(id);
+    return car.update(updateCarDto);
+  }
+
+  async remove(id: string): Promise<void> {
+    const car = await this.findOne(id);
+    await car.destroy();
+  }
+
+  async updateStatus(id: string, status: CarStatus): Promise<Car> {
+    const car = await this.findOne(id);
+    return car.update({ status });
+  }
+}

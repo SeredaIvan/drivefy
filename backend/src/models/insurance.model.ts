@@ -1,4 +1,4 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, HasOne } from 'sequelize-typescript';
 import { Car } from './car.model';
 import { InsuranceAttributes, InsuranceCreationAttributes } from '../database/types/insurance.types';
 
@@ -11,14 +11,7 @@ export class Insurance extends Model<InsuranceAttributes, InsuranceCreationAttri
   })
   id: number;
 
-  @ForeignKey(() => Car)
-  @Column({
-    type: DataType.UUID,
-    allowNull: false,
-  })
-  carId: string;
-
-  @BelongsTo(() => Car)
+  @HasOne(() => Car)
   car: Car;
 
   @Column({

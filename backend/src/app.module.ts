@@ -5,20 +5,27 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
+import { FleetModule } from './modules/fleet/fleet.module';
+import { RentalModule } from './modules/rentals/rental.module';
+import { CompanyModule } from './modules/company/company.module';
+import { LocationModule } from './modules/location/location.module';
+import { FinanceModule } from './modules/finance/finance.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
+
 import { User } from './models/user.model';
-import { Client } from './models/client.model';
-import { Employee } from './models/employee.model';
 import { CarType } from './models/car-type.model';
 import { Car } from './models/car.model';
 import { Fine } from './models/fine.model';
 import { Insurance } from './models/insurance.model';
 import { MaintenanceRecord } from './models/maintenance-record.model';
 import { Payment } from './models/payment.model';
-import { Rent } from './models/rent.model';
+import { Rental } from './models/rental.model';
 import { Review } from './models/review.model';
 import { PickupPoint } from './models/pickup-point.model';
-import { CarsModule } from './modules/cars/cars.module';
-import { RentsModule } from './modules/rents/rents.module';
+import { City } from './models/city.model';
+import { Company } from './models/company.model';
+import { CarBrand } from './models/car-brand.model';
+import { CarModel } from './models/car-model.model';
 
 @Module({
   imports: [
@@ -37,26 +44,32 @@ import { RentsModule } from './modules/rents/rents.module';
         database: configService.get<string>('DB_DATABASE', 'app'),
         models: [
           User,
-          Client,
-          Employee,
           CarType,
           Car,
           Fine,
           Insurance,
           MaintenanceRecord,
           Payment,
-          Rent,
+          Rental,
           Review,
           PickupPoint,
+          City,
+          Company,
+          CarBrand,
+          CarModel,
         ],
         autoLoadModels: true,
-        synchronize: true,
+        synchronize: false,
       }),
     }),
     AuthModule,
     UsersModule,
-    CarsModule,
-    RentsModule,
+    FleetModule,
+    RentalModule,
+    CompanyModule,
+    LocationModule,
+    FinanceModule,
+    MaintenanceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

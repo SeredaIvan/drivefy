@@ -1,5 +1,5 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
-import { Rent } from './rent.model';
+import { Rental } from './rental.model';
 import { FineAttributes, FineCreationAttributes } from '../database/types/fine.types';
 
 @Table({ tableName: 'fines' })
@@ -11,15 +11,15 @@ export class Fine extends Model<FineAttributes, FineCreationAttributes> implemen
   })
   id: number;
 
-  @ForeignKey(() => Rent)
+  @ForeignKey(() => Rental)
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
   })
-  rentId: number;
+  rentalId: number;
 
-  @BelongsTo(() => Rent)
-  rent: Rent;
+  @BelongsTo(() => Rental)
+  rental: Rental;
 
   @Column({
     type: DataType.TEXT,

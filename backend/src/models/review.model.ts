@@ -1,6 +1,7 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
-import { Client } from './client.model';
+import { User } from './user.model';
 import { Car } from './car.model';
+import { Rental } from './rental.model';
 import { ReviewAttributes, ReviewCreationAttributes } from '../database/types/review.types';
 
 @Table({ tableName: 'reviews' })
@@ -12,15 +13,15 @@ export class Review extends Model<ReviewAttributes, ReviewCreationAttributes> im
   })
   id: number;
 
-  @ForeignKey(() => Client)
+  @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
   })
-  clientId: number;
+  createdBy: number;
 
-  @BelongsTo(() => Client)
-  client: Client;
+  @BelongsTo(() => User, 'createdBy')
+  author: User;
 
   @ForeignKey(() => Car)
   @Column({
@@ -31,6 +32,16 @@ export class Review extends Model<ReviewAttributes, ReviewCreationAttributes> im
 
   @BelongsTo(() => Car)
   car: Car;
+
+  @ForeignKey(() => Rental)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  rentalId: number;
+
+  @BelongsTo(() => Rental)
+  rental: Rental;
 
   @Column({
     type: DataType.INTEGER,

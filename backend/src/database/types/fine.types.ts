@@ -2,7 +2,7 @@ import { Optional } from 'sequelize';
 
 export interface FineAttributes {
   id: number;
-  rentId: number;
+  rentalId: number;
   description: string;
   amount: string;
   createdAt?: Date;
