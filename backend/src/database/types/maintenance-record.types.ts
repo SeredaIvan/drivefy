@@ -10,7 +10,9 @@ export interface MaintenanceRecordAttributes {
   updatedAt?: Date;
 }
 
-export interface MaintenanceRecordCreationAttributes
-  extends Optional<MaintenanceRecordAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface MaintenanceRecordCreationAttributes extends Optional<
+  MaintenanceRecordAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type MaintenanceRecordUpdateAttributes = Partial<MaintenanceRecordCreationAttributes>;

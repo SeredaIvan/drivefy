@@ -14,7 +14,9 @@ export interface PickupPointAttributes {
   updatedDate: Date;
 }
 
-export interface PickupPointCreationAttributes
-  extends Optional<PickupPointAttributes, 'id' | 'mapLocation' | 'viewsCount' | 'createDate' | 'updatedDate'> {}
+export interface PickupPointCreationAttributes extends Optional<
+  PickupPointAttributes,
+  'id' | 'mapLocation' | 'viewsCount' | 'createDate' | 'updatedDate'
+> {}
 
 export type PickupPointUpdateAttributes = Partial<PickupPointCreationAttributes>;

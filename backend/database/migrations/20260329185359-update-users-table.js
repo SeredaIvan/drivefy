@@ -4,7 +4,7 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     const tableInfo = await queryInterface.describeTable('user').catch(() => null);
-    
+
     // Rename table if it's named 'user'
     if (tableInfo) {
       await queryInterface.renameTable('user', 'users');
@@ -90,10 +90,10 @@ module.exports = {
     await queryInterface.removeColumn('users', 'driver_licence_number');
     await queryInterface.removeColumn('users', 'createDate');
     await queryInterface.removeColumn('users', 'updatedDate');
-    
+
     // Optional: Rename back if needed, but usually down should revert what up did.
     // Given the prompt asks to remove columns, I'll stop here.
     // If you want to rename back to 'user':
     // await queryInterface.renameTable('users', 'user');
-  }
+  },
 };

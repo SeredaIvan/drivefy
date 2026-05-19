@@ -1,4 +1,12 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  ForeignKey,
+  BelongsTo,
+  HasMany,
+} from 'sequelize-typescript';
 import { User } from './user.model';
 import { Car } from './car.model';
 import { RentStatus } from '../enums/rent-status.enum';
@@ -8,7 +16,10 @@ import { Review } from './review.model';
 import { RentalAttributes, RentalCreationAttributes } from '../database/types/rental.types';
 
 @Table({ tableName: 'rentals' })
-export class Rental extends Model<RentalAttributes, RentalCreationAttributes> implements RentalAttributes {
+export class Rental
+  extends Model<RentalAttributes, RentalCreationAttributes>
+  implements RentalAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

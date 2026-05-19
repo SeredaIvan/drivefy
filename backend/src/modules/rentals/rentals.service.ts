@@ -22,7 +22,9 @@ export class RentalsService {
     private fleetService: CarsService,
   ) {}
 
-  async findAll(query: FindRentsQueryDto): Promise<{ data: Rental[]; total: number; page: number; limit: number }> {
+  async findAll(
+    query: FindRentsQueryDto,
+  ): Promise<{ data: Rental[]; total: number; page: number; limit: number }> {
     const { page = 1, limit = 30, clientId, carId, status } = query;
     const offset = (page - 1) * limit;
 
@@ -48,7 +50,7 @@ export class RentalsService {
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
         { model: Payment, as: 'payments' },
-        { model: Review, as: 'reviews' }
+        { model: Review, as: 'reviews' },
       ],
       distinct: true,
       order: [['id', 'DESC']],
@@ -63,15 +65,15 @@ export class RentalsService {
   }
 
   async findOne(id: number): Promise<Rental> {
-    const rental = await this.rentalModel.findByPk(id, { 
+    const rental = await this.rentalModel.findByPk(id, {
       include: [
         { model: User, as: 'client' },
         { model: Car, as: 'car' },
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
         { model: Payment, as: 'payments' },
-        { model: Review, as: 'reviews' }
-      ] 
+        { model: Review, as: 'reviews' },
+      ],
     });
     if (!rental) {
       throw new NotFoundException(`Rental with ID ${id} not found`);
@@ -81,13 +83,13 @@ export class RentalsService {
 
   async create(createRentDto: CreateRentDto): Promise<Rental> {
     const car = await this.fleetService.findOne(createRentDto.carId);
-    
+
     if (car.status !== CarStatus.AVAILABLE) {
       throw new BadRequestException('Car is not available for rent');
     }
 
     const rental = await this.rentalModel.create(createRentDto as any);
-    
+
     // Update car status to RENTED
     await this.fleetService.updateStatus(car.id, CarStatus.RENTED);
 
@@ -106,14 +108,14 @@ export class RentalsService {
 
   async cancel(id: number): Promise<Rental> {
     const rental = await this.findOne(id);
-    
+
     // Check if it's already cancelled or completed
     if (rental.status === RentStatus.CANCELED || rental.status === RentStatus.COMPLETED) {
-       throw new BadRequestException(`Cannot cancel rent with status ${rental.status}`);
+      throw new BadRequestException(`Cannot cancel rent with status ${rental.status}`);
     }
 
     await rental.update({ status: RentStatus.CANCELED });
-    
+
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);
 
@@ -122,13 +124,13 @@ export class RentalsService {
 
   async complete(id: number): Promise<Rental> {
     const rental = await this.findOne(id);
-    
+
     if (rental.status !== RentStatus.ACTIVE) {
       throw new BadRequestException(`Cannot complete rent with status ${rental.status}`);
     }
 
     await rental.update({ status: RentStatus.COMPLETED });
-    
+
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);
 

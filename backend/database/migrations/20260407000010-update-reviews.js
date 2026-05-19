@@ -32,5 +32,5 @@ module.exports = {
     if (columns.createdBy) {
       await queryInterface.renameColumn('reviews', 'createdBy', 'clientId');
     }
-  }
+  },
 };

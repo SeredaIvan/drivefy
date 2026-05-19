@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ReviewService, CreateReviewDto } from './review.service';
 
@@ -9,7 +19,10 @@ export class ReviewController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new review' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The review has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The review has been successfully created.',
+  })
   create(@Body() createDto: CreateReviewDto) {
     return this.reviewService.create(createDto);
   }

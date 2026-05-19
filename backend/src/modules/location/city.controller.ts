@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CityService, CreateCityDto } from './city.service';
 
@@ -9,7 +19,10 @@ export class CityController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new city' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The city has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The city has been successfully created.',
+  })
   create(@Body() createCityDto: CreateCityDto) {
     return this.cityService.create(createCityDto);
   }

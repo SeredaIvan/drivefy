@@ -43,5 +43,5 @@ module.exports = {
     if (columns.rentalId) {
       await queryInterface.renameColumn('payments', 'rentalId', 'rentId');
     }
-  }
+  },
 };

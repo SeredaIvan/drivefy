@@ -5,7 +5,10 @@ import { PaymentEnum } from '../enums/payment-enum.enum';
 import { PaymentAttributes, PaymentCreationAttributes } from '../database/types/payment.types';
 
 @Table({ tableName: 'payments' })
-export class Payment extends Model<PaymentAttributes, PaymentCreationAttributes> implements PaymentAttributes {
+export class Payment
+  extends Model<PaymentAttributes, PaymentCreationAttributes>
+  implements PaymentAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

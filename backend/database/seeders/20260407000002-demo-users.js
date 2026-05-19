@@ -5,10 +5,10 @@ const bcrypt = require('bcrypt');
 module.exports = {
   async up(queryInterface, Sequelize) {
     const hashedPassword = await bcrypt.hash('password123', 10);
-    const [[point]] = await queryInterface.sequelize.query("SELECT id FROM pickup_points LIMIT 1");
+    const [[point]] = await queryInterface.sequelize.query('SELECT id FROM pickup_points LIMIT 1');
 
     const [existing] = await queryInterface.sequelize.query(
-      "SELECT id FROM users WHERE email = 'admin@drivefy.com' LIMIT 1"
+      "SELECT id FROM users WHERE email = 'admin@drivefy.com' LIMIT 1",
     );
 
     if (existing.length === 0) {
@@ -21,7 +21,7 @@ module.exports = {
           password: hashedPassword,
           role: 'owner',
           createDate: new Date(),
-          updatedDate: new Date()
+          updatedDate: new Date(),
         },
         {
           name: 'Jane',
@@ -32,7 +32,7 @@ module.exports = {
           role: 'employee',
           salonId: point ? point.id : null,
           createDate: new Date(),
-          updatedDate: new Date()
+          updatedDate: new Date(),
         },
         {
           name: 'John',
@@ -43,13 +43,13 @@ module.exports = {
           role: 'client',
           driver_licence_number: 'ABC123456',
           createDate: new Date(),
-          updatedDate: new Date()
-        }
+          updatedDate: new Date(),
+        },
       ]);
     }
   },
 
   async down(queryInterface, Sequelize) {
     await queryInterface.bulkDelete('users', null, {});
-  }
+  },
 };

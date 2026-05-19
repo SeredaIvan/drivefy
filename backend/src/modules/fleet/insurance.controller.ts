@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { InsuranceService, CreateInsuranceDto } from './insurance.service';
 
@@ -9,7 +19,10 @@ export class InsuranceController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new insurance' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The insurance has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The insurance has been successfully created.',
+  })
   create(@Body() createDto: CreateInsuranceDto) {
     return this.insuranceService.create(createDto);
   }

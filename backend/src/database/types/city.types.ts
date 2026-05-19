@@ -7,7 +7,9 @@ export interface CityAttributes {
   updatedAt?: Date;
 }
 
-export interface CityCreationAttributes
-  extends Optional<CityAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface CityCreationAttributes extends Optional<
+  CityAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type CityUpdateAttributes = Partial<CityCreationAttributes>;

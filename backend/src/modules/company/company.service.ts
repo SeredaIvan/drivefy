@@ -3,9 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Company } from '../../models/company.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength, IsOptional, IsEmail } from 'class-validator';
-import {CreateCompanyDto} from "./dto/create-company.dto";
-
-
+import { CreateCompanyDto } from './dto/create-company.dto';
 
 @Injectable()
 export class CompanyService {

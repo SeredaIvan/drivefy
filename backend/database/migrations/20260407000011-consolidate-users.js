@@ -108,5 +108,5 @@ module.exports = {
   async down(queryInterface, Sequelize) {
     // Re-creating tables and migrating back is complex and might not be fully possible if data was lost.
     // Given the roadmap, we are moving forward.
-  }
+  },
 };

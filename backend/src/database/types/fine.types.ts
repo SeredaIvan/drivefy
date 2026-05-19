@@ -9,7 +9,9 @@ export interface FineAttributes {
   updatedAt?: Date;
 }
 
-export interface FineCreationAttributes
-  extends Optional<FineAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface FineCreationAttributes extends Optional<
+  FineAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type FineUpdateAttributes = Partial<FineCreationAttributes>;

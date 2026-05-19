@@ -19,19 +19,21 @@ export class CarsService {
     private carModel: typeof Car,
   ) {}
 
-  async findAll(query: FindCarsQueryDto): Promise<{ data: Car[]; total: number; page: number; limit: number }> {
-    const { 
-      page = 1, 
-      limit = 30, 
-      brand, 
-      model, 
-      brandId, 
-      modelId, 
-      companyId, 
-      licensePlate, 
-      status, 
-      typeId, 
-      pickupPointId 
+  async findAll(
+    query: FindCarsQueryDto,
+  ): Promise<{ data: Car[]; total: number; page: number; limit: number }> {
+    const {
+      page = 1,
+      limit = 30,
+      brand,
+      model,
+      brandId,
+      modelId,
+      companyId,
+      licensePlate,
+      status,
+      typeId,
+      pickupPointId,
     } = query;
     const offset = (page - 1) * limit;
 
@@ -41,7 +43,7 @@ export class CarsService {
       { model: CarModel, as: 'carModel' },
       { model: CarType, as: 'type' },
       { model: PickupPoint, as: 'pickupPoint' },
-      { model: Insurance, as: 'insurance' }
+      { model: Insurance, as: 'insurance' },
     ];
 
     if (brandId) {
@@ -68,13 +70,13 @@ export class CarsService {
 
     // Handle string searches for brand and model via associations
     if (brand) {
-      const brandInclude = include.find(i => (i as any).as === 'carBrand');
+      const brandInclude = include.find((i) => (i as any).as === 'carBrand');
       if (brandInclude) {
         (brandInclude as any).where = { name: { [Op.like]: `%${brand}%` } };
       }
     }
     if (model) {
-      const modelInclude = include.find(i => (i as any).as === 'carModel');
+      const modelInclude = include.find((i) => (i as any).as === 'carModel');
       if (modelInclude) {
         (modelInclude as any).where = { name: { [Op.like]: `%${model}%` } };
       }
@@ -98,14 +100,14 @@ export class CarsService {
   }
 
   async findOne(id: string): Promise<Car> {
-    const car = await this.carModel.findByPk(id, { 
+    const car = await this.carModel.findByPk(id, {
       include: [
         { model: CarBrand, as: 'carBrand' },
         { model: CarModel, as: 'carModel' },
         { model: CarType, as: 'type' },
         { model: PickupPoint, as: 'pickupPoint' },
-        { model: Insurance, as: 'insurance' }
-      ] 
+        { model: Insurance, as: 'insurance' },
+      ],
     });
     if (!car) {
       throw new NotFoundException(`Car with ID ${id} not found`);

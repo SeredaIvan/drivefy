@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PaymentService, CreatePaymentDto } from './payment.service';
 
@@ -9,7 +19,10 @@ export class PaymentController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new payment' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The payment has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The payment has been successfully created.',
+  })
   create(@Body() createDto: CreatePaymentDto) {
     return this.paymentService.create(createDto);
   }

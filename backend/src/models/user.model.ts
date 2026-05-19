@@ -1,4 +1,12 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  ForeignKey,
+  BelongsTo,
+  HasMany,
+} from 'sequelize-typescript';
 import { UserAttributes, UserCreationAttributes } from '../database/types/user.types';
 import { PickupPoint } from './pickup-point.model';
 import { UserRole } from '../enums/user-role.enum';

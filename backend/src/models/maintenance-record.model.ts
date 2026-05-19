@@ -1,9 +1,15 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
 import { Car } from './car.model';
-import { MaintenanceRecordAttributes, MaintenanceRecordCreationAttributes } from '../database/types/maintenance-record.types';
+import {
+  MaintenanceRecordAttributes,
+  MaintenanceRecordCreationAttributes,
+} from '../database/types/maintenance-record.types';
 
 @Table({ tableName: 'maintenance_records' })
-export class MaintenanceRecord extends Model<MaintenanceRecordAttributes, MaintenanceRecordCreationAttributes> implements MaintenanceRecordAttributes {
+export class MaintenanceRecord
+  extends Model<MaintenanceRecordAttributes, MaintenanceRecordCreationAttributes>
+  implements MaintenanceRecordAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

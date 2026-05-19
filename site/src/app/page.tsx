@@ -5,9 +5,7 @@ export default function Home() {
         <h1 className="text-4xl font-bold text-center sm:text-left text-blue-600">
           Drivefy Initialized
         </h1>
-        <p className="text-lg text-gray-600">
-          Welcome to your Next.js project on TypeScript.
-        </p>
+        <p className="text-lg text-gray-600">Welcome to your Next.js project on TypeScript.</p>
       </main>
     </div>
   );

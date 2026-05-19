@@ -12,7 +12,9 @@ export interface ReviewAttributes {
   updatedAt?: Date;
 }
 
-export interface ReviewCreationAttributes
-  extends Optional<ReviewAttributes, 'id' | 'rentalId' | 'comment' | 'createdAt' | 'updatedAt'> {}
+export interface ReviewCreationAttributes extends Optional<
+  ReviewAttributes,
+  'id' | 'rentalId' | 'comment' | 'createdAt' | 'updatedAt'
+> {}
 
 export type ReviewUpdateAttributes = Partial<ReviewCreationAttributes>;

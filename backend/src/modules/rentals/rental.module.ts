@@ -12,10 +12,7 @@ import { ReviewController } from './review.controller';
 import { FleetModule } from '../fleet/fleet.module';
 
 @Module({
-  imports: [
-    SequelizeModule.forFeature([Rental, Fine, Review]),
-    FleetModule,
-  ],
+  imports: [SequelizeModule.forFeature([Rental, Fine, Review]), FleetModule],
   providers: [RentalsService, FineService, ReviewService],
   controllers: [RentalsController, FineController, ReviewController],
   exports: [RentalsService, FineService, ReviewService],

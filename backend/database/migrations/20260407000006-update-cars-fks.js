@@ -81,5 +81,5 @@ module.exports = {
     await queryInterface.removeColumn('cars', 'insuranceId');
     await queryInterface.removeColumn('cars', 'engineCapacity');
     await queryInterface.removeColumn('cars', 'viewsCount');
-  }
+  },
 };

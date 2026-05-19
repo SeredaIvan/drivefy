@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PickupPointService, CreatePickupPointDto } from './pickup-point.service';
 
@@ -9,7 +19,10 @@ export class PickupPointController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new pickup point' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The pickup point has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The pickup point has been successfully created.',
+  })
   create(@Body() createPickupPointDto: CreatePickupPointDto) {
     return this.pickupPointService.create(createPickupPointDto);
   }
@@ -28,7 +41,10 @@ export class PickupPointController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a pickup point' })
-  update(@Param('id', ParseIntPipe) id: number, @Body() updatePickupPointDto: Partial<CreatePickupPointDto>) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updatePickupPointDto: Partial<CreatePickupPointDto>,
+  ) {
     return this.pickupPointService.update(id, updatePickupPointDto);
   }
 

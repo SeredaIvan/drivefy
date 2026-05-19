@@ -22,5 +22,5 @@ module.exports = {
       type: Sequelize.STRING(255),
       allowNull: false,
     });
-  }
+  },
 };

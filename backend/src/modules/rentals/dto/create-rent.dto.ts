@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsInt, IsEnum, IsNumberString, IsDateString, IsUUID } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsInt,
+  IsEnum,
+  IsNumberString,
+  IsDateString,
+  IsUUID,
+} from 'class-validator';
 import { RentStatus } from '../../../enums/rent-status.enum';
 
 export class CreateRentDto {

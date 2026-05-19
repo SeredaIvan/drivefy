@@ -18,13 +18,7 @@ import { InsuranceController } from './insurance.controller';
 
 @Module({
   imports: [SequelizeModule.forFeature([Car, CarBrand, CarModel, CarType, Insurance])],
-  providers: [
-    CarsService,
-    CarBrandService,
-    CarModelService,
-    CarTypeService,
-    InsuranceService,
-  ],
+  providers: [CarsService, CarBrandService, CarModelService, CarTypeService, InsuranceService],
   controllers: [
     CarsController,
     CarBrandController,
@@ -32,12 +26,6 @@ import { InsuranceController } from './insurance.controller';
     CarTypeController,
     InsuranceController,
   ],
-  exports: [
-    CarsService,
-    CarBrandService,
-    CarModelService,
-    CarTypeService,
-    InsuranceService,
-  ],
+  exports: [CarsService, CarBrandService, CarModelService, CarTypeService, InsuranceService],
 })
 export class FleetModule {}

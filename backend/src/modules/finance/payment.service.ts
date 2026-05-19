@@ -2,7 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Payment } from '../../models/payment.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsInt, IsNumberString, IsEnum, IsDateString, IsOptional } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsInt,
+  IsNumberString,
+  IsEnum,
+  IsDateString,
+  IsOptional,
+} from 'class-validator';
 import { PaymentEnum } from '../../enums/payment-enum.enum';
 
 export class CreatePaymentDto {

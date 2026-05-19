@@ -22,17 +22,24 @@ export class CarsController {
   constructor(private readonly carsService: CarsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new car', description: 'Creates a new car record in the system.' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The car has been successfully created.' })
+  @ApiOperation({
+    summary: 'Create a new car',
+    description: 'Creates a new car record in the system.',
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The car has been successfully created.',
+  })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input data.' })
   create(@Body() createCarDto: CreateCarDto) {
     return this.carsService.create(createCarDto);
   }
 
   @Get()
-  @ApiOperation({ 
-    summary: 'Get all cars with pagination and filtering', 
-    description: 'Returns a paginated list of cars. Supports filtering by brand, model, license plate, status, car type, and pickup point.' 
+  @ApiOperation({
+    summary: 'Get all cars with pagination and filtering',
+    description:
+      'Returns a paginated list of cars. Supports filtering by brand, model, license plate, status, car type, and pickup point.',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of cars.' })
   findAll(@Query() query: FindCarsQueryDto) {
@@ -40,7 +47,10 @@ export class CarsController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a car by id', description: 'Returns a single car record by its UUID.' })
+  @ApiOperation({
+    summary: 'Get a car by id',
+    description: 'Returns a single car record by its UUID.',
+  })
   @ApiParam({ name: 'id', description: 'Car UUID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'The car record was found and returned.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car with given UUID not found.' })
@@ -49,7 +59,10 @@ export class CarsController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update a car', description: 'Updates an existing car record by its UUID.' })
+  @ApiOperation({
+    summary: 'Update a car',
+    description: 'Updates an existing car record by its UUID.',
+  })
   @ApiParam({ name: 'id', description: 'Car UUID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'The car has been successfully updated.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
@@ -67,9 +80,15 @@ export class CarsController {
   }
 
   @Patch(':id/status')
-  @ApiOperation({ summary: 'Update car status', description: 'Updates the status of an existing car.' })
+  @ApiOperation({
+    summary: 'Update car status',
+    description: 'Updates the status of an existing car.',
+  })
   @ApiParam({ name: 'id', description: 'Car UUID' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'The car status has been successfully updated.' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The car status has been successfully updated.',
+  })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
   updateStatus(@Param('id') id: string, @Body('status') status: CarStatus) {
     return this.carsService.updateStatus(id, status);

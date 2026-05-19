@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CompanyService } from './company.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
@@ -10,7 +20,10 @@ export class CompanyController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new company' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The company has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The company has been successfully created.',
+  })
   create(@Body() createDto: CreateCompanyDto) {
     return this.companyService.create(createDto);
   }

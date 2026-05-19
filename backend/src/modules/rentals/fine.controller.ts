@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { FineService, CreateFineDto } from './fine.service';
 
@@ -9,7 +19,10 @@ export class FineController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new fine' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The fine has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The fine has been successfully created.',
+  })
   create(@Body() createDto: CreateFineDto) {
     return this.fineService.create(createDto);
   }

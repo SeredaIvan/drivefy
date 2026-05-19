@@ -16,19 +16,15 @@ export class UsersService {
     if (role) {
       where.role = role;
     }
-    return this.userModel.findAll({ 
-      where, 
-      include: [
-        { model: PickupPoint, as: 'salon' }
-      ] 
+    return this.userModel.findAll({
+      where,
+      include: [{ model: PickupPoint, as: 'salon' }],
     });
   }
 
   async findOne(id: number): Promise<User> {
-    const user = await this.userModel.findByPk(id, { 
-      include: [
-        { model: PickupPoint, as: 'salon' }
-      ] 
+    const user = await this.userModel.findByPk(id, {
+      include: [{ model: PickupPoint, as: 'salon' }],
     });
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);

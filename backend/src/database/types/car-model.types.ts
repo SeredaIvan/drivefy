@@ -8,7 +8,9 @@ export interface CarModelAttributes {
   updatedAt?: Date;
 }
 
-export interface CarModelCreationAttributes
-  extends Optional<CarModelAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface CarModelCreationAttributes extends Optional<
+  CarModelAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type CarModelUpdateAttributes = Partial<CarModelCreationAttributes>;

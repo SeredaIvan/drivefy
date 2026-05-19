@@ -5,7 +5,10 @@ import { Rental } from './rental.model';
 import { ReviewAttributes, ReviewCreationAttributes } from '../database/types/review.types';
 
 @Table({ tableName: 'reviews' })
-export class Review extends Model<ReviewAttributes, ReviewCreationAttributes> implements ReviewAttributes {
+export class Review
+  extends Model<ReviewAttributes, ReviewCreationAttributes>
+  implements ReviewAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

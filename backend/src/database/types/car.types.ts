@@ -19,13 +19,9 @@ export interface CarAttributes {
   updatedAt?: Date;
 }
 
-export interface CarCreationAttributes
-  extends Optional<
-    CarAttributes,
-    | 'id'
-    | 'viewsCount'
-    | 'createdAt'
-    | 'updatedAt'
-  > {}
+export interface CarCreationAttributes extends Optional<
+  CarAttributes,
+  'id' | 'viewsCount' | 'createdAt' | 'updatedAt'
+> {}
 
 export type CarUpdateAttributes = Partial<CarCreationAttributes>;

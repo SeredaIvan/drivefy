@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength, IsInt, IsEnum, IsNumberString, IsOptional, IsNumber } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  IsInt,
+  IsEnum,
+  IsNumberString,
+  IsOptional,
+  IsNumber,
+} from 'class-validator';
 import { CarStatus } from '../../../enums/car-status.enum';
 
 export class CreateCarDto {

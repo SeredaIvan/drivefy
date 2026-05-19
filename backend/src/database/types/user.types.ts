@@ -15,19 +15,18 @@ export interface UserAttributes {
   password?: string;
 }
 
-export interface UserCreationAttributes
-  extends Optional<
-    UserAttributes,
-    | 'id'
-    | 'createDate'
-    | 'updatedDate'
-    | 'salonId'
-    | 'driverLicenceNumber'
-    | 'password'
-    | 'name'
-    | 'surname'
-    | 'phone'
-    | 'role'
-  > {}
+export interface UserCreationAttributes extends Optional<
+  UserAttributes,
+  | 'id'
+  | 'createDate'
+  | 'updatedDate'
+  | 'salonId'
+  | 'driverLicenceNumber'
+  | 'password'
+  | 'name'
+  | 'surname'
+  | 'phone'
+  | 'role'
+> {}
 
 export type UserUpdateAttributes = Partial<UserCreationAttributes>;

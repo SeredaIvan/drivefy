@@ -14,7 +14,9 @@ export interface RentalAttributes {
   updatedAt?: Date;
 }
 
-export interface RentalCreationAttributes
-  extends Optional<RentalAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface RentalCreationAttributes extends Optional<
+  RentalAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type RentalUpdateAttributes = Partial<RentalCreationAttributes>;

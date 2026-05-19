@@ -12,7 +12,9 @@ export interface PaymentAttributes {
   updatedAt?: Date;
 }
 
-export interface PaymentCreationAttributes
-  extends Optional<PaymentAttributes, 'id' | 'pickupPointId' | 'createdAt' | 'updatedAt'> {}
+export interface PaymentCreationAttributes extends Optional<
+  PaymentAttributes,
+  'id' | 'pickupPointId' | 'createdAt' | 'updatedAt'
+> {}
 
 export type PaymentUpdateAttributes = Partial<PaymentCreationAttributes>;
