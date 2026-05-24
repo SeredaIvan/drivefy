@@ -1,0 +1,8 @@
+export enum ApiTagTypes {
+  USER = 'User',
+  CAR = 'Car',
+  RENTAL = 'Rental',
+  CITY = 'City',
+  COMPANY = 'Company',
+  PICKUP_POINT = 'PickupPoint',
+}

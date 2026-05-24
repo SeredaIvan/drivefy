@@ -1,11 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, WhereOptions, Includeable } from 'sequelize';
+import { Op, WhereOptions, Includeable, Order } from 'sequelize';
 import { Car } from '../../models/car.model';
 import { CarBrand } from '../../models/car-brand.model';
 import { CarModel } from '../../models/car-model.model';
 import { CarType } from '../../models/car-type.model';
 import { PickupPoint } from '../../models/pickup-point.model';
+import { City } from '../../models/city.model';
 import { Insurance } from '../../models/insurance.model';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
@@ -132,5 +133,27 @@ export class CarsService {
   async updateStatus(id: string, status: CarStatus): Promise<Car> {
     const car = await this.findOne(id);
     return car.update({ status });
+  }
+
+  async findPopularByCity(cityId: number, limit = 10): Promise<Car[]> {
+    return this.carModel.findAll({
+      include: [
+        { model: CarBrand, as: 'carBrand' },
+        { model: CarModel, as: 'carModel' },
+        { model: CarType, as: 'type' },
+        {
+          model: PickupPoint,
+          as: 'pickupPoint',
+          where: { cityId },
+          required: true,
+        },
+      ],
+      order: [
+        ['viewsCount', 'DESC'],
+        [{ model: CarBrand, as: 'carBrand' }, 'name', 'ASC'],
+        [{ model: CarModel, as: 'carModel' }, 'name', 'ASC'],
+      ],
+      limit,
+    });
   }
 }

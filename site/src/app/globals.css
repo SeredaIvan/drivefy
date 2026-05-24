@@ -1,6 +1,28 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-brand-light-gray: #F2F3F3;
+  --color-brand-slate: #374151;
+  --color-brand-navy-dark: #111827;
+  --color-brand-navy: #1F2937;
+  --color-brand-white: #FAFAFA;
+  --color-brand-black: #0F1115;
+  --color-brand-accent: #F97316;
+  --color-brand-accent-two: #F59E0B;
+  --color-brand-warn: #EF4444;
+
+  @keyframes logo-gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+.animate-logo-hover {
+  background: linear-gradient(-45deg, var(--color-brand-accent), var(--color-brand-accent-two), var(--color-brand-accent));
+  background-size: 200% 200%;
+  animation: logo-gradient 3s ease infinite;
+}
 
 :root {
   --background: #ffffff;

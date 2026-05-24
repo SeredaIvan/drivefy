@@ -15,9 +15,13 @@ import { CarBrandController } from './car-brand.controller';
 import { CarModelController } from './car-model.controller';
 import { CarTypeController } from './car-type.controller';
 import { InsuranceController } from './insurance.controller';
+import { LocationModule } from '../location/location.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([Car, CarBrand, CarModel, CarType, Insurance])],
+  imports: [
+    SequelizeModule.forFeature([Car, CarBrand, CarModel, CarType, Insurance]),
+    LocationModule,
+  ],
   providers: [CarsService, CarBrandService, CarModelService, CarTypeService, InsuranceService],
   controllers: [
     CarsController,

@@ -7,6 +7,7 @@ import {
   BelongsTo,
   HasMany,
 } from 'sequelize-typescript';
+import { ApiProperty } from '@nestjs/swagger';
 import { CarType } from './car-type.model';
 import { PickupPoint } from './pickup-point.model';
 import { CarStatus } from '../enums/car-status.enum';
@@ -21,6 +22,7 @@ import { CarAttributes, CarCreationAttributes } from '../database/types/car.type
 
 @Table({ tableName: 'cars' })
 export class Car extends Model<CarAttributes, CarCreationAttributes> implements CarAttributes {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   @Column({
     type: DataType.UUID,
     defaultValue: DataType.UUIDV4,
@@ -28,6 +30,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   id: string;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => CarBrand)
   @Column({
     type: DataType.INTEGER,
@@ -38,6 +41,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => CarBrand)
   carBrand: CarBrand;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => CarModel)
   @Column({
     type: DataType.INTEGER,
@@ -48,6 +52,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => CarModel)
   carModel: CarModel;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => Company)
   @Column({
     type: DataType.INTEGER,
@@ -58,18 +63,21 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => Company)
   company: Company;
 
+  @ApiProperty({ example: 2024 })
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
   })
   year: number;
 
+  @ApiProperty({ example: 'AA 1234 BB' })
   @Column({
     type: DataType.STRING(20),
     allowNull: false,
   })
   licensePlate: string;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => CarType)
   @Column({
     type: DataType.INTEGER,
@@ -80,6 +88,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => CarType)
   type: CarType;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => PickupPoint)
   @Column({
     type: DataType.INTEGER,
@@ -90,6 +99,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => PickupPoint)
   pickupPoint: PickupPoint;
 
+  @ApiProperty({ example: 1 })
   @ForeignKey(() => Insurance)
   @Column({
     type: DataType.INTEGER,
@@ -100,24 +110,28 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @BelongsTo(() => Insurance)
   insurance: Insurance;
 
+  @ApiProperty({ example: '150.00' })
   @Column({
     type: DataType.DECIMAL(10, 2),
     allowNull: false,
   })
   dailyPrice: string;
 
+  @ApiProperty({ enum: CarStatus, example: CarStatus.AVAILABLE })
   @Column({
     type: DataType.ENUM(...Object.values(CarStatus)),
     allowNull: false,
   })
   status: CarStatus;
 
+  @ApiProperty({ example: 2.5 })
   @Column({
     type: DataType.DECIMAL(3, 1),
     allowNull: false,
   })
   engineCapacity: number;
 
+  @ApiProperty({ example: 100 })
   @Column({
     type: DataType.INTEGER,
     allowNull: false,

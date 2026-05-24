@@ -8,8 +8,10 @@ import {
   Delete,
   HttpStatus,
   Query,
+  ParseIntPipe,
+  DefaultValuePipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CarsService } from './cars.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
@@ -44,6 +46,21 @@ export class CarsController {
   @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of cars.' })
   findAll(@Query() query: FindCarsQueryDto) {
     return this.carsService.findAll(query);
+  }
+
+  @Get('popular/city/:cityId')
+  @ApiOperation({
+    summary: 'Get popular cars by city',
+    description:
+      'Returns cars in a specific city, sorted by pickup point popularity and then by car popularity.',
+  })
+  @ApiParam({ name: 'cityId', description: 'City ID' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  findPopularByCity(
+    @Param('cityId', ParseIntPipe) cityId: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
+    return this.carsService.findPopularByCity(cityId, limit);
   }
 
   @Get(':id')

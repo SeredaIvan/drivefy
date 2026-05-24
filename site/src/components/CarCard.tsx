@@ -1,0 +1,81 @@
+import React from 'react';
+import Image from 'next/image';
+import { ICar } from '@common/types';
+import { Button } from './ui/Button';
+
+interface CarCardProps {
+  car: ICar;
+}
+
+export const CarCard: React.FC<CarCardProps> = ({ car }) => {
+  console.log(car)
+  return (
+    <div className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+      {/* Photo Section */}
+      <div className="relative w-[366px] h-[234px]">
+        <Image
+          src={car.imageUrl || '/bmw_x5.jpg'}
+          alt={`${car.carBrand?.name} ${car.carModel?.name}`}
+          fill
+          className="object-cover rounded-[16px]"
+        />
+      </div>
+
+      <div className="flex flex-col flex-1 px-5 py-4">
+        {/* Row 1: Brand Model and Year/Rating */}
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-[24px] font-bold text-brand-navy truncate pr-2">
+            {car.carBrand?.name} {car.carModel?.name}
+          </h3>
+          <div className="flex items-center gap-1 shrink-0">
+            <span className="text-[16px] text-gray-500">{car.year}</span>
+            <Image src="/star.png" alt="rating" width={24} height={24} />
+          </div>
+        </div>
+
+        {/* Row 2: Features/Icons */}
+        <div className="flex items-center justify-between mb-5 px-1">
+          {/* Location */}
+          <div className="flex flex-col items-center gap-1 w-[80px]">
+            <Image src="/location-pin.svg" alt="location" width={48} height={48} />
+            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
+              {car.pickupPoint?.address || 'Адреса'}
+            </span>
+          </div>
+
+          {/* Car Type */}
+          <div className="flex flex-col items-center gap-1 w-[80px]">
+            <Image src="/car-icon.svg" alt="type" width={48} height={48} />
+            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
+              {car.type?.name || 'Тип'}
+            </span>
+          </div>
+
+          {/* Engine */}
+          <div className="flex flex-col items-center gap-1 w-[80px]">
+            <Image src="/engine-motor.png" alt="engine" width={48} height={48} />
+            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
+              {car.engineCapacity || '-'}
+            </span>
+          </div>
+        </div>
+
+        {/* Centered Line */}
+        <div className="w-[326px] h-[1px] bg-gray-100 self-center mb-5" />
+
+        {/* Row 3: Price and Action */}
+        <div className="flex items-center justify-between mt-auto pb-2">
+          <div className="flex items-baseline gap-1">
+            <span className="text-[36px] font-bold text-brand-accent-two leading-none">
+              ${parseFloat(car.dailyPrice).toFixed(0)}
+            </span>
+            <span className="text-[16px] text-gray-500">/в день</span>
+          </div>
+          <Button width="140px" height="48px" className="text-[16px]">
+            Орендувати
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};

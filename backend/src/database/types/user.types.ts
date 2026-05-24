@@ -9,6 +9,7 @@ export interface UserAttributes {
   phone: string;
   role: UserRole;
   salonId?: number;
+  companyId?: number;
   driverLicenceNumber?: string;
   createDate: Date;
   updatedDate: Date;

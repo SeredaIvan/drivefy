@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Company } from '../../models/company.model';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength, IsOptional, IsEmail } from 'class-validator';
+import { User } from '../../models/user.model';
+import { UserRole } from '../../enums/user-role.enum';
 import { CreateCompanyDto } from './dto/create-company.dto';
 
 @Injectable()
@@ -10,6 +10,8 @@ export class CompanyService {
   constructor(
     @InjectModel(Company)
     private companyModel: typeof Company,
+    @InjectModel(User)
+    private userModel: typeof User,
   ) {}
 
   async findAll(): Promise<Company[]> {
@@ -26,6 +28,17 @@ export class CompanyService {
 
   async create(dto: CreateCompanyDto): Promise<Company> {
     return this.companyModel.create(dto as any);
+  }
+
+  async createWithUser(dto: CreateCompanyDto, userId: number): Promise<Company> {
+    const company = await this.companyModel.create(dto as any);
+    
+    await this.userModel.update(
+      { companyId: company.id, role: UserRole.OWNER },
+      { where: { id: userId } }
+    );
+
+    return company;
   }
 
   async update(id: number, dto: Partial<CreateCompanyDto>): Promise<Company> {

@@ -33,4 +33,8 @@ export class RegisterDto {
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
+
+  @ApiProperty({ example: 1, required: false })
+  @IsOptional()
+  companyId?: number;
 }

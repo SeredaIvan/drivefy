@@ -8,8 +8,9 @@ import {
   Delete,
   HttpStatus,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { CityService, CreateCityDto } from './city.service';
 
 @ApiTags('Cities')
@@ -31,6 +32,13 @@ export class CityController {
   @ApiOperation({ summary: 'Get all cities' })
   findAll() {
     return this.cityService.findAll();
+  }
+
+  @Get('popular')
+  @ApiOperation({ summary: 'Get most popular cities' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  findPopular(@Query('limit') limit?: number) {
+    return this.cityService.findPopular(limit ? Number(limit) : 10);
   }
 
   @Get(':id')

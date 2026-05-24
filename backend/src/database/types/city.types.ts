@@ -3,6 +3,7 @@ import { Optional } from 'sequelize';
 export interface CityAttributes {
   id: number;
   name: string;
+  viewsCount: number;
   createdAt?: Date;
   updatedAt?: Date;
 }
