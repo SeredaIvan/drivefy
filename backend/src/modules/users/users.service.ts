@@ -1,6 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { User } from '../../models/user.model';
+import { UserRole } from '../../enums/user-role.enum';
+import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -19,5 +23,74 @@ export class UsersService {
 
   async create(userData: Partial<User>): Promise<User> {
     return this.userModel.create(userData as any);
+  }
+
+  async findAllEmployeesByCompany(companyId: number, query: any): Promise<{ items: User[]; total: number }> {
+    const { page = 1, limit = 10, search, role } = query;
+    const offset = (page - 1) * limit;
+
+    const where: any = {
+      companyId,
+      role: role ? [role] : [UserRole.EMPLOYEE, UserRole.ADMIN, UserRole.OWNER],
+    };
+
+    if (search) {
+      const { Op } = require('sequelize');
+      where[Op.or] = [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { surname: { [Op.iLike]: `%${search}%` } },
+        { email: { [Op.iLike]: `%${search}%` } },
+      ];
+    }
+
+    const { rows, count } = await this.userModel.findAndCountAll({
+      where,
+      limit,
+      offset,
+      order: [['createDate', 'DESC']],
+      attributes: { exclude: ['password'] },
+    });
+
+    return {
+      items: rows,
+      total: count,
+    };
+  }
+
+  async createEmployee(dto: CreateEmployeeDto, companyId: number): Promise<User> {
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const user = await this.userModel.create({
+      ...dto,
+      password: hashedPassword,
+      companyId,
+      role: dto.role || UserRole.EMPLOYEE,
+    } as any);
+
+    const { password, ...result } = user.get({ plain: true });
+    return result as any;
+  }
+
+  async updateEmployee(id: number, dto: UpdateEmployeeDto): Promise<User> {
+    const user = await this.findOne(id);
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    const updateData: any = { ...dto };
+    if (dto.password) {
+      updateData.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    await user.update(updateData);
+    const { password, ...result } = user.get({ plain: true });
+    return result as any;
+  }
+
+  async remove(id: number): Promise<void> {
+    const user = await this.findOne(id);
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    await user.destroy();
   }
 }

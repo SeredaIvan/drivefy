@@ -15,6 +15,8 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+import { HeaderWrapper } from '@/components/HeaderWrapper';
+
 export const metadata: Metadata = {
   title: 'Drivefy',
   description: 'Car Rental Management System',
@@ -30,7 +32,9 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
         <StoreProvider>
           <AuthInitializer>
-            <Header />
+            <HeaderWrapper>
+              <Header />
+            </HeaderWrapper>
             <main>{children}</main>
           </AuthInitializer>
         </StoreProvider>

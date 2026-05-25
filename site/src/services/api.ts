@@ -17,3 +17,5 @@ export const api = createApi({
   endpoints: () => ({}),
   keepUnusedDataFor: 300,
 });
+
+export const { util: apiUtil } = api;

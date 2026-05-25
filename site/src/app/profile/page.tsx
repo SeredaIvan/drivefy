@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { selectCurrentUser, logout as logoutAction } from '@/store/auth.slice';
 import { useLogoutMutation } from '@/services/features/auth.api';
+import { apiUtil } from '@/services/api';
 import { Button } from '@/components/ui/Button';
 import Image from 'next/image';
 
@@ -17,12 +18,16 @@ export default function ProfilePage() {
   const handleLogout = async () => {
     try {
       await logoutServer().unwrap();
-      dispatch(logoutAction());
-      router.push('/');
     } catch (err) {
-      console.error('Failed to logout:', err);
-      // Even if server request fails, clear local state
+      console.error('Failed to logout on server:', err);
+    } finally {
+      // 1. Clear Redux Auth State
       dispatch(logoutAction());
+      
+      // 2. Reset RTK Query Cache (important!)
+      dispatch(apiUtil.resetApiState());
+      
+      // 3. Navigate home
       router.push('/');
     }
   };

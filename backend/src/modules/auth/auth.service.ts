@@ -30,7 +30,8 @@ export class AuthService {
       role: user.role,
       name: user.name,
       surname: user.surname,
-      phone: user.phone
+      phone: user.phone,
+      companyId: user.companyId
     };
     return {
       access_token: this.jwtService.sign(payload),
@@ -49,6 +50,12 @@ export class AuthService {
 
   async registerOwnerWithCompany(data: any) {
     const { company, ...userData } = data;
+
+    // Check if user already exists
+    const existingUser = await this.usersService.findByEmail(userData.email);
+    if (existingUser) {
+      throw new UnauthorizedException('Користувач з таким email вже існує. Будь ласка, увійдіть в акаунт.');
+    }
 
     // 1. Create User
     const hashedPassword = await bcrypt.hash(userData.password, 10);

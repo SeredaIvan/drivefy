@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/services/features/auth.api';
-import { setCredentials, logout, selectIsAuthenticated } from '@/store/auth.slice';
+import { setCredentials, logout, selectIsAuthenticated, setInitialized } from '@/store/auth.slice';
 
 export const AuthInitializer = ({ children }: { children: React.ReactNode }) => {
   const dispatch = useDispatch();
@@ -18,17 +18,21 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
           const user = JSON.parse(storedUser);
           if (user && user.email) {
             dispatch(setCredentials({ user }));
+          } else {
+            dispatch(setInitialized());
           }
+        } else {
+          dispatch(setInitialized());
         }
       } catch (e) {
         console.error('Failed to parse stored user', e);
+        dispatch(setInitialized());
       }
     }
   }, [dispatch, isAuthenticated]);
 
   // 2. Fetch fresh user data from server via HttpOnly cookie
-  const { data: user, isError } = useGetMeQuery(undefined, {
-    // Only run if we don't have a user yet or always to keep it fresh
+  const { data: user, isError, isLoading } = useGetMeQuery(undefined, {
     skip: false, 
   });
 
@@ -36,9 +40,12 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
     if (user) {
       // Always sync server data to Redux and localStorage
       dispatch(setCredentials({ user }));
-    } else if (isError && isAuthenticated) {
-      // Only logout if we thought we were logged in but server says the cookie is invalid/missing
-      dispatch(logout());
+    } else if (isError) {
+      if (isAuthenticated) {
+        dispatch(logout());
+      } else {
+        dispatch(setInitialized());
+      }
     }
   }, [user, isError, dispatch, isAuthenticated]);
 

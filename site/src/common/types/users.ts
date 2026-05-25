@@ -1,8 +1,4 @@
-export enum UserRole {
-  CLIENT = 'Client',
-  EMPLOYEE = 'Employee',
-  ADMIN = 'Admin',
-}
+import { UserRole } from '../constants/roles';
 
 export interface IUser {
   id: number;

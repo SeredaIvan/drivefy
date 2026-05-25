@@ -25,6 +25,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, options }) => {
           alt="dropdown" 
           width={12} 
           height={12} 
+          style={{ height: 'auto' }}
           className={`transition-transform duration-300 ${isOpen ? 'rotate-180 translate-y-[2px]' : ''}`} 
         />
       </button>

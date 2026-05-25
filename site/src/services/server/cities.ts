@@ -2,7 +2,7 @@ export const getServerUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://loc
 
 export async function getPopularCities(limit = 5) {
   const res = await fetch(`${getServerUrl()}/cities/popular?limit=${limit}`, {
-    next: { revalidate: 3600, tags: ['cities'] }, // ISR 1 hour
+    next: { revalidate: 86400, tags: ['cities'] }, // ISR 24 hours
   });
   
   if (!res.ok) return [];
@@ -11,7 +11,7 @@ export async function getPopularCities(limit = 5) {
 
 export async function getAllCities() {
   const res = await fetch(`${getServerUrl()}/cities`, {
-    next: { revalidate: 3600, tags: ['cities'] },
+    next: { revalidate: 86400, tags: ['cities'] },
   });
   
   if (!res.ok) return [];

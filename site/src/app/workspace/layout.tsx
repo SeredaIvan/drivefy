@@ -1,0 +1,89 @@
+'use client';
+
+import React from 'react';
+import { RoleGuard } from '@/components/RoleGuard';
+import { AntdRegistry } from '@ant-design/nextjs-registry';
+import { ConfigProvider } from 'antd';
+
+import Link from 'next/link';
+import Image from 'next/image';
+
+import { useSelector } from 'react-redux';
+import { selectIsOwner, selectIsAdmin, selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+import { ROLES } from '@/common/constants/roles';
+
+export default function WorkspaceLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const isOwner = useSelector(selectIsOwner);
+  const isAdmin = useSelector(selectIsAdmin);
+  const isInitialized = useSelector(selectIsAuthInitialized);
+  
+  const canManageTeam = isOwner || isAdmin;
+
+  /**
+   * Note: Middleware handles primary route protection.
+   * RoleGuard here provides client-side synchronization and 
+   * fine-grained access control within the workspace.
+   */
+  return (
+    <RoleGuard allowedRoles={[...ROLES.STAFF]} redirectTo="/">
+      <AntdRegistry>
+        <ConfigProvider theme={{
+          token: {
+            colorPrimary: '#FF7D00', // brand-accent
+            borderRadius: 8,
+          },
+        }}>
+          <div className="h-screen bg-brand-light-gray flex overflow-hidden">
+            {/* Sidebar */}
+            <aside className="w-72 bg-brand-navy text-white flex flex-col shadow-xl z-20">
+              <div className="p-8 border-b border-white/5 flex items-center gap-3">
+                <Image src="/logo_accent.svg" alt="Drivefy" width={40} height={24} priority style={{ height: 'auto' }} />
+                <span className="text-xl font-bold tracking-tight">Workspace</span>
+              </div>
+              
+              <nav className="flex-1 p-6 flex flex-col gap-2">
+                <Link href="/workspace" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+                  <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Огляд</span>
+                </Link>
+                {canManageTeam && (
+                  <Link href="/workspace/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+                    <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Співробітники</span>
+                  </Link>
+                )}
+                <Link href="/workspace/cars" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+                  <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Автомобілі</span>
+                </Link>
+                <Link href="/workspace/rentals" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+                  <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Оренди</span>
+                </Link>
+                <Link href="/workspace/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+                  <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Аналітика</span>
+                </Link>
+                
+                <div className="mt-auto pt-6 border-t border-white/5">
+                  <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
+                     повернутися на сайт
+                  </Link>
+                  <Link href="/profile" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
+                    Мій профіль
+                  </Link>
+                </div>
+              </nav>
+            </aside>
+            
+            {/* Main Content */}
+            <main className="flex-1 overflow-y-auto bg-[#F8F9FB] relative">
+              <div className="p-8 max-w-[1600px] mx-auto">
+                {children}
+              </div>
+            </main>
+          </div>
+        </ConfigProvider>
+      </AntdRegistry>
+    </RoleGuard>
+  );
+}

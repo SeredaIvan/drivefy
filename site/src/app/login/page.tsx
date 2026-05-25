@@ -25,7 +25,13 @@ export default function LoginPage() {
     try {
       const result = await login({ email, password }).unwrap();
       dispatch(setCredentials(result));
-      router.push('/');
+      
+      const user = result.user || result;
+      if (['owner', 'employee', 'admin'].includes(user.role)) {
+        router.push('/workspace');
+      } else {
+        router.push('/');
+      }
     } catch (err: any) {
       setError(err?.data?.message || 'Невірний email або пароль');
     }
