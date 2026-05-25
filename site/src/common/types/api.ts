@@ -1,3 +1,6 @@
+import { IUser } from './users';
+import { UserRole } from '../constants/roles';
+
 export interface IPaginatedResponse<T> {
   items: T[];
   total: number;
@@ -11,15 +14,12 @@ export interface ILoginRequest {
 }
 
 export interface ILoginResponse {
-  user: {
-    id: number;
-    email: string;
-    role: string;
-    name?: string;
-    surname?: string;
-    phone?: string;
-    companyId?: number;
-  };
+  user: IUser;
+  access_token?: string;
+}
+
+export interface IRegisterBusinessRequest extends IRegisterRequest {
+  company: ICreateCompanyRequest;
 }
 
 export interface IRegisterRequest {
@@ -28,8 +28,21 @@ export interface IRegisterRequest {
   email: string;
   phone: string;
   password: string;
-  role?: string;
+  role?: UserRole;
   companyId?: number;
+}
+
+export interface ICreateEmployeeRequest {
+  name: string;
+  surname: string;
+  email: string;
+  phone: string;
+  password?: string;
+  role?: UserRole;
+}
+
+export interface IUpdateEmployeeRequest extends Partial<ICreateEmployeeRequest> {
+  id: number;
 }
 
 export interface ICreateCompanyRequest {
@@ -39,3 +52,11 @@ export interface ICreateCompanyRequest {
   address?: string;
   logoUrl?: string;
 }
+
+export interface IApiError {
+  data?: {
+    message?: string;
+  };
+  status?: number;
+}
+

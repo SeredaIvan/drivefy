@@ -9,7 +9,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 import { useSelector } from 'react-redux';
-import { selectIsOwner, selectIsAdmin, selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+import { selectIsOwner, selectIsAdmin, selectIsStaff } from '@/store/auth.slice';
 import { ROLES } from '@/common/constants/roles';
 
 export default function WorkspaceLayout({
@@ -19,7 +19,6 @@ export default function WorkspaceLayout({
 }) {
   const isOwner = useSelector(selectIsOwner);
   const isAdmin = useSelector(selectIsAdmin);
-  const isInitialized = useSelector(selectIsAuthInitialized);
   
   const canManageTeam = isOwner || isAdmin;
 

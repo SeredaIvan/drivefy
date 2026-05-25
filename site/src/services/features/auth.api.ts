@@ -1,6 +1,7 @@
 import { api } from '../api';
-import { ILoginRequest, ILoginResponse, IRegisterRequest } from '@/common/types/api';
+import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest } from '@/common/types/api';
 import { ApiTagTypes } from '../tags.enum';
+import { IUser } from '@/common/types/users';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -19,11 +20,11 @@ export const authApi = api.injectEndpoints({
         body: userData,
       }),
     }),
-    registerBusiness: builder.mutation<void, any>({
-      query: (data) => ({
+    registerBusiness: builder.mutation<void, IRegisterBusinessRequest>({
+      query: (businessData) => ({
         url: '/auth/register-business',
         method: 'POST',
-        body: data,
+        body: businessData,
       }),
     }),
     logout: builder.mutation<void, void>({
@@ -31,9 +32,8 @@ export const authApi = api.injectEndpoints({
         url: '/auth/logout',
         method: 'POST',
       }),
-      invalidatesTags: [ApiTagTypes.USER],
     }),
-    getMe: builder.query<any, void>({
+    getMe: builder.query<IUser, void>({
       query: () => ({
         url: '/auth/me',
         method: 'GET',

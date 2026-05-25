@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 
+import { IApiError } from '@/common/types/api';
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,14 +28,15 @@ export default function LoginPage() {
       const result = await login({ email, password }).unwrap();
       dispatch(setCredentials(result));
       
-      const user = result.user || result;
-      if (['owner', 'employee', 'admin'].includes(user.role)) {
+      const user = result.user;
+      if (['owner', 'admin', 'employee'].includes(user.role)) {
         router.push('/workspace');
       } else {
         router.push('/');
       }
-    } catch (err: any) {
-      setError(err?.data?.message || 'Невірний email або пароль');
+    } catch (err: unknown) {
+      const apiError = err as IApiError;
+      setError(apiError?.data?.message || 'Невірний email або пароль');
     }
   };
 

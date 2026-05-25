@@ -1,11 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useRegisterMutation } from '@/services/features/auth.api';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import { IRegisterRequest, IApiError } from '@/common/types/api';
+import { UserRole } from '@/common/constants/roles';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -36,16 +33,17 @@ export default function RegisterPage() {
     }
 
     try {
-      const { confirmPassword, ...data } = formData;
+      const { confirmPassword: _, ...data } = formData;
 
       await register({
         ...data,
-        role: 'client'
-      } as any).unwrap();
+        role: UserRole.CLIENT
+      }).unwrap();
 
       router.push('/login');
-    } catch (err: any) {
-      setError(err?.data?.message || 'Помилка при реєстрації. Перевірте дані.');
+    } catch (err: unknown) {
+      const apiError = err as IApiError;
+      setError(apiError?.data?.message || 'Помилка при реєстрації. Перевірте дані.');
     }
   };
 

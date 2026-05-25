@@ -1,9 +1,10 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { ILoginResponse } from '@/common/types/api';
+import { IUser } from '@/common/types/users';
 
 interface AuthState {
   token: string | null;
-  user: ILoginResponse['user'] | null;
+  user: IUser | null;
   isAuthenticated: boolean;
   isInitialized: boolean;
 }
@@ -21,16 +22,14 @@ const authSlice = createSlice({
   reducers: {
     setCredentials: (
       state,
-      action: PayloadAction<any>
+      action: PayloadAction<Partial<ILoginResponse> | { user: IUser } | IUser>
     ) => {
-      const userData = action.payload?.user || action.payload;
+      const payload = action.payload as any;
+      const userData = payload?.user || payload;
       
       if (userData && typeof userData === 'object' && userData.email) {
-        state.user = userData;
+        state.user = userData as IUser;
         state.isAuthenticated = true;
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify(userData));
-        }
       }
       state.isInitialized = true;
     },
@@ -39,9 +38,6 @@ const authSlice = createSlice({
       state.token = null;
       state.isAuthenticated = false;
       state.isInitialized = true;
-      if (typeof window !== 'undefined') {
-        localStorage.clear(); // Clear everything to be safe
-      }
     },
     setInitialized: (state) => {
       state.isInitialized = true;

@@ -3,8 +3,13 @@ import { UserRole } from '../constants/roles';
 export interface IUser {
   id: number;
   email: string;
-  firstName: string;
-  lastName: string;
+  name: string;
+  surname: string;
   role: UserRole;
-  phoneNumber?: string;
+  phone?: string;
+  companyId?: number;
+}
+
+export interface IEmployee extends IUser {
+  salonId?: number;
 }

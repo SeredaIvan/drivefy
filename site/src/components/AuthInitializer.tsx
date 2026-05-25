@@ -9,38 +9,19 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   
-  // 1. On mount, try to load from localStorage for immediate UI update
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !isAuthenticated) {
-      try {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser && storedUser !== 'undefined') {
-          const user = JSON.parse(storedUser);
-          if (user && user.email) {
-            dispatch(setCredentials({ user }));
-          } else {
-            dispatch(setInitialized());
-          }
-        } else {
-          dispatch(setInitialized());
-        }
-      } catch (e) {
-        console.error('Failed to parse stored user', e);
-        dispatch(setInitialized());
-      }
-    }
-  }, [dispatch, isAuthenticated]);
-
-  // 2. Fetch fresh user data from server via HttpOnly cookie
-  const { data: user, isError, isLoading } = useGetMeQuery(undefined, {
+  // 1. Fetch fresh user data from server via HttpOnly cookie
+  // This verifies if the persisted session is still valid on the server
+  const { data: user, isError } = useGetMeQuery(undefined, {
     skip: false, 
   });
 
   useEffect(() => {
     if (user) {
-      // Always sync server data to Redux and localStorage
+      // Always sync fresh server data to Redux
       dispatch(setCredentials({ user }));
     } else if (isError) {
+      // If server says unauthorized, but Redux thinks we are logged in,
+      // it means the cookie expired or was deleted -> Force logout
       if (isAuthenticated) {
         dispatch(logout());
       } else {

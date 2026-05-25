@@ -29,7 +29,9 @@ import {
 import { useSelector } from 'react-redux';
 import { selectIsOwner, selectIsAdmin, selectCurrentUser } from '@/store/auth.slice';
 import { RoleGuard } from '@/components/RoleGuard';
-import { ROLES } from '@/common/constants/roles';
+import { ROLES, UserRole } from '@/common/constants/roles';
+import { IEmployee } from '@/common/types/users';
+import { ICreateEmployeeRequest } from '@/common/types/api';
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -63,8 +65,8 @@ function EmployeesContent() {
   const currentUser = useSelector(selectCurrentUser);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [editingEmployee, setEditingEmployee] = useState<any>(null);
-  const [form] = Form.useForm();
+  const [editingEmployee, setEditingEmployee] = useState<IEmployee | null>(null);
+  const [form] = Form.useForm<ICreateEmployeeRequest>();
 
   const handleSearch = (value: string) => {
     setQueryParams(prev => ({ ...prev, search: value, page: 1 }));
@@ -74,15 +76,15 @@ function EmployeesContent() {
     setQueryParams(prev => ({ ...prev, role: value || undefined, page: 1 }));
   };
 
-  const handleTableChange = (pagination: any) => {
+  const handleTableChange = (pagination: { current?: number; pageSize?: number }) => {
     setQueryParams(prev => ({
       ...prev,
-      page: pagination.current,
-      limit: pagination.pageSize,
+      page: pagination.current || 1,
+      limit: pagination.pageSize || 10,
     }));
   };
 
-  const showModal = (employee?: any) => {
+  const showModal = (employee?: IEmployee) => {
     if (employee) {
       setEditingEmployee(employee);
       form.setFieldsValue({
@@ -105,7 +107,7 @@ function EmployeesContent() {
     form.resetFields();
   };
 
-  const onFinish = async (values: any) => {
+  const onFinish = async (values: ICreateEmployeeRequest) => {
     try {
       if (editingEmployee) {
         const updateData = { ...values };
@@ -121,8 +123,9 @@ function EmployeesContent() {
         message.success('Співробітника додано');
       }
       handleCancel();
-    } catch (err: any) {
-      message.error(err?.data?.message || 'Помилка при збереженні');
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      message.error(error?.data?.message || 'Помилка при збереженні');
     }
   };
 
@@ -130,8 +133,8 @@ function EmployeesContent() {
     try {
       await deleteEmployee(id).unwrap();
       message.success('Видалено');
-    } catch (err: any) {
-      message.error(err?.data?.message || 'Помилка при видаленні');
+    } catch (err: unknown) {
+      message.error('Помилка при видаленні');
     }
   };
 
@@ -139,7 +142,7 @@ function EmployeesContent() {
     {
       title: "Ім'я та прізвище",
       key: 'fullname',
-      render: (record: any) => `${record.name} ${record.surname}`,
+      render: (_: unknown, record: IEmployee) => `${record.name} ${record.surname}`,
     },
     {
       title: 'Email',
@@ -155,17 +158,21 @@ function EmployeesContent() {
       title: 'Роль',
       dataIndex: 'role',
       key: 'role',
-      render: (role: string) => {
-        const colors: any = { owner: 'gold', admin: 'volcano', employee: 'blue' };
+      render: (role: UserRole) => {
+        const colors: Record<string, string> = { 
+          [UserRole.OWNER]: 'gold', 
+          [UserRole.ADMIN]: 'volcano', 
+          [UserRole.EMPLOYEE]: 'blue' 
+        };
         return <Tag color={colors[role] || 'default'}>{role.toUpperCase()}</Tag>;
       },
     },
     {
       title: 'Дії',
       key: 'actions',
-      render: (record: any) => {
-        const canEdit = isOwner || (isAdmin && record.role === 'employee');
-        const canDelete = record.id !== currentUser?.id && (isOwner || (isAdmin && record.role === 'employee'));
+      render: (_: unknown, record: IEmployee) => {
+        const canEdit = isOwner || (isAdmin && record.role === UserRole.EMPLOYEE);
+        const canDelete = record.id !== currentUser?.id && (isOwner || (isAdmin && record.role === UserRole.EMPLOYEE));
 
         return (
           <Space size="middle">

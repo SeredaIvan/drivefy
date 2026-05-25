@@ -1,6 +1,7 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
-import { IPaginatedResponse } from '@/common/types/api';
+import { IPaginatedResponse, ICreateEmployeeRequest } from '@/common/types/api';
+import { IEmployee } from '@/common/types/users';
 
 export interface IUserQuery {
   page?: number;
@@ -11,14 +12,14 @@ export interface IUserQuery {
 
 export const usersApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getCompanyEmployees: builder.query<IPaginatedResponse<any>, IUserQuery | void>({
+    getCompanyEmployees: builder.query<IPaginatedResponse<IEmployee>, IUserQuery | void>({
       query: (params) => ({
         url: '/users/company-employees',
         params: params || {},
       }),
       providesTags: [ApiTagTypes.USER],
     }),
-    createEmployee: builder.mutation<any, any>({
+    createEmployee: builder.mutation<IEmployee, ICreateEmployeeRequest>({
       query: (body) => ({
         url: '/users/employee',
         method: 'POST',
@@ -26,7 +27,7 @@ export const usersApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.USER],
     }),
-    updateEmployee: builder.mutation<any, { id: number; body: any }>({
+    updateEmployee: builder.mutation<IEmployee, { id: number; body: Partial<ICreateEmployeeRequest> }>({
       query: ({ id, body }) => ({
         url: `/users/employee/${id}`,
         method: 'PATCH',

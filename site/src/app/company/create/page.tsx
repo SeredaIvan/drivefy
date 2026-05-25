@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '@/store/auth.slice';
+import { IApiError } from '@/common/types/api';
 
 export default function CreateCompanyPage() {
   const [formData, setFormData] = useState({
@@ -35,8 +36,9 @@ export default function CreateCompanyPage() {
       // After success, the USER tag is invalidated, so profile will refresh
       // and show the user as OWNER with companyId.
       router.push('/');
-    } catch (err: any) {
-      setError(err?.data?.message || 'Помилка при створенні компанії');
+    } catch (err: unknown) {
+      const apiError = err as IApiError;
+      setError(apiError?.data?.message || 'Помилка при створенні компанії');
     }
   };
 

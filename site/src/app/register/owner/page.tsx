@@ -10,6 +10,8 @@ import { useSelector } from 'react-redux';
 import { selectIsAuthenticated } from '@/store/auth.slice';
 import Link from 'next/link';
 
+import { IApiError } from '@/common/types/api';
+
 export default function RegisterOwnerPage() {
   const [formData, setFormData] = useState({
     name: '',
@@ -76,8 +78,9 @@ export default function RegisterOwnerPage() {
         await registerBusiness(businessData).unwrap();
         router.push('/login');
       }
-    } catch (err: any) {
-      setError(err?.data?.message || 'Помилка при реєстрації. Перевірте дані.');
+    } catch (err: unknown) {
+      const apiError = err as IApiError;
+      setError(apiError?.data?.message || 'Помилка при реєстрації. Перевірте дані.');
     }
   };
 

@@ -3,8 +3,9 @@
 import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { selectCurrentUser, selectIsAuthenticated, selectIsAuthInitialized } from '@/store/auth.slice';
+import { selectCurrentUser, selectIsAuthenticated } from '@/store/auth.slice';
 import { UserRole } from '@/common/constants/roles';
+import { RootState } from '@/store';
 
 interface RoleGuardProps {
   children: React.ReactNode;
@@ -22,7 +23,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
 }) => {
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const isInitialized = useSelector(selectIsAuthInitialized);
+  const isHydrated = useSelector((state: RootState) => (state as any)._persist?.rehydrated ?? true);
   const router = useRouter();
 
   const rolesArray = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
@@ -33,7 +34,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
     if (isGuestAllowed) return;
 
     // 2. Wait for initialization before redirecting
-    if (!isInitialized) return;
+    if (!isHydrated) return;
 
     // 3. If not authenticated and guest not allowed, go to login
     if (!isAuthenticated) {
@@ -45,13 +46,13 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
     if (user && !rolesArray.includes(user.role as UserRole)) {
       router.push(redirectTo);
     }
-  }, [user, isAuthenticated, isInitialized, rolesArray, router, redirectTo, isGuestAllowed]);
+  }, [user, isAuthenticated, isHydrated, rolesArray, router, redirectTo, isGuestAllowed]);
 
   // Handle rendering logic
   if (isGuestAllowed) return <>{children}</>;
 
   // While initializing OR checking access, show loading
-  if (!isInitialized || (isAuthenticated && user && !rolesArray.includes(user.role as UserRole))) {
+  if (!isHydrated || (isAuthenticated && user && !rolesArray.includes(user.role as UserRole))) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-brand-light-gray">
         <div className="animate-pulse text-brand-navy font-bold text-xl">
