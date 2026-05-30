@@ -33,9 +33,10 @@ import { useSelector } from 'react-redux';
 import { selectIsOwner } from '@/store/auth.slice';
 import { IApiError } from '@/common/types/api';
 import dynamic from 'next/dynamic';
+import debounce from 'lodash.debounce';
 
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
-import { GeocodingResult } from '@/services/geocodingService/geocoding.service';
+import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
 import { UkraineCitiesService } from '@/services/ukraine-cities.service';
 
 const MapPicker = dynamic(() => import('@/components/ui/MapPicker'), { 
@@ -63,7 +64,24 @@ export default function PickupPointsPage() {
 
   const ukCities = UkraineCitiesService.getAllCities();
 
-  const updateFormCity = (cityName?: string) => {
+  const syncMapWithAddress = React.useMemo(
+    () => debounce(async (cityName?: string, address?: string) => {
+      if (!cityName) return;
+      
+      try {
+        const results = await geocodingService.searchWithCityBias(cityName, address);
+
+        if (results && results.length > 0) {
+          form.setFieldValue('mapLocation', results[0].value);
+        }
+      } catch (error) {
+        console.error('Failed to sync map with address:', error);
+      }
+    }, 1000),
+    [form]
+  );
+
+  const updateFormCity = (cityName?: string, shouldSyncMap = true) => {
     if (!cityName) return;
 
     const matchedDbCity = dbCities.find(c => 
@@ -88,6 +106,10 @@ export default function PickupPointsPage() {
         });
       }
     }
+
+    if (shouldSyncMap) {
+      syncMapWithAddress(form.getFieldValue('cityName'), form.getFieldValue('address'));
+    }
   };
 
   const handleGeocoderSelect = (result: GeocodingResult) => {
@@ -99,12 +121,12 @@ export default function PickupPointsPage() {
     form.setFieldValue('address', addressStr);
 
     // 3. Set City
-    updateFormCity(result.city);
+    updateFormCity(result.city, false); // Don't sync map as we already got coordinates from geocoder
   };
 
   const handleLocationSelect = (data: { address: string; city: string }) => {
     // 1. Try to find city by name
-    updateFormCity(data.city);
+    updateFormCity(data.city, false); // Don't sync map as we got it from map click
 
     // 2. Set address
     if (data.address) {
@@ -265,6 +287,11 @@ export default function PickupPointsPage() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
+          onValuesChange={(changedValues) => {
+            if ('address' in changedValues) {
+              syncMapWithAddress(form.getFieldValue('cityName'), changedValues.address);
+            }
+          }}
           initialValues={{ isSalon: false }}
           className="mt-4"
         >
@@ -272,7 +299,10 @@ export default function PickupPointsPage() {
             label="Швидкий пошук адреси"
             tooltip="Знайдіть адресу, щоб автоматично заповнити карту та поля нижче"
           >
-            <SearchableSelect onLocationSelect={handleGeocoderSelect} />
+            <SearchableSelect 
+              onLocationSelect={handleGeocoderSelect} 
+              loadOptions={(query) => geocodingService.searchWithCityBias(form.getFieldValue('cityName'), query)}
+            />
           </Form.Item>
 
           <Form.Item

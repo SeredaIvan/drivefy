@@ -4,17 +4,17 @@ import React, { useState, useMemo } from 'react';
 import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
 import debounce from 'lodash.debounce';
-import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
+import { GeocodingResult } from '@/services/geocodingService/geocoding.service';
 
 interface SearchableSelectProps extends Omit<SelectProps, 'options' | 'onSearch' | 'onSelect'> {
   onLocationSelect?: (data: GeocodingResult) => void;
-  type?: 'all' | 'city';
+  loadOptions: (query: string) => Promise<GeocodingResult[]>;
 }
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({ 
   onLocationSelect, 
   placeholder = "Пошук адреси...",
-  type = 'all',
+  loadOptions,
   ...props 
 }) => {
   const [fetching, setFetching] = useState(false);
@@ -23,7 +23,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const fetchRef = React.useRef(0);
 
   const debounceFetcher = useMemo(() => {
-    const loadOptions = async (value: string) => {
+    const load = async (value: string) => {
       if (!value || value.length < 3) return;
 
       fetchRef.current += 1;
@@ -32,9 +32,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       setFetching(true);
 
       try {
-        const results = type === 'city' 
-          ? await geocodingService.searchCities(value)
-          : await geocodingService.search(value);
+        const results = await loadOptions(value);
+
         if (fetchId !== fetchRef.current) return;
 
         setOptions(results);
@@ -43,8 +42,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       }
     };
 
-    return debounce(loadOptions, 600);
-  }, [type]);
+    return debounce(load, 600);
+  }, [loadOptions]);
 
   const handleSelect = (value: string) => {
     const selected = options.find(opt => opt.value === value);

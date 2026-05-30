@@ -90,17 +90,18 @@ class GeocodingService {
    * 🔎 General search (streets, POI, etc.)
    * Restrict to Ukraine.
    */
-  async search(query: string, limit = 10): Promise<GeocodingResult[]> {
+  async search(query: string, limit = 10, bias?: { lat: number; lon: number }): Promise<GeocodingResult[]> {
     if (!query || query.length < 3) return [];
 
     try {
-      // Adding location bias or country filter if the instance supports it.
-      // photon.komoot.io supports filtering by country via bbox or OSM tags, 
-      // but some mirrors use &countrycode=UA.
-      const url =
+      let url =
           `${this.baseUrl}?q=${encodeURIComponent(query)}` +
-          `&limit=${limit * 2}` + // Get more to allow filtering/dedupe
-          `&countrycode=UA`; 
+          `&limit=${limit * 2}` + 
+          `&countrycode=UA`;
+
+      if (bias) {
+        url += `&lat=${bias.lat}&lon=${bias.lon}&location_bias_scale=0.9`;
+      }
 
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Photon error: ${res.status}`);
@@ -114,7 +115,37 @@ class GeocodingService {
   }
 
   /**
-   * 🏙 Cities only
+   * 🎯 Specialized search that prioritizes a specific city
+   */
+  async searchWithCityBias(cityName: string, address?: string): Promise<GeocodingResult[]> {
+    if (!cityName) return [];
+
+    try {
+      // 1. If we only have a city name, search for the city center
+      if (!address) {
+        return this.searchCities(cityName, 1);
+      }
+
+      // 2. If we have an address, first get city coordinates to bias the search
+      const cityResults = await this.searchCities(cityName, 1);
+      const bias = cityResults.length > 0 
+        ? { 
+            lat: parseFloat(cityResults[0].value.split(',')[0]), 
+            lon: parseFloat(cityResults[0].value.split(',')[1]) 
+          } 
+        : undefined;
+
+      // 3. Search with full query and optional location bias
+      const query = `${address}, ${cityName}, Україна`.trim();
+      return this.search(query, 1, bias);
+    } catch (e) {
+      console.error('Search with city bias failed:', e);
+      return [];
+    }
+  }
+
+  /**
+   * 🏙 Cities only (excluding villages)
    */
   async searchCities(query: string, limit = 5): Promise<GeocodingResult[]> {
     if (!query || query.length < 2) return [];
@@ -124,15 +155,14 @@ class GeocodingService {
           `${this.baseUrl}?q=${encodeURIComponent(query)}` +
           `&limit=${limit * 3}` +
           `&countrycode=UA` +
-          `&osm_tag=place`;
+          `&osm_tag=place:city` +
+          `&osm_tag=place:town`;
 
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Photon error: ${res.status}`);
       const data = await res.json();
 
-
-
-      return this.mapPhotonToResults({ features: data });
+      return this.mapPhotonToResults(data);
     } catch (e) {
       console.error('City search failed:', e);
       return [];
@@ -153,9 +183,11 @@ class GeocodingService {
 
       // Filter out non-UA results if countrycode is present (double-check)
       if (p.countrycode && p.countrycode !== 'UA') return;
-      if (p.type && p.type === 'other'||p.type === 'district'||p.type==='state'||p.type==='village') return;
+      
+      const isVillage = p.type === 'village' || p.osm_value === 'village' || p.osm_value === 'hamlet';
+      if (p.type === 'other' || p.type === 'district' || p.type === 'state' || isVillage) return;
 
-      const rawCity = p.city || p.town || p.village;
+      const rawCity = p.city || p.town || p.village || ((p.type === 'city' || p.type === 'town') ? p.name : undefined);
 
       const city = this.normalizeCity(rawCity);
       if (!city) return;
