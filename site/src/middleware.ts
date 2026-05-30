@@ -38,13 +38,18 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
 
-    // Role check: Staff roles are 'owner', 'admin', 'employee'
+    const userRole = payload.role as string;
     const staffRoles = ['owner', 'admin', 'employee'];
-    const isStaff = staffRoles.includes(payload.role as string);
+    const managerRoles = ['owner', 'admin'];
 
-    // Valid token but NOT staff -> go to home
-    if (!isStaff) {
+    // Global check for /workspace
+    if (!staffRoles.includes(userRole)) {
       return NextResponse.redirect(new URL('/', request.url));
+    }
+
+    // Stricter check for /workspace/employees (Managers only)
+    if (pathname.startsWith(`${WORKSPACE_PREFIX}/employees`) && !managerRoles.includes(userRole)) {
+      return NextResponse.redirect(new URL(WORKSPACE_PREFIX, request.url));
     }
     
     return NextResponse.next();

@@ -4,28 +4,34 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSelector } from 'react-redux';
-import { selectIsAuthenticated, selectCurrentUser } from '@/store/auth.slice';
+import { selectIsAuthenticated, selectCurrentUser, selectIsAuthInitialized } from '@/store/auth.slice';
 import { Button } from './ui/Button';
+import { IUser } from '@/common/types/users';
+
+interface Props {
+  initialUser?: Partial<IUser> | null;
+}
 
 /**
  * Client component to handle user authentication UI (Profile or Login/Register).
- * Isolated to prevent hydration issues in SSR Header.
+ * Uses initialUser from SSR to prevent hydration mismatches and empty states.
  */
-export const UserActions = () => {
+export const UserActions = ({ initialUser = null }: Props) => {
   const [mounted, setMounted] = useState(false);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
-  const user = useSelector(selectCurrentUser);
+  
+  const isAuthenticatedStore = useSelector(selectIsAuthenticated);
+  const userStore = useSelector(selectCurrentUser);
+  const isInitialized = useSelector(selectIsAuthInitialized);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // While checking on client or during SSR, render a placeholder
-  if (!mounted) {
-    return <div className="w-[240px] h-[48px]" />; 
-  }
+  // Determine current auth state (Prefer Redux after initialization, otherwise use SSR)
+  const isAuth = mounted && isInitialized ? isAuthenticatedStore : !!initialUser;
+  const currentUser = mounted && isInitialized ? userStore : initialUser;
 
-  if (isAuthenticated && user) {
+  if (isAuth && currentUser) {
     return (
       <Link href="/profile" className="flex items-center justify-center transition-transform hover:scale-105">
         <Image 

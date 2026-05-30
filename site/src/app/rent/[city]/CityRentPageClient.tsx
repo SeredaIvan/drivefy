@@ -41,7 +41,7 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
 
   return (
     <div className="flex flex-col items-center min-h-screen p-8 bg-brand-light-gray">
-      <main className="max-w-[1440px] w-full flex flex-col gap-12">
+      <div className="max-w-[1440px] w-full flex flex-col gap-12">
         <div className="flex flex-col gap-2">
           <h1 className="text-[36px] font-bold text-brand-navy">
             Оренда авто в місті {CitiesService.formatDisplayName(city.name)}
@@ -65,7 +65,7 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
             <p className="text-gray-400">Спробуйте інше місто або завітайте пізніше.</p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

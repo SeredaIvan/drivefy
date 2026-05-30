@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 import { HeaderWrapper } from '@/components/HeaderWrapper';
+import {Suspense} from "react";
 
 export const metadata: Metadata = {
   title: 'Drivefy',
@@ -35,7 +36,9 @@ export default function RootLayout({
             <HeaderWrapper>
               <Header />
             </HeaderWrapper>
+            <Suspense fallback={null}>
             <main>{children}</main>
+            </Suspense>
           </AuthInitializer>
         </StoreProvider>
       </body>

@@ -9,7 +9,7 @@ import {
   Form, 
   Input, 
   Tag, 
-  message, 
+  App, 
   Popconfirm,
   Typography,
   Select
@@ -28,23 +28,15 @@ import {
 } from '@/services/features/users.api';
 import { useSelector } from 'react-redux';
 import { selectIsOwner, selectIsAdmin, selectCurrentUser } from '@/store/auth.slice';
-import { RoleGuard } from '@/components/RoleGuard';
-import { ROLES, UserRole } from '@/common/constants/roles';
+import { UserRole } from '@/common/constants/roles';
 import { IEmployee } from '@/common/types/users';
-import { ICreateEmployeeRequest } from '@/common/types/api';
+import { ICreateEmployeeRequest, IApiError } from '@/common/types/api';
 
 const { Title } = Typography;
 const { Option } = Select;
 
 export default function EmployeesPage() {
-  return (
-    <RoleGuard allowedRoles={[...ROLES.MANAGERS]} redirectTo="/workspace">
-      <EmployeesContent />
-    </RoleGuard>
-  );
-}
-
-function EmployeesContent() {
+  const { message } = App.useApp();
   const [queryParams, setQueryParams] = useState({
     page: 1,
     limit: 10,
@@ -124,8 +116,8 @@ function EmployeesContent() {
       }
       handleCancel();
     } catch (err: unknown) {
-      const error = err as { data?: { message?: string } };
-      message.error(error?.data?.message || 'Помилка при збереженні');
+      const apiError = err as IApiError;
+      message.error(apiError?.data?.message || 'Помилка при збереженні');
     }
   };
 
@@ -261,7 +253,7 @@ function EmployeesContent() {
           form={form}
           layout="vertical"
           onFinish={onFinish}
-          initialValues={{ role: 'employee' }}
+          initialValues={{ role: UserRole.EMPLOYEE }}
           className="mt-4"
         >
           <div className="grid grid-cols-2 gap-4">
@@ -284,8 +276,8 @@ function EmployeesContent() {
           {isOwner && (
             <Form.Item name="role" label="Роль" rules={[{ required: true }]}>
               <Select>
-                <Option value="employee">Співробітник (Employee)</Option>
-                <Option value="admin">Адміністратор (Admin)</Option>
+                <Option value={UserRole.EMPLOYEE}>Співробітник (Employee)</Option>
+                <Option value={UserRole.ADMIN}>Адміністратор (Admin)</Option>
               </Select>
             </Form.Item>
           )}

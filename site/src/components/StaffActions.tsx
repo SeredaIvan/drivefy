@@ -3,22 +3,29 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
-import { selectIsStaff } from '@/store/auth.slice';
+import { selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+
+interface Props {
+  initialIsStaff?: boolean;
+}
 
 /**
  * Client component to render workspace link for staff members.
- * Isolated to prevent hydration issues in SSR Header.
+ * Uses initialIsStaff for SSR to prevent layout shifts.
  */
-export const StaffActions = () => {
+export const StaffActions = ({ initialIsStaff = false }: Props) => {
   const [mounted, setMounted] = useState(false);
-  const isStaff = useSelector(selectIsStaff);
+  const isStaffStore = useSelector(selectIsStaff);
+  const isInitialized = useSelector(selectIsAuthInitialized);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Show nothing on server or if not staff
-  if (!mounted || !isStaff) return null;
+  // On server or during first hydration pass, use SSR data
+  const isStaff = mounted && isInitialized ? isStaffStore : initialIsStaff;
+
+  if (!isStaff) return null;
 
   return (
     <Link

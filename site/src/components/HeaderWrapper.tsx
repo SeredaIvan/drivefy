@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
-import { Header } from './Header';
 
 /**
  * A wrapper for the Header that hides it on specific routes, like /workspace.

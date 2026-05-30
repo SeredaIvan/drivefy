@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getPopularCities } from '@/services/server/cities';
@@ -6,14 +6,13 @@ import { Dropdown } from './ui/Dropdown';
 import { StaffActions } from './StaffActions';
 import { UserActions } from './UserActions';
 import { CitiesService } from '@/services/cities.service';
+import { getServerSession } from '@/services/server/auth';
 
 /**
- * Server Component: Header
- * Handles stable navigation and data fetching with 24h cache.
- * Uses specialized client blocks for auth-dependent UI.
+ * Sub-component to fetch and render city options.
+ * This is the async part that will be suspended internally.
  */
-export const Header: React.FC = async () => {
-  // Fetch cities on server with revalidate: 86400 (24h)
+async function CitiesNav() {
   const cities = await getPopularCities(5);
   
   const cityOptions = cities.length > 0 
@@ -23,6 +22,25 @@ export const Header: React.FC = async () => {
       }]
     : [];
 
+  if (cityOptions.length === 0) {
+    return (
+      <Link href="/rent" className="hover:text-brand-accent transition-colors">
+        Оренда авто
+      </Link>
+    );
+  }
+
+  return <Dropdown label="Оренда авто" options={cityOptions} />;
+}
+
+/**
+ * Header Component
+ * Now async to fetch server-side session for SSR auth state.
+ */
+export async function Header() {
+  const session = await getServerSession();
+  const isStaff = ['owner', 'admin', 'employee'].includes(session?.role || '');
+
   const partnerOptions = [
     { label: 'Для власників авто', href: '/partners/owners' },
     { label: 'Для СТО', href: '/partners/service' },
@@ -31,7 +49,7 @@ export const Header: React.FC = async () => {
   return (
     <header className="w-full py-[17px] border-b border-gray-100 flex items-center justify-center bg-white px-6">
       <div className="max-w-[1440px] w-full flex items-center justify-between">
-        {/* Logo - Stable SSR */}
+        {/* Logo - Stable Shell */}
         <Link href="/" className="flex items-center gap-2">
           <Image 
             src="/logo_accent.svg" 
@@ -45,19 +63,16 @@ export const Header: React.FC = async () => {
           <span className="text-[36px] font-bold text-brand-navy leading-none">Drivefy</span>
         </Link>
 
-        {/* Navigation - Stable SSR parts */}
+        {/* Navigation */}
         <nav className="hidden lg:flex items-center gap-[12px] text-[16px] font-medium text-brand-navy">
           <Link href="/" className="hover:text-brand-accent transition-colors">
             Головна
           </Link>
 
-          {cityOptions.length > 0 ? (
-            <Dropdown label="Оренда авто" options={cityOptions} />
-          ) : (
-            <Link href="/rent" className="hover:text-brand-accent transition-colors">
-              Оренда авто
-            </Link>
-          )}
+          {/* Suspended city list */}
+          <Suspense fallback={<span className="text-gray-400">Оренда...</span>}>
+            <CitiesNav />
+          </Suspense>
 
           <Link href="/business" className="hover:text-brand-accent transition-colors">
             Для бізнесу
@@ -73,13 +88,13 @@ export const Header: React.FC = async () => {
             Блог
           </Link>
 
-          {/* Dynamic Client Block */}
-          <StaffActions />
+          {/* Dynamic Client Block with initial server session */}
+          <StaffActions initialIsStaff={isStaff} />
         </nav>
 
-        {/* Auth - Dynamic Client Block */}
-        <UserActions />
+        {/* Auth - Dynamic Client Block with initial server session */}
+        <UserActions initialUser={session ? { id: session.id, email: session.email, role: session.role as any, name: session.name } : null} />
       </div>
     </header>
   );
-};
+}
