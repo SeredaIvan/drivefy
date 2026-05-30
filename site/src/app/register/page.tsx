@@ -1,8 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { IRegisterRequest, IApiError } from '@/common/types/api';
 import { UserRole } from '@/common/constants/roles';
+import { useRegisterMutation } from '@/services/features/auth.api';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
