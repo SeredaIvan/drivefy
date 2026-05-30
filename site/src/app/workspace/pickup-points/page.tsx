@@ -35,7 +35,8 @@ import { IApiError } from '@/common/types/api';
 import dynamic from 'next/dynamic';
 
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
-import { GeocodingResult } from '@/services/geocoding.service';
+import { GeocodingResult } from '@/services/geocodingService/geocoding.service';
+import { UkraineCitiesService } from '@/services/ukraine-cities.service';
 
 const MapPicker = dynamic(() => import('@/components/ui/MapPicker'), { 
   ssr: false,
@@ -48,8 +49,8 @@ const { Option } = Select;
 export default function PickupPointsPage() {
   const { message } = App.useApp();
   const { data: points = [], isLoading } = useGetCompanyPickupPointsQuery();
-  const { data: cities = [] } = useGetCitiesQuery();
-  
+  const { data: dbCities = [] } = useGetCitiesQuery();
+
   const [createPoint, { isLoading: isCreating }] = useCreatePickupPointMutation();
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePickupPointMutation();
   const [deletePoint] = useDeletePickupPointMutation();
@@ -60,6 +61,35 @@ export default function PickupPointsPage() {
   const [editingPoint, setEditingPoint] = useState<IPickupPoint | null>(null);
   const [form] = Form.useForm<ICreatePickupPointRequest>();
 
+  const ukCities = UkraineCitiesService.getAllCities();
+
+  const updateFormCity = (cityName?: string) => {
+    if (!cityName) return;
+
+    const matchedDbCity = dbCities.find(c => 
+      c.name.toLowerCase().includes(cityName.toLowerCase()) || 
+      cityName.toLowerCase().includes(c.name.toLowerCase())
+    );
+
+    if (matchedDbCity) {
+      form.setFieldsValue({
+        cityId: matchedDbCity.id,
+        cityName: matchedDbCity.name
+      });
+    } else {
+      const matchedUaCity = ukCities.find(c => 
+        c.ua.toLowerCase().includes(cityName.toLowerCase()) || 
+        cityName.toLowerCase().includes(c.ua.toLowerCase())
+      );
+      if (matchedUaCity) {
+        form.setFieldsValue({
+          cityName: matchedUaCity.ua,
+          cityId: undefined
+        });
+      }
+    }
+  };
+
   const handleGeocoderSelect = (result: GeocodingResult) => {
     // 1. Set Map Coordinates
     form.setFieldValue('mapLocation', result.value);
@@ -69,35 +99,18 @@ export default function PickupPointsPage() {
     form.setFieldValue('address', addressStr);
 
     // 3. Set City
-    if (result.city) {
-      const matchedCity = cities.find(c => 
-        c.name.toLowerCase().includes(result.city!.toLowerCase()) || 
-        result.city!.toLowerCase().includes(c.name.toLowerCase())
-      );
-      if (matchedCity) {
-        form.setFieldValue('cityId', matchedCity.id);
-      }
-    }
+    updateFormCity(result.city);
   };
 
   const handleLocationSelect = (data: { address: string; city: string }) => {
-    // 1. Try to find cityId by name (fuzzy match)
-    if (data.city) {
-      const matchedCity = cities.find(c => 
-        c.name.toLowerCase().includes(data.city.toLowerCase()) || 
-        data.city.toLowerCase().includes(c.name.toLowerCase())
-      );
-      if (matchedCity) {
-        form.setFieldValue('cityId', matchedCity.id);
-      }
-    }
+    // 1. Try to find city by name
+    updateFormCity(data.city);
 
     // 2. Set address
     if (data.address) {
       form.setFieldValue('address', data.address);
     }
   };
-
   const showModal = (point?: IPickupPoint) => {
     if (point) {
       setEditingPoint(point);
@@ -107,6 +120,7 @@ export default function PickupPointsPage() {
         phone: point.phone,
         isSalon: point.isSalon,
         cityId: point.cityId,
+        cityName: point.city?.name,
         mapLocation: point.mapLocation,
       });
     } else {
@@ -124,14 +138,20 @@ export default function PickupPointsPage() {
 
   const onFinish = async (values: ICreatePickupPointRequest) => {
     try {
+      // If we have cityName but not cityId, it's a new city
+      const payload = { ...values };
+      
+      // If user selected a city from the list, we might have stored its name in cityId or cityName
+      // Let's check how the Select works below.
+      
       if (editingPoint) {
         await updatePoint({ 
           id: editingPoint.id, 
-          body: values 
+          body: payload 
         }).unwrap();
         message.success('Точку видачі оновлено');
       } else {
-        await createPoint(values).unwrap();
+        await createPoint(payload).unwrap();
         message.success('Точку видачі додано');
       }
       handleCancel();
@@ -249,7 +269,7 @@ export default function PickupPointsPage() {
           className="mt-4"
         >
           <Form.Item
-            label="Швидкий пошук адреси (Photon Geocoder)"
+            label="Швидкий пошук адреси"
             tooltip="Знайдіть адресу, щоб автоматично заповнити карту та поля нижче"
           >
             <SearchableSelect onLocationSelect={handleGeocoderSelect} />
@@ -272,15 +292,24 @@ export default function PickupPointsPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
-              name="cityId"
+              name="cityName"
               label="Місто"
               rules={[{ required: true, message: 'Оберіть місто' }]}
             >
-              <Select placeholder="Оберіть місто">
-                {cities.map(city => (
-                  <Option key={city.id} value={city.id}>{city.name}</Option>
-                ))}
-              </Select>
+              <Select 
+                showSearch
+                placeholder="Оберіть місто"
+                filterOption={(input, option) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                options={ukCities.map(c => ({ label: c.ua, value: c.ua }))}
+                onChange={(value) => updateFormCity(value)}
+              />
+            </Form.Item>
+            
+            {/* Hidden field for cityId */}
+            <Form.Item name="cityId" hidden>
+              <Input />
             </Form.Item>
 
             <Form.Item
@@ -319,3 +348,4 @@ export default function PickupPointsPage() {
     </div>
   );
 }
+

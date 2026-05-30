@@ -1,19 +1,20 @@
-export const getServerUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+import { fetchWithAuth } from './base';
 
 export async function getPopularCities(limit = 5) {
-  const res = await fetch(`${getServerUrl()}/cities/popular?limit=${limit}`, {
-    next: { revalidate: 86400, tags: ['cities'] }, // ISR 24 hours
+  const data = await fetchWithAuth<any[]>('/cities/popular', {
+    query: { limit },
+    revalidate: 86400,
+    tags: ['cities'],
   });
   
-  if (!res.ok) return [];
-  return res.json();
+  return data || [];
 }
 
 export async function getAllCities() {
-  const res = await fetch(`${getServerUrl()}/cities`, {
-    next: { revalidate: 86400, tags: ['cities'] },
+  const data = await fetchWithAuth<any[]>('/cities', {
+    revalidate: 86400,
+    tags: ['cities'],
   });
   
-  if (!res.ok) return [];
-  return res.json();
+  return data || [];
 }

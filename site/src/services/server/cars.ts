@@ -1,10 +1,11 @@
-import { getServerUrl } from './cities';
+import { fetchWithAuth } from './base';
 
 export async function getPopularCarsByCity(cityId: number) {
-  const res = await fetch(`${getServerUrl()}/cars/popular?cityId=${cityId}`, {
-    next: { revalidate: 3600, tags: ['cars'] },
+  const data = await fetchWithAuth<any[]>('/cars/popular', {
+    query: { cityId },
+    revalidate: 3600,
+    tags: ['cars'],
   });
   
-  if (!res.ok) return [];
-  return res.json();
+  return data || [];
 }

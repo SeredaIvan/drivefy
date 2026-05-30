@@ -30,6 +30,12 @@ export class CreatePickupPointDto {
   @IsOptional()
   cityId?: number;
 
+  @ApiPropertyOptional({ example: 'Kyiv' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(255)
+  cityName?: string;
+
   @ApiPropertyOptional({ example: '50.4501, 30.5234' })
   @IsString()
   @IsOptional()

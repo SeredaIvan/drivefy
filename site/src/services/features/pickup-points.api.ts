@@ -21,6 +21,7 @@ export interface ICreatePickupPointRequest {
   phone: string;
   isSalon?: boolean;
   cityId?: number;
+  cityName?: string;
   mapLocation?: string;
 }
 

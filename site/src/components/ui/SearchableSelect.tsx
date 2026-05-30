@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
 import debounce from 'lodash.debounce';
-import { geocodingService, GeocodingResult } from '@/services/geocoding.service';
+import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
 
 interface SearchableSelectProps extends Omit<SelectProps, 'options' | 'onSearch' | 'onSelect'> {
   onLocationSelect?: (data: GeocodingResult) => void;
@@ -35,7 +35,6 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         const results = type === 'city' 
           ? await geocodingService.searchCities(value)
           : await geocodingService.search(value);
-
         if (fetchId !== fetchRef.current) return;
 
         setOptions(results);
@@ -54,6 +53,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
   };
 
+  const antdOptions = useMemo(() => 
+    options.map(opt => ({
+      label: opt.label,
+      value: opt.value,
+    })), [options]);
+
   return (
     <Select
       showSearch
@@ -62,7 +67,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       onSearch={debounceFetcher}
       onSelect={handleSelect}
       notFoundContent={fetching ? <Spin size="small" /> : null}
-      options={options}
+      options={antdOptions}
       placeholder={placeholder}
       allowClear
       {...props}

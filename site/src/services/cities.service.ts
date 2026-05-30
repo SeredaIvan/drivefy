@@ -1,4 +1,5 @@
 import { ICity } from '@common/types';
+import { capitalize } from '@/common/utils/string.utils';
 
 export const CitiesService = {
   /**
@@ -13,7 +14,7 @@ export const CitiesService = {
    */
   formatDisplayName(name: string): string {
     if (!name) return '';
-    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    return capitalize(name.toLowerCase()) || '';
   },
 
   /**

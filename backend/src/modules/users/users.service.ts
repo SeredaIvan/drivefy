@@ -35,11 +35,15 @@ export class UsersService {
     };
 
     if (search) {
-      const { Op } = require('sequelize');
+      const { Op, Sequelize } = require('sequelize');
       where[Op.or] = [
         { name: { [Op.iLike]: `%${search}%` } },
         { surname: { [Op.iLike]: `%${search}%` } },
         { email: { [Op.iLike]: `%${search}%` } },
+        Sequelize.where(
+          Sequelize.fn('concat', Sequelize.col('name'), ' ', Sequelize.col('surname')),
+          { [Op.iLike]: `%${search}%` }
+        )
       ];
     }
 
