@@ -1,21 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsInt, IsEnum, Min } from 'class-validator';
+import { IsOptional, IsString, IsInt, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CarStatus } from '../../../enums/car-status.enum';
+import { BaseQueryDto } from '../../../common/dto/base-query.dto';
+import { ApiLimit } from '../../../common/decorators/query.decorators';
 
-export class FindCarsQueryDto {
-  @ApiPropertyOptional({ default: 1, description: 'Page number' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ default: 30, description: 'Items per page' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
+export class FindCarsQueryDto extends BaseQueryDto {
+  @ApiLimit(30)
   limit?: number = 30;
 
   @ApiPropertyOptional({ description: 'Filter by brand ID' })

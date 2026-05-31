@@ -14,6 +14,8 @@ export default async function EmployeesPage({ searchParams }: PageProps) {
     limit: Number(resolvedSearchParams.limit) || 10,
     search: resolvedSearchParams.search as string,
     role: resolvedSearchParams.role as string,
+    sortBy: resolvedSearchParams.sortBy as string,
+    sortOrder: (resolvedSearchParams.sortOrder as 'ASC' | 'DESC') || 'DESC',
   };
 
   const initialData = await getCompanyEmployees(query);

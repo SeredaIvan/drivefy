@@ -4,6 +4,8 @@ import { User } from '../../models/user.model';
 import { UserRole } from '../../enums/user-role.enum';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { UserQueryDto } from './dto/user-query.dto';
+import { Op, Sequelize, WhereOptions } from 'sequelize';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -25,33 +27,41 @@ export class UsersService {
     return this.userModel.create(userData as any);
   }
 
-  async findAllEmployeesByCompany(companyId: number, query: any): Promise<{ items: User[]; total: number }> {
-    const { page = 1, limit = 10, search, role } = query;
+  async findAllEmployeesByCompany(
+    companyId: number, 
+    query: UserQueryDto
+  ): Promise<{ items: User[]; total: number }> {
+    const { 
+      page = 1, 
+      limit = 10, 
+      search, 
+      role,
+      sortBy = 'createDate',
+      sortOrder = 'DESC'
+    } = query;
     const offset = (page - 1) * limit;
 
-    const where: any = {
+    const where: WhereOptions = {
       companyId,
       role: role ? [role] : [UserRole.EMPLOYEE, UserRole.ADMIN, UserRole.OWNER],
+      ...(search ? {
+        [Op.or]: [
+          { name: { [Op.iLike]: `%${search}%` } },
+          { surname: { [Op.iLike]: `%${search}%` } },
+          { email: { [Op.iLike]: `%${search}%` } },
+          Sequelize.where(
+            Sequelize.fn('concat', Sequelize.col('name'), ' ', Sequelize.col('surname')),
+            { [Op.iLike]: `%${search}%` }
+          )
+        ]
+      } : {})
     };
-
-    if (search) {
-      const { Op, Sequelize } = require('sequelize');
-      where[Op.or] = [
-        { name: { [Op.iLike]: `%${search}%` } },
-        { surname: { [Op.iLike]: `%${search}%` } },
-        { email: { [Op.iLike]: `%${search}%` } },
-        Sequelize.where(
-          Sequelize.fn('concat', Sequelize.col('name'), ' ', Sequelize.col('surname')),
-          { [Op.iLike]: `%${search}%` }
-        )
-      ];
-    }
 
     const { rows, count } = await this.userModel.findAndCountAll({
       where,
       limit,
       offset,
-      order: [['createDate', 'DESC']],
+      order: [[sortBy, sortOrder]],
       attributes: { exclude: ['password'] },
     });
 

@@ -8,6 +8,8 @@ export interface IUserQuery {
   limit?: number;
   search?: string;
   role?: string;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
 }
 
 export const usersApi = api.injectEndpoints({

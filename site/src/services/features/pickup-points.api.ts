@@ -1,5 +1,6 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
+import { IPaginatedResponse } from '@/common/types/api';
 
 export interface IPickupPoint {
   id: number;
@@ -25,10 +26,27 @@ export interface ICreatePickupPointRequest {
   mapLocation?: string;
 }
 
+export interface IGetPickupPointsQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  city?: string;
+  isSalon?: boolean;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
 export const pickupPointsApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getCompanyPickupPoints: builder.query<IPickupPoint[], void>({
-      query: () => '/pickup-points/company',
+    getCompanyPickupPoints: builder.query<IPaginatedResponse<IPickupPoint>, IGetPickupPointsQuery | void>({
+      query: (params) => ({
+        url: '/pickup-points/company',
+        params: params || {},
+      }),
+      providesTags: [ApiTagTypes.COMPANY],
+    }),
+    getCompanyPickupPointsForMap: builder.query<IPickupPoint[], void>({
+      query: () => '/pickup-points/company/map',
       providesTags: [ApiTagTypes.COMPANY],
     }),
     createPickupPoint: builder.mutation<IPickupPoint, ICreatePickupPointRequest>({
@@ -59,6 +77,7 @@ export const pickupPointsApi = api.injectEndpoints({
 
 export const {
   useGetCompanyPickupPointsQuery,
+  useGetCompanyPickupPointsForMapQuery,
   useCreatePickupPointMutation,
   useUpdatePickupPointMutation,
   useDeletePickupPointMutation,

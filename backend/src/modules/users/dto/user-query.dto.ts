@@ -1,25 +1,10 @@
-import { IsOptional, IsString, IsInt, Min, Max, IsEnum } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsEnum } from 'class-validator';
 import { UserRole } from '../../../enums/user-role.enum';
+import { BaseQueryDto } from '../../../common/dto/base-query.dto';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-export class UserQueryDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 10;
-
-  @IsOptional()
-  @IsString()
-  search?: string;
-
+export class UserQueryDto extends BaseQueryDto {
+  @ApiPropertyOptional({ enum: UserRole, description: 'Filter by user role' })
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { 
-  Table, 
   Button, 
   Space, 
   Modal, 
@@ -32,6 +31,12 @@ import { IEmployee } from '@/common/types/users';
 import { ICreateEmployeeRequest, IApiError, IPaginatedResponse } from '@/common/types/api';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { revalidateAction } from '@/services/server/revalidate';
+import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { getSortOrder } from '@/common/utils/table.utils';
+import type { TablePaginationConfig } from 'antd';
+import type { SorterResult } from 'antd/es/table/interface';
+
+import { BaseTable } from '@/components/ui/BaseTable';
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -89,10 +94,18 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
     updateUrl({ role: value || undefined, page: 1 });
   };
 
-  const handleTableChange = (pagination: { current?: number; pageSize?: number }) => {
+  const handleTableChange = (
+    pagination: TablePaginationConfig, 
+    _filters: any, 
+    sorter: SorterResult<IEmployee> | SorterResult<IEmployee>[]
+  ) => {
+    const s = Array.isArray(sorter) ? sorter[0] : sorter;
+    
     updateUrl({
       page: pagination.current,
       limit: pagination.pageSize,
+      sortBy: s.order ? (s.field as string) : undefined,
+      sortOrder: s.order === 'ascend' ? 'ASC' : s.order === 'descend' ? 'DESC' : undefined,
     });
   };
 
@@ -158,12 +171,17 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
     {
       title: "Ім'я та прізвище",
       key: 'fullname',
+      sorter: true,
+      dataIndex: 'name',
+      sortOrder: getSortOrder(searchParams.sortBy as string, 'name', searchParams.sortOrder),
       render: (_: unknown, record: IEmployee) => `${record.name} ${record.surname}`,
     },
     {
       title: 'Email',
       dataIndex: 'email',
       key: 'email',
+      sorter: true,
+      sortOrder: getSortOrder(searchParams.sortBy as string, 'email', searchParams.sortOrder),
     },
     {
       title: 'Телефон',
@@ -174,6 +192,8 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
       title: 'Роль',
       dataIndex: 'role',
       key: 'role',
+      sorter: true,
+      sortOrder: getSortOrder(searchParams.sortBy as string, 'role', searchParams.sortOrder),
       render: (role: UserRole) => {
         const colors: Record<string, string> = { 
           [UserRole.OWNER]: 'gold', 
@@ -252,19 +272,14 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
         </Space>
       </div>
 
-      <Table 
+      <BaseTable 
         columns={columns} 
         dataSource={initialData.items} 
         rowKey="id" 
         onChange={handleTableChange}
-        pagination={{
-          current: Number(searchParams.page) || 1,
-          pageSize: Number(searchParams.limit) || 10,
-          total: initialData.total,
-          showSizeChanger: true,
-          pageSizeOptions: ['10', '20', '50'],
-        }}
-        className="shadow-sm rounded-xl overflow-hidden bg-white"
+        total={initialData.total}
+        currentPage={Number(searchParams.page) || 1}
+        pageSize={Number(searchParams.limit) || DEFAULT_PAGE_SIZE}
       />
 
       <Modal
