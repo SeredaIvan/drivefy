@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import { 
-  Table, 
   Button, 
   Space, 
   Modal, 
@@ -14,7 +13,6 @@ import {
   Typography,
   Select,
   Switch,
-  Card,
   Tooltip
 } from 'antd';
 import { 
@@ -32,25 +30,24 @@ import {
   useGetCompanyPickupPointsForMapQuery,
   IPickupPoint,
   ICreatePickupPointRequest,
-  IGetPickupPointsQuery
 } from '@/services/features/pickup-points.api';
 import { useGetCitiesQuery } from '@/services/features/cities.api';
 import { useSelector } from 'react-redux';
-import { selectIsOwner, selectCurrentUser } from '@/store/auth.slice';
+import { selectIsOwner } from '@/store/auth.slice';
 import { IApiError, IPaginatedResponse } from '@/common/types/api';
 import dynamic from 'next/dynamic';
 import debounce from 'lodash.debounce';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { revalidateAction } from '@/services/server/revalidate';
-import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
 import { getSortOrder } from '@/common/utils/table.utils';
 import type { TablePaginationConfig } from 'antd';
-import type { SorterResult } from 'antd/es/table/interface';
+import type { SorterResult, ColumnsType } from 'antd/es/table/interface';
 
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import {ColumnsType} from "antd/es/table";
+import { UkraineCitiesService } from '@/services/ukraine-cities.service';
 
 const MapPicker = dynamic(() => import('@/components/ui/MapPicker'), { 
   ssr: false,
@@ -75,7 +72,6 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
   const router = useRouter();
   const pathname = usePathname();
   const currentSearchParams = useSearchParams();
-  const currentUser = useSelector(selectCurrentUser);
 
   const [createPoint, { isLoading: isCreating }] = useCreatePickupPointMutation();
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePickupPointMutation();
@@ -84,6 +80,9 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
 
   const isOwner = useSelector(selectIsOwner);
   const { data: dbCities = [] } = useGetCitiesQuery();
+  
+  // Use sorted static list of regional centers and other cities for dropdowns
+  const sortedCities = useMemo(() => UkraineCitiesService.getSortedCities(), []);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingPoint, setEditingPoint] = useState<IPickupPoint | null>(null);
@@ -146,7 +145,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
     }
 
     if (shouldSyncMap) {
-      syncMapWithAddress(form.getFieldValue('cityName'), form.getFieldValue('address'));
+      syncMapWithAddress(cityName, form.getFieldValue('address'));
     }
   };
 
@@ -247,7 +246,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
     }
   };
 
-  const columns:ColumnsType<IPickupPoint> = [
+  const columns: ColumnsType<IPickupPoint> = [
     {
       title: 'Назва',
       dataIndex: 'name',
@@ -346,7 +345,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
               allowClear
               onChange={handleCityFilter}
               defaultValue={searchParams.city as string}
-              options={dbCities.map(c => ({ label: c.name, value: c.name }))}
+              options={sortedCities.map(c => ({ label: c.ua, value: c.ua }))}
               filterOption={(input, option) =>
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
@@ -399,7 +398,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
           <Form.Item label="Швидкий пошук адреси" tooltip="Знайдіть адресу, щоб автоматично заповнити карту та поля нижче">
             <SearchableSelect 
               onLocationSelect={handleGeocoderSelect} 
-              loadOptions={(query) => geocodingService.searchWithCityBias(watchedCityName??'', query)}
+              loadOptions={(query) => geocodingService.searchWithCityBias(watchedCityName, query)}
             />
           </Form.Item>
           <Form.Item name="mapLocation" label="Локація на карті (клікніть, щоб обрати)">
@@ -414,7 +413,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
                 showSearch
                 placeholder="Оберіть місто"
                 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-                options={dbCities.map(c => ({ label: c.name, value: c.name }))}
+                options={sortedCities.map(c => ({ label: c.ua, value: c.ua }))}
                 onChange={(value) => updateFormCity(value)}
               />
             </Form.Item>

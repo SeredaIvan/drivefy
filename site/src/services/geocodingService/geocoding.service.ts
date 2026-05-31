@@ -117,16 +117,19 @@ class GeocodingService {
   /**
    * 🎯 Specialized search that prioritizes a specific city
    */
-  async searchWithCityBias(cityName: string, address?: string): Promise<GeocodingResult[]> {
-    if (!cityName) return [];
-
+  async searchWithCityBias(cityName?: string, address?: string): Promise<GeocodingResult[]> {
     try {
-      // 1. If we only have a city name, search for the city center
+      // 1. If we don't have a city name, just do a general search for the address
+      if (!cityName) {
+        return this.search(address || '', 10);
+      }
+
+      // 2. If we only have a city name, search for the city center
       if (!address) {
         return this.searchCities(cityName, 1);
       }
 
-      // 2. If we have an address, first get city coordinates to bias the search
+      // 3. If we have both, first get city coordinates to bias the search
       const cityResults = await this.searchCities(cityName, 1);
       const bias = cityResults.length > 0 
         ? { 
@@ -135,9 +138,9 @@ class GeocodingService {
           } 
         : undefined;
 
-      // 3. Search with full query and optional location bias
+      // 4. Search with full query and location bias
       const query = `${address}, ${cityName}, Україна`.trim();
-      return this.search(query, 1, bias);
+      return this.search(query, 5, bias);
     } catch (e) {
       console.error('Search with city bias failed:', e);
       return [];
@@ -176,7 +179,7 @@ class GeocodingService {
     if (!data?.features) return [];
 
     const unique = new Map<string, GeocodingResult>();
-    console.log(data)
+    
     data.features.forEach((f: any) => {
       const p = f.properties;
       const [lng, lat] = f.geometry.coordinates;

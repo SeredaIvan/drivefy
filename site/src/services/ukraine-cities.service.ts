@@ -30,6 +30,24 @@ export const UkraineCitiesService = {
   },
 
   /**
+   * Returns combined sorted list of regional centers and other cities (excluding regions/oblasts)
+   */
+  getSortedCities(): CityData[] {
+    const centers = this.getRegionalCenters();
+    const otherCities = this.getAllCities();
+    
+    // Combine and deduplicate by Ukrainian name
+    const allMap = new Map<string, CityData>();
+    [...centers, ...otherCities].forEach(city => {
+      if (!allMap.has(city.ua)) {
+        allMap.set(city.ua, city);
+      }
+    });
+    
+    return Array.from(allMap.values()).sort((a, b) => a.ua.localeCompare(b.ua, 'uk'));
+  },
+
+  /**
    * Returns Ukrainian names only
    */
   getUaNames(includeAll = false): string[] {
