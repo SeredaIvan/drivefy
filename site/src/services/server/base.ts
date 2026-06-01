@@ -75,5 +75,14 @@ export async function fetchWithAuth<T>(
     return null;
   }
 
-  return res.json();
+  const data = await res.json();
+  console.log(`[fetchWithAuth] ${path} response:`, JSON.stringify(data).substring(0, 150));
+  
+  // Unwrap single object responses
+  if (data && typeof data === 'object' && 'data' in data && !('total' in data) && Object.keys(data).length === 1) {
+    console.log(`[fetchWithAuth] Unwrapping single object from ${path}`);
+    return data.data as T;
+  }
+  
+  return data as T;
 }

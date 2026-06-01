@@ -7,6 +7,7 @@ import { StaffActions } from './StaffActions';
 import { UserActions } from './UserActions';
 import { CitiesService } from '@/services/cities.service';
 import { getServerSession } from '@/services/server/auth';
+import { NavLink } from './ui/NavLink';
 
 /**
  * Sub-component to fetch and render city options.
@@ -24,9 +25,9 @@ async function CitiesNav() {
 
   if (cityOptions.length === 0) {
     return (
-      <Link href="/rent" className="hover:text-brand-accent transition-colors">
+      <NavLink href="/rent">
         Оренда авто
-      </Link>
+      </NavLink>
     );
   }
 
@@ -65,28 +66,28 @@ export async function Header() {
 
         {/* Navigation */}
         <nav className="hidden lg:flex items-center gap-[12px] text-[16px] font-medium text-brand-navy">
-          <Link href="/" className="hover:text-brand-accent transition-colors">
+          <NavLink href="/">
             Головна
-          </Link>
+          </NavLink>
 
           {/* Suspended city list */}
           <Suspense fallback={<span className="text-gray-400">Оренда...</span>}>
             <CitiesNav />
           </Suspense>
 
-          <Link href="/business" className="hover:text-brand-accent transition-colors">
+          <NavLink href="/business">
             Для бізнесу
-          </Link>
+          </NavLink>
 
           <Dropdown label="Стати партнером" options={partnerOptions} />
 
-          <Link href="/about" className="hover:text-brand-accent transition-colors">
+          <NavLink href="/about">
             Про нас
-          </Link>
+          </NavLink>
 
-          <Link href="/blog" className="hover:text-brand-accent transition-colors">
+          <NavLink href="/blog">
             Блог
-          </Link>
+          </NavLink>
 
           {/* Dynamic Client Block with initial server session */}
           <StaffActions initialIsStaff={isStaff} />

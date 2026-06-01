@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { selectIsAuthenticated, selectCurrentUser, selectIsAuthInitialized } from '@/store/auth.slice';
 import { Button } from './ui/Button';
 import { IUser } from '@/common/types/users';
+import { NavLink } from './ui/NavLink';
 
 interface Props {
   initialUser?: Partial<IUser> | null;
@@ -47,7 +48,7 @@ export const UserActions = ({ initialUser = null }: Props) => {
 
   return (
     <div className="flex items-center gap-6">
-      <Link href="/login" className="text-[16px] font-bold text-brand-navy hover:text-brand-accent transition-colors">Вхід</Link>
+      <NavLink href="/login" className="text-[16px] font-bold text-brand-navy transition-colors">Вхід</NavLink>
       <Button width="180px" height="48px" className="text-[16px]" link="/register">Зареєструватися</Button>
     </div>
   );

@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { RoleGuard } from '@/components/RoleGuard';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider, App } from 'antd';
 
-import Link from 'next/link';
-import Image from 'next/image';
-
+import { NavLink } from '@/components/ui/NavLink';
 import { useSelector } from 'react-redux';
-import { selectIsOwner, selectIsAdmin, selectIsStaff } from '@/store/auth.slice';
+import { selectIsOwner, selectIsAdmin } from '@/store/auth.slice';
 import { ROLES } from '@/common/constants/roles';
 
 export default function WorkspaceLayout({
@@ -46,33 +46,81 @@ export default function WorkspaceLayout({
                 </div>
                 
                 <nav className="flex-1 p-6 flex flex-col gap-2">
-                  <Link href="/workspace" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
-                    <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Огляд</span>
-                  </Link>
-                  {canManageTeam && (
-                    <Link href="/workspace/employees" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
-                        <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Співробітники</span>
-                      </Link>
+                  <NavLink 
+                    href="/workspace" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                    activeClassName="bg-white/10"
+                  >
+                    {(isActive) => (
+                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Огляд</span>
                     )}
-                    <Link href="/workspace/pickup-points" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
-                      <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Локації</span>
-                    </Link>
-                    <Link href="/workspace/cars" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">                    <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Автомобілі</span>
-                  </Link>
-                  <Link href="/workspace/rentals" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
-                    <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Оренди</span>
-                  </Link>
-                  <Link href="/workspace/analytics" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
-                    <span className="text-gray-400 group-hover:text-brand-accent transition-colors">Аналітика</span>
-                  </Link>
+                  </NavLink>
+                  {canManageTeam && (
+                    <NavLink 
+                      href="/workspace/employees" 
+                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                      activeClassName="bg-white/10"
+                      exact={false}
+                    >
+                      {(isActive) => (
+                        <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Співробітники</span>
+                      )}
+                    </NavLink>
+                  )}
+                  <NavLink 
+                    href="/workspace/pickup-points" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                    activeClassName="bg-white/10"
+                    exact={false}
+                  >
+                    {(isActive) => (
+                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Локації</span>
+                    )}
+                  </NavLink>
+                  <NavLink 
+                    href="/workspace/cars" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                    activeClassName="bg-white/10"
+                    exact={false}
+                  >
+                    {(isActive) => (
+                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Автомобілі</span>
+                    )}
+                  </NavLink>
+                  <NavLink 
+                    href="/workspace/rentals" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                    activeClassName="bg-white/10"
+                    exact={false}
+                  >
+                    {(isActive) => (
+                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Оренди</span>
+                    )}
+                  </NavLink>
+                  <NavLink 
+                    href="/workspace/analytics" 
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                    activeClassName="bg-white/10"
+                    exact={false}
+                  >
+                    {(isActive) => (
+                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Аналітика</span>
+                    )}
+                  </NavLink>
                   
                   <div className="mt-auto pt-6 border-t border-white/5">
                     <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
                        повернутися на сайт
                     </Link>
-                    <Link href="/profile" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
-                      Мій профіль
-                    </Link>
+                    <NavLink 
+                      href="/profile" 
+                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm"
+                      activeClassName="bg-white/5"
+                    >
+                      {(isActive) => (
+                        <span className={`${isActive ? 'text-white' : 'text-gray-400'}`}>Мій профіль</span>
+                      )}
+                    </NavLink>
                   </div>
                 </nav>
               </aside>

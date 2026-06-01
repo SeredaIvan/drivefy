@@ -269,7 +269,7 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
 
       <BaseTable 
         columns={columns} 
-        dataSource={initialData.items} 
+        dataSource={initialData.items || (initialData as any).data || (Array.isArray(initialData) ? initialData : [])} 
         rowKey="id" 
         onChange={handleTableChange}
         total={initialData.total}

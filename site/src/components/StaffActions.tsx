@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+import { NavLink } from './ui/NavLink';
 
 interface Props {
   initialIsStaff?: boolean;
@@ -28,11 +28,12 @@ export const StaffActions = ({ initialIsStaff = false }: Props) => {
   if (!isStaff) return null;
 
   return (
-    <Link
+    <NavLink
       href="/workspace"
       className="text-brand-accent font-bold hover:underline ml-2"
+      activeClassName="underline"
     >
       Воркспейс
-    </Link>
+    </NavLink>
   );
 };

@@ -62,7 +62,7 @@ export class PickupPointService {
     });
 
     return {
-      items: rows,
+      items: rows.map(point => point.get({ plain: true })),
       total: count,
       page,
       limit,

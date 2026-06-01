@@ -53,6 +53,7 @@ interface CarsClientProps {
 }
 
 export default function CarsClient({ initialData, searchParams }: CarsClientProps) {
+  console.log('CarsClient initialData:', initialData);
   const { message } = App.useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -331,7 +332,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
 
       <BaseTable 
         columns={columns} 
-        dataSource={initialData.items} 
+        dataSource={initialData.items || (initialData as any).data || (Array.isArray(initialData) ? initialData : [])} 
         rowKey="id" 
         onChange={handleTableChange}
         total={initialData.total}

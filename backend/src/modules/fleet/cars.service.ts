@@ -122,7 +122,7 @@ export class CarsService {
     });
 
     return {
-      items: rows,
+      items: rows.map((car) => car.get({ plain: true })),
       total: count,
       page,
       limit,

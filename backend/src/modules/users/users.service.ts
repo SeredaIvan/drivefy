@@ -66,7 +66,7 @@ export class UsersService {
     });
 
     return {
-      items: rows,
+      items: rows.map(user => user.get({ plain: true })),
       total: count,
     };
   }

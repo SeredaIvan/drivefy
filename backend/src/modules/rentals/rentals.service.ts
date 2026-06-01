@@ -24,7 +24,7 @@ export class RentalsService {
 
   async findAll(
     query: FindRentsQueryDto,
-  ): Promise<{ data: Rental[]; total: number; page: number; limit: number }> {
+  ): Promise<{ items: Rental[]; total: number; page: number; limit: number }> {
     const { page = 1, limit = 30, clientId, carId, status } = query;
     const offset = (page - 1) * limit;
 
@@ -57,7 +57,7 @@ export class RentalsService {
     });
 
     return {
-      data: rows,
+      items: rows.map(rental => rental.get({ plain: true })),
       total: count,
       page,
       limit,
