@@ -82,7 +82,8 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
 
   const isOwner = useSelector(selectIsOwner);
   const user = useSelector(selectCurrentUser);
-  const { data: dbCities = [] } = useGetCitiesQuery();
+  const { data: dbCitiesData } = useGetCitiesQuery();
+  const dbCities = dbCitiesData?.items || [];
   
   // Use sorted static list of regional centers and other cities for dropdowns
   const sortedCities = useMemo(() => UkraineCitiesService.getSortedCities(), []);

@@ -16,17 +16,21 @@ interface Props {
 
 export default function CityRentPageClient({ cityParam, initialCity, initialCars = [] }: Props) {
   // 1. Get all cities to find the ID, fallback to initialCity if present
-  const { data: cities = initialCity ? [initialCity] : [] } = useGetCitiesQuery(undefined, {
+  const { data: citiesData } = useGetCitiesQuery(undefined, {
     skip: !!initialCity
   });
   
+  const cities = citiesData?.items || (initialCity ? [initialCity] : []);
+  
   // 2. Find the city object
-  const city = initialCity || cities.find(c => c.name.toLowerCase() === cityParam.toLowerCase());
+  const city = initialCity || CitiesService.findCityInList(cities, cityParam);
   
   // 3. Get cars for this city, fallback to initialCars
-  const { data: cars = initialCars, isLoading } = useGetPopularCarsByCityQuery(city?.id as number, {
+  const { data: carsData, isLoading } = useGetPopularCarsByCityQuery(city?.id as number, {
     skip: !city?.id || initialCars.length > 0
   });
+
+  const cars = carsData?.items || initialCars;
 
   if (!city) {
     return (

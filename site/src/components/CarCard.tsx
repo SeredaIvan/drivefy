@@ -8,7 +8,6 @@ interface CarCardProps {
 }
 
 export const CarCard: React.FC<CarCardProps> = ({ car }) => {
-  console.log(car)
   return (
     <div className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden">
       {/* Photo Section */}
