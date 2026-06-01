@@ -155,6 +155,28 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   viewsCount: number;
 
+  @ApiProperty({ example: 50000, required: false })
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+    defaultValue: 0,
+  })
+  mileage: number;
+
+  @ApiProperty({ example: 60000, required: false })
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  nextMaintenanceMileage: number;
+
+  @ApiProperty({ example: '2024-12-31', required: false })
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+  })
+  nextMaintenanceDate: Date;
+
   @HasMany(() => Rental)
   rentals: Rental[];
 

@@ -17,6 +17,9 @@ export interface CarAttributes {
   fuelType: FuelType;
   transmissionType: TransmissionType;
   viewsCount: number;
+  mileage?: number;
+  nextMaintenanceMileage?: number;
+  nextMaintenanceDate?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }

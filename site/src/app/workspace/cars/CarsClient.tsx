@@ -12,14 +12,18 @@ import {
   Popconfirm,
   Typography,
   Tag,
-  InputNumber
+  InputNumber,
+  DatePicker,
+  Divider,
 } from 'antd';
 import { 
   EditOutlined, 
   DeleteOutlined, 
   PlusOutlined,
   CarOutlined,
+  ToolOutlined,
 } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import { 
   useCreateCarMutation, 
   useUpdateCarMutation, 
@@ -138,7 +142,10 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         status: car.status,
         licensePlate: car.licensePlate,
         companyId: car.companyId,
-      });
+        mileage: car.mileage,
+        nextMaintenanceMileage: car.nextMaintenanceMileage,
+        nextMaintenanceDate: car.nextMaintenanceDate ? dayjs(car.nextMaintenanceDate) : undefined,
+      } as any);
     } else {
       setEditingCar(null);
       form.resetFields();
@@ -157,11 +164,12 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
 
   const onFinish = async (values: ICreateCarRequest) => {
     try {
-      // Format dailyPrice to string if it comes as number
+      // Format payload
       const payload = {
         ...values,
         dailyPrice: values.dailyPrice.toString(),
         companyId: user?.companyId || values.companyId,
+        nextMaintenanceDate: values.nextMaintenanceDate ? dayjs(values.nextMaintenanceDate).toISOString() : undefined,
       };
       
       if (editingCar) {
@@ -206,18 +214,23 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
       title: 'Авто',
       key: 'car',
       render: (_, record) => (
-        <Space>
-          <CarOutlined className="text-gray-400" />
-          <span className="font-medium">
-            {record.carBrand?.name} {record.carModel?.name}
-          </span>
+        <Space direction="vertical" size={0}>
+          <Space>
+            <CarOutlined className="text-gray-400" />
+            <span className="font-medium">
+              {record.carBrand?.name} {record.carModel?.name}
+            </span>
+          </Space>
+          <span className="text-xs text-gray-400">{record.licensePlate}</span>
         </Space>
       ),
     },
     {
-      title: 'Держ. номер',
-      dataIndex: 'licensePlate',
-      key: 'licensePlate',
+      title: 'Пробіг',
+      dataIndex: 'mileage',
+      key: 'mileage',
+      render: (m) => m ? `${m.toLocaleString()} км` : '0 км',
+      sorter: (a, b) => (a.mileage || 0) - (b.mileage || 0),
     },
     {
       title: 'Рік',
@@ -350,7 +363,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         onCancel={handleCancel}
         footer={null}
         destroyOnHidden
-        width={420} // Width closely matching the card
+        width={500}
         centered
         styles={{
           body: { padding: '16px 0 0 0' }
@@ -363,13 +376,11 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
           initialValues={{ 
             status: CarStatus.AVAILABLE,
             fuelType: FuelType.PETROL,
-            transmissionType: TransmissionType.AUTOMATIC
+            transmissionType: TransmissionType.AUTOMATIC,
+            mileage: 0
           }}
-          className="flex flex-col gap-4 px-6"
+          className="flex flex-col gap-4 px-6 pb-6"
         >
-          {/* Card-like Layout Structure */}
-          
-          {/* Top image placeholder / extra fields */}
           <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex flex-col gap-3">
             <div className="flex gap-3">
               <Form.Item name="licensePlate" label="Держ. номер" rules={[{ required: true }]} className="m-0 flex-1">
@@ -381,9 +392,11 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
                 </Select>
               </Form.Item>
             </div>
+            <Form.Item name="mileage" label="Пробіг (км)" className="m-0">
+              <InputNumber placeholder="0" className="w-full" min={0} />
+            </Form.Item>
           </div>
 
-          {/* Row 1: Brand Model and Year */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex gap-2 flex-1">
               <Form.Item name="brandId" rules={[{ required: true }]} className="m-0 flex-1">
@@ -402,7 +415,6 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
             </Form.Item>
           </div>
 
-          {/* Row 2: Features (Location, Type) */}
           <div className="flex gap-3 mt-2">
             <Form.Item name="pickupPointId" label="Локація" rules={[{ required: true }]} className="m-0 flex-1">
               <Select placeholder="Точка видачі">
@@ -416,7 +428,6 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
             </Form.Item>
           </div>
 
-          {/* Row 3: Fuel, Transmission, Engine */}
           <div className="flex gap-3 mt-2">
             <Form.Item name="fuelType" label="Паливо" rules={[{ required: true }]} className="m-0 flex-1">
               <Select placeholder="Паливо">
@@ -433,11 +444,37 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
             </Form.Item>
           </div>
 
-          {/* Centered Line */}
-          <div className="w-full h-[1px] bg-gray-100 my-2" />
+          {editingCar && (
+            <>
+              <Divider orientation="left" className="m-0">
+                <Space>
+                  <ToolOutlined />
+                  <span className="text-sm font-medium">Технічне обслуговування (ТО)</span>
+                </Space>
+              </Divider>
 
-          {/* Row 4: Price and Action */}
-          <div className="flex items-center justify-between pb-4">
+              <div className="bg-orange-50/30 p-4 rounded-xl border border-orange-100 flex flex-col gap-3">
+                <div className="flex gap-3">
+                  <Form.Item name="nextMaintenanceMileage" label="Планове ТО (пробіг)" className="m-0 flex-1">
+                    <InputNumber placeholder="Наприклад: 60000" className="w-full" min={0} />
+                  </Form.Item>
+                  <Form.Item name="nextMaintenanceDate" label="Планове ТО (дата)" className="m-0 flex-1">
+                    <DatePicker placeholder="Оберіть дату" className="w-full" format="DD.MM.YYYY" />
+                  </Form.Item>
+                </div>
+                <Button 
+                  type="dashed" 
+                  icon={<PlusOutlined />} 
+                  onClick={() => message.info('Функціонал додавання запису в історію ТО буде реалізовано в наступних оновленнях')}
+                  className="mt-1"
+                >
+                  Додати запис про проведене ТО
+                </Button>
+              </div>
+            </>
+          )}
+
+          <div className="flex items-center justify-between mt-4">
             <Form.Item name="dailyPrice" label="Ціна в день ($)" rules={[{ required: true }]} className="m-0 w-[120px]">
               <InputNumber className="w-full" min={1} />
             </Form.Item>
@@ -449,7 +486,6 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
               </Button>
             </div>
           </div>
-
         </Form>
       </Modal>
     </div>

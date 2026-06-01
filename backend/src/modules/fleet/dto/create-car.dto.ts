@@ -8,6 +8,7 @@ import {
   IsNumberString,
   IsOptional,
   IsNumber,
+  IsDateString,
 } from 'class-validator';
 import { CarStatus, FuelType, TransmissionType } from '@common/types';
 
@@ -89,4 +90,19 @@ export class CreateCarDto {
   @IsEnum(TransmissionType)
   @IsNotEmpty()
   transmissionType: TransmissionType;
+
+  @ApiPropertyOptional({ example: 50000 })
+  @IsInt()
+  @IsOptional()
+  mileage?: number;
+
+  @ApiPropertyOptional({ example: 60000 })
+  @IsInt()
+  @IsOptional()
+  nextMaintenanceMileage?: number;
+
+  @ApiPropertyOptional({ example: '2024-12-31' })
+  @IsDateString()
+  @IsOptional()
+  nextMaintenanceDate?: string;
 }

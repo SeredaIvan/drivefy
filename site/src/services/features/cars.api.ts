@@ -17,6 +17,9 @@ export interface ICreateCarRequest {
   fuelType: string;
   transmissionType: string;
   insuranceId?: number;
+  mileage?: number;
+  nextMaintenanceMileage?: number;
+  nextMaintenanceDate?: string;
 }
 
 export interface IUpdateCarRequest {
