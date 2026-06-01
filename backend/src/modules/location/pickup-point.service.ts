@@ -19,7 +19,7 @@ export class PickupPointService {
   async findAllByCompany(
     companyId: number,
     query: FindPickupPointsQueryDto,
-  ): Promise<{ items: PickupPoint[]; total: number; page: number; limit: number }> {
+  ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
     const {
       page = 1,
       limit = 10,

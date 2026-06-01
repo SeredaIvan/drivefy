@@ -1,11 +1,29 @@
 import { IUser } from './users';
 import { UserRole } from '../constants/roles';
 
-export interface IPaginatedResponse<T> {
+export interface IApiResponse<T> {
+  data: T;
+}
+
+export interface ICollectionResponse<T> {
   items: T[];
   total: number;
+}
+
+export interface IPaginatedResponse<T> extends ICollectionResponse<T> {
   page: number;
   limit: number;
+}
+
+export interface IPaginatedQuery {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
+export interface ISearchQuery extends IPaginatedQuery {
+  search?: string;
 }
 
 export interface ILoginRequest {
@@ -55,8 +73,8 @@ export interface ICreateCompanyRequest {
 
 export interface IApiError {
   data?: {
-    message?: string;
+    message: string;
+    statusCode: number;
   };
-  status?: number;
+  status: number;
 }
-

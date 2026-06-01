@@ -1,11 +1,11 @@
 import { api } from '../api';
-import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest } from '@/common/types/api';
+import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest, IApiResponse } from '@/common/types/api';
 import { ApiTagTypes } from '../tags.enum';
 import { IUser } from '@/common/types/users';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    login: builder.mutation<ILoginResponse, ILoginRequest>({
+    login: builder.mutation<IApiResponse<ILoginResponse>, ILoginRequest>({
       query: (credentials) => ({
         url: '/auth/login',
         method: 'POST',
@@ -33,7 +33,7 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
       }),
     }),
-    getMe: builder.query<IUser, void>({
+    getMe: builder.query<IApiResponse<IUser>, void>({
       query: () => ({
         url: '/auth/me',
         method: 'GET',

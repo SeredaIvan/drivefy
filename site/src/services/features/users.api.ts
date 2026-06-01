@@ -1,15 +1,10 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
-import { IPaginatedResponse, ICreateEmployeeRequest } from '@/common/types/api';
+import { IPaginatedResponse, ICreateEmployeeRequest, IApiResponse, ISearchQuery } from '@/common/types/api';
 import { IEmployee } from '@/common/types/users';
 
-export interface IUserQuery {
-  page?: number;
-  limit?: number;
-  search?: string;
+export interface IUserQuery extends ISearchQuery {
   role?: string;
-  sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
 }
 
 export const usersApi = api.injectEndpoints({
@@ -21,7 +16,7 @@ export const usersApi = api.injectEndpoints({
       }),
       providesTags: [ApiTagTypes.USER],
     }),
-    createEmployee: builder.mutation<IEmployee, ICreateEmployeeRequest>({
+    createEmployee: builder.mutation<IApiResponse<IEmployee>, ICreateEmployeeRequest>({
       query: (body) => ({
         url: '/users/employee',
         method: 'POST',
@@ -29,7 +24,7 @@ export const usersApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.USER],
     }),
-    updateEmployee: builder.mutation<IEmployee, { id: number; body: Partial<ICreateEmployeeRequest> }>({
+    updateEmployee: builder.mutation<IApiResponse<IEmployee>, { id: number; body: Partial<ICreateEmployeeRequest> }>({
       query: ({ id, body }) => ({
         url: `/users/employee/${id}`,
         method: 'PATCH',

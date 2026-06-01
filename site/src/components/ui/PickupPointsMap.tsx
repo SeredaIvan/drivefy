@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { IPickupPoint } from '@/services/features/pickup-points.api';
+import { ICollectionResponse } from '@/common/types/api';
 
 // Fix for default marker icons in Leaflet + Next.js
 const salonIcon = L.divIcon({
@@ -30,7 +31,7 @@ const parkingIcon = L.divIcon({
 });
 
 interface PickupPointsMapProps {
-  points: IPickupPoint[];
+  points: ICollectionResponse<IPickupPoint> | IPickupPoint[];
   centerPoint?: string; // "lat, lng"
   zoom?: number;
 }
@@ -44,7 +45,7 @@ function MapController({ points, centerPoint }: { points: IPickupPoint[], center
       if (parts.length === 2) {
         map.flyTo([parts[0], parts[1]], 14);
       }
-    } else if (points.length > 0) {
+    } else if (points && points.length > 0) {
       const bounds = L.latLngBounds(points.map(p => {
         const coords = p.mapLocation?.split(',').map(c => parseFloat(c.trim()));
         return coords && coords.length === 2 ? [coords[0], coords[1]] : [50.4501, 30.5234];
@@ -60,8 +61,13 @@ function MapController({ points, centerPoint }: { points: IPickupPoint[], center
 export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: PickupPointsMapProps) {
   const initialCenter: [number, number] = [50.4501, 30.5234];
 
+  const pointsList = useMemo(() => {
+    if (Array.isArray(points)) return points;
+    return points?.items || [];
+  }, [points]);
+
   const markers = useMemo(() => {
-    return points.map(point => {
+    return pointsList.map(point => {
       if (!point.mapLocation) return null;
       const coords = point.mapLocation.split(',').map(c => parseFloat(c.trim()));
       if (coords.length !== 2 || isNaN(coords[0]) || isNaN(coords[1])) return null;
@@ -87,7 +93,7 @@ export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: Picku
         </Marker>
       );
     });
-  }, [points]);
+  }, [pointsList]);
 
   return (
     <div className="h-[400px] w-full rounded-2xl overflow-hidden border border-gray-100 shadow-sm relative z-0 mb-6">
@@ -101,7 +107,7 @@ export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: Picku
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <MapController points={points} centerPoint={centerPoint} />
+        <MapController points={pointsList} centerPoint={centerPoint} />
         {markers}
       </MapContainer>
     </div>

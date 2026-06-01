@@ -1,6 +1,6 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
-import { IPaginatedResponse } from '@/common/types/api';
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
 
 export interface IPickupPoint {
   id: number;
@@ -45,11 +45,15 @@ export const pickupPointsApi = api.injectEndpoints({
       }),
       providesTags: [ApiTagTypes.COMPANY],
     }),
-    getCompanyPickupPointsForMap: builder.query<IPickupPoint[], void>({
+    getCompanyPickupPointsForMap: builder.query<ICollectionResponse<IPickupPoint>, void>({
       query: () => '/pickup-points/company/map',
       providesTags: [ApiTagTypes.COMPANY],
     }),
-    createPickupPoint: builder.mutation<IPickupPoint, ICreatePickupPointRequest>({
+    getPickupPointById: builder.query<IApiResponse<IPickupPoint>, number>({
+      query: (id) => `/pickup-points/${id}`,
+      providesTags: [ApiTagTypes.COMPANY],
+    }),
+    createPickupPoint: builder.mutation<IApiResponse<IPickupPoint>, ICreatePickupPointRequest>({
       query: (body) => ({
         url: '/pickup-points',
         method: 'POST',
@@ -57,7 +61,7 @@ export const pickupPointsApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.COMPANY],
     }),
-    updatePickupPoint: builder.mutation<IPickupPoint, { id: number; body: Partial<ICreatePickupPointRequest> }>({
+    updatePickupPoint: builder.mutation<IApiResponse<IPickupPoint>, { id: number; body: Partial<ICreatePickupPointRequest> }>({
       query: ({ id, body }) => ({
         url: `/pickup-points/${id}`,
         method: 'PATCH',
@@ -78,6 +82,7 @@ export const pickupPointsApi = api.injectEndpoints({
 export const {
   useGetCompanyPickupPointsQuery,
   useGetCompanyPickupPointsForMapQuery,
+  useGetPickupPointByIdQuery,
   useCreatePickupPointMutation,
   useUpdatePickupPointMutation,
   useDeletePickupPointMutation,

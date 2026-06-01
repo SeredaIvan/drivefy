@@ -22,7 +22,7 @@ export class CarsService {
 
   async findAll(
     query: FindCarsQueryDto,
-  ): Promise<{ items: Car[]; total: number; page: number; limit: number }> {
+  ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
     const {
       page = 1,
       limit = 30,

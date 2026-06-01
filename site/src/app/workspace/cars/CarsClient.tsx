@@ -53,7 +53,6 @@ interface CarsClientProps {
 }
 
 export default function CarsClient({ initialData, searchParams }: CarsClientProps) {
-  console.log('CarsClient initialData:', initialData);
   const { message } = App.useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -66,8 +65,12 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
   const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
   const [deleteCar] = useDeleteCarMutation();
 
-  const { data: brands = [] } = useGetCarBrandsQuery();
-  const { data: types = [] } = useGetCarTypesQuery();
+  const { data: brandsData } = useGetCarBrandsQuery();
+  const brands = brandsData?.items || [];
+  
+  const { data: typesData } = useGetCarTypesQuery();
+  const types = typesData?.items || [];
+  
   // Fetch pickup points without pagination for the dropdown (assuming < 100 points)
   const { data: pickupPointsData } = useGetCompanyPickupPointsQuery({ limit: 100 });
   const pickupPoints = pickupPointsData?.items || [];
@@ -77,7 +80,8 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
   const [form] = Form.useForm<ICreateCarRequest>();
   
   const selectedBrandId = Form.useWatch('brandId', form);
-  const { data: models = [] } = useGetCarModelsQuery(selectedBrandId, { skip: !selectedBrandId });
+  const { data: modelsData } = useGetCarModelsQuery(selectedBrandId, { skip: !selectedBrandId });
+  const models = modelsData?.items || [];
 
   const triggerRevalidation = async () => {
     await revalidateWorkspace(WorkspaceEntityType.CAR);
@@ -332,7 +336,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
 
       <BaseTable 
         columns={columns} 
-        dataSource={initialData.items || (initialData as any).data || (Array.isArray(initialData) ? initialData : [])} 
+        dataSource={initialData.items} 
         rowKey="id" 
         onChange={handleTableChange}
         total={initialData.total}

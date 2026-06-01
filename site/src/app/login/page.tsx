@@ -26,9 +26,10 @@ export default function LoginPage() {
 
     try {
       const result = await login({ email, password }).unwrap();
-      dispatch(setCredentials(result));
+      const authData = result.data;
+      dispatch(setCredentials(authData));
       
-      const user = result.user;
+      const user = authData.user;
       if (['owner', 'admin', 'employee'].includes(user.role)) {
         router.push('/workspace');
       } else {

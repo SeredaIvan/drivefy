@@ -13,17 +13,8 @@ export const api = createApi({
     const result = await baseQuery(args, api, extraOptions);
     
     if (result.data) {
-      const data = result.data as any;
-      // If it's a single object wrapped in 'data', unwrap it
-      // But don't unwrap if it's a paginated response (which has total/items)
-      if (data && typeof data === 'object' && 'data' in data && !('total' in data) && Object.keys(data).length === 1) {
-        result.data = data.data;
-      }
-      
-      // If it's a non-paginated list that was converted to { items, total } 
-      // but the frontend expects an array, we might have an issue.
-      // However, most non-paginated lists in this project seem to be handled by fetchWithAuth or 
-      // specific RTK query endpoints.
+      // We keep the response as is from the backend to respect the unified structure
+      // { data: T } for single objects, { items: T[], total: number } for collections
     }
     
     return result;

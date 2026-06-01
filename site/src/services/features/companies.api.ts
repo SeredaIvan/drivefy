@@ -1,18 +1,18 @@
 import { api } from '../api';
 import { ICompany } from '@/common/types/companies';
-import { ICreateCompanyRequest } from '@/common/types/api';
+import { ICreateCompanyRequest, ICollectionResponse, IApiResponse } from '@/common/types/api';
 import { ApiTagTypes } from '../tags.enum';
 
 export const companiesApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getCompanies: builder.query<ICompany[], void>({
+    getCompanies: builder.query<ICollectionResponse<ICompany>, void>({
       query: () => ({
         url: '/companies',
         method: 'GET',
       }),
       providesTags: [ApiTagTypes.COMPANY],
     }),
-    createCompany: builder.mutation<ICompany, ICreateCompanyRequest>({
+    createCompany: builder.mutation<IApiResponse<ICompany>, ICreateCompanyRequest>({
       query: (companyData) => ({
         url: '/companies',
         method: 'POST',

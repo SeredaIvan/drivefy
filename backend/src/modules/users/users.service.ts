@@ -30,7 +30,7 @@ export class UsersService {
   async findAllEmployeesByCompany(
     companyId: number, 
     query: UserQueryDto
-  ): Promise<{ items: User[]; total: number }> {
+  ): Promise<{ items: any[]; total: number }> {
     const { 
       page = 1, 
       limit = 10, 

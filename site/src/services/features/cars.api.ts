@@ -1,7 +1,7 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
 import { ICar, ICarBrand, ICarModel, ICarType } from '@common/types';
-import { IPaginatedResponse } from '@/common/types/api';
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
 
 export interface ICreateCarRequest {
   brandId: number;
@@ -26,12 +26,12 @@ export interface IUpdateCarRequest {
 
 export const carsApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getPopularCarsByCity: builder.query<ICar[], number>({
+    getPopularCarsByCity: builder.query<ICollectionResponse<ICar>, number>({
       query: (cityId) => `/cars/popular/city/${cityId}`,
       providesTags: (result) =>
-        result
+        result?.items
           ? [
-              ...result.map(({ id }) => ({ type: ApiTagTypes.CAR as const, id })),
+              ...result.items.map(({ id }) => ({ type: ApiTagTypes.CAR as const, id })),
               { type: ApiTagTypes.CAR, id: 'CITY_POPULAR' },
             ]
           : [{ type: ApiTagTypes.CAR, id: 'CITY_POPULAR' }],
@@ -51,7 +51,7 @@ export const carsApi = api.injectEndpoints({
           : [{ type: ApiTagTypes.CAR, id: 'LIST' }],
     }),
 
-    createCar: builder.mutation<ICar, ICreateCarRequest>({
+    createCar: builder.mutation<IApiResponse<ICar>, ICreateCarRequest>({
       query: (body) => ({
         url: '/cars',
         method: 'POST',
@@ -60,7 +60,7 @@ export const carsApi = api.injectEndpoints({
       invalidatesTags: [{ type: ApiTagTypes.CAR, id: 'LIST' }],
     }),
 
-    updateCar: builder.mutation<ICar, IUpdateCarRequest>({
+    updateCar: builder.mutation<IApiResponse<ICar>, IUpdateCarRequest>({
       query: ({ id, body }) => ({
         url: `/cars/${id}`,
         method: 'PATCH',
@@ -80,17 +80,17 @@ export const carsApi = api.injectEndpoints({
       invalidatesTags: [{ type: ApiTagTypes.CAR, id: 'LIST' }],
     }),
 
-    getCarBrands: builder.query<ICarBrand[], void>({
+    getCarBrands: builder.query<ICollectionResponse<ICarBrand>, void>({
       query: () => '/car-brands',
       providesTags: [{ type: ApiTagTypes.CAR, id: 'BRANDS' }],
     }),
 
-    getCarModels: builder.query<ICarModel[], number | void>({
+    getCarModels: builder.query<ICollectionResponse<ICarModel>, number | void>({
       query: (brandId) => brandId ? `/car-models?brandId=${brandId}` : '/car-models',
       providesTags: [{ type: ApiTagTypes.CAR, id: 'MODELS' }],
     }),
 
-    getCarTypes: builder.query<ICarType[], void>({
+    getCarTypes: builder.query<ICollectionResponse<ICarType>, void>({
       query: () => '/car-types',
       providesTags: [{ type: ApiTagTypes.CAR, id: 'TYPES' }],
     }),

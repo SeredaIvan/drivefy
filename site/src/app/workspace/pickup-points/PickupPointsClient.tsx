@@ -77,7 +77,8 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
   const [createPoint, { isLoading: isCreating }] = useCreatePickupPointMutation();
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePickupPointMutation();
   const [deletePoint] = useDeletePickupPointMutation();
-  const { data: rtkMapPoints = [] } = useGetCompanyPickupPointsForMapQuery();
+  const { data: mapData } = useGetCompanyPickupPointsForMapQuery();
+  const rtkMapPoints = mapData?.items || [];
 
   const isOwner = useSelector(selectIsOwner);
   const user = useSelector(selectCurrentUser);

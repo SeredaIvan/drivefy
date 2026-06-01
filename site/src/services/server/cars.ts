@@ -1,17 +1,16 @@
 import { fetchWithAuth } from './base';
-import { ICar } from '@/common/types';
-import { IPaginatedResponse } from '@/common/types/api';
+import { ICar } from '@/common/types/cars';
+import { IPaginatedResponse, ICollectionResponse } from '@/common/types/api';
 import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
 import { getServerSession } from './auth';
 
 export async function getPopularCarsByCity(cityId: number) {
-  const data = await fetchWithAuth<any[]>('/cars/popular', {
-    query: { cityId },
+  const data = await fetchWithAuth<ICollectionResponse<ICar>>(`/cars/popular/city/${cityId}`, {
     revalidate: 3600,
     tags: ['cars'],
   });
   
-  return data || [];
+  return data?.items || [];
 }
 
 export async function getCars(params: Record<string, any> = {}) {

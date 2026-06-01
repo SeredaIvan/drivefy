@@ -11,14 +11,14 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
   
   // 1. Fetch fresh user data from server via HttpOnly cookie
   // This verifies if the persisted session is still valid on the server
-  const { data: user, isError } = useGetMeQuery(undefined, {
+  const { data: userResponse, isError } = useGetMeQuery(undefined, {
     skip: false, 
   });
 
   useEffect(() => {
-    if (user) {
+    if (userResponse?.data) {
       // Always sync fresh server data to Redux
-      dispatch(setCredentials({ user }));
+      dispatch(setCredentials(userResponse.data));
     } else if (isError) {
       // If server says unauthorized, but Redux thinks we are logged in,
       // it means the cookie expired or was deleted -> Force logout
@@ -28,7 +28,7 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
         dispatch(setInitialized());
       }
     }
-  }, [user, isError, dispatch, isAuthenticated]);
+  }, [userResponse, isError, dispatch, isAuthenticated]);
 
   return <>{children}</>;
 };
