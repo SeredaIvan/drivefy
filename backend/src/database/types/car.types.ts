@@ -1,12 +1,12 @@
 import { Optional } from 'sequelize';
-import { CarStatus } from '../../enums/car-status.enum';
+import { CarStatus, FuelType, TransmissionType } from '@common/types';
 
 export interface CarAttributes {
   id: string;
   brandId: number;
   modelId: number;
   companyId: number;
-  insuranceId: number;
+  insuranceId?: number;
   year: number;
   licensePlate: string;
   typeId: number;
@@ -14,6 +14,8 @@ export interface CarAttributes {
   dailyPrice: string;
   status: CarStatus;
   engineCapacity: number;
+  fuelType: FuelType;
+  transmissionType: TransmissionType;
   viewsCount: number;
   createdAt?: Date;
   updatedAt?: Date;

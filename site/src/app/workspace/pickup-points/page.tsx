@@ -2,6 +2,8 @@ import React from 'react';
 import PickupPointsClient from './PickupPointsClient';
 import { getCompanyPickupPoints } from '@/services/server/pickup-points';
 
+export const dynamic = 'force-dynamic';
+
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }

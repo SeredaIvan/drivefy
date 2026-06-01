@@ -7,6 +7,20 @@ export enum CarStatus {
   UNAVAILABLE = 'unavailable',
 }
 
+export enum FuelType {
+  PETROL = 'petrol',
+  DIESEL = 'diesel',
+  ELECTRIC = 'electric',
+  HYBRID = 'hybrid',
+  GAS = 'gas',
+}
+
+export enum TransmissionType {
+  MANUAL = 'manual',
+  AUTOMATIC = 'automatic',
+  CVT = 'cvt',
+}
+
 export interface ICarBrand {
   id: number;
   name: string;
@@ -30,6 +44,8 @@ export interface ICar {
   year: number;
   status: CarStatus;
   engineCapacity: string;
+  fuelType: FuelType;
+  transmissionType: TransmissionType;
   dailyPrice: string;
   viewsCount: number;
   brandId: number;
@@ -37,7 +53,7 @@ export interface ICar {
   typeId: number;
   pickupPointId: number;
   companyId: number;
-  insuranceId: number;
+  insuranceId?: number;
   
   // Associations
   carBrand?: ICarBrand;

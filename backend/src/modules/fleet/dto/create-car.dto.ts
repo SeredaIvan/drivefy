@@ -9,7 +9,7 @@ import {
   IsOptional,
   IsNumber,
 } from 'class-validator';
-import { CarStatus } from '../../../enums/car-status.enum';
+import { CarStatus, FuelType, TransmissionType } from '@common/types';
 
 export class CreateCarDto {
   @ApiPropertyOptional({ example: 'Toyota' })
@@ -79,4 +79,14 @@ export class CreateCarDto {
   @IsNumber()
   @IsOptional()
   engineCapacity?: number;
+
+  @ApiProperty({ enum: FuelType, example: FuelType.PETROL })
+  @IsEnum(FuelType)
+  @IsNotEmpty()
+  fuelType: FuelType;
+
+  @ApiProperty({ enum: TransmissionType, example: TransmissionType.AUTOMATIC })
+  @IsEnum(TransmissionType)
+  @IsNotEmpty()
+  transmissionType: TransmissionType;
 }

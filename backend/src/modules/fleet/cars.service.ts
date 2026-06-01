@@ -22,7 +22,7 @@ export class CarsService {
 
   async findAll(
     query: FindCarsQueryDto,
-  ): Promise<{ data: Car[]; total: number; page: number; limit: number }> {
+  ): Promise<{ items: Car[]; total: number; page: number; limit: number }> {
     const {
       page = 1,
       limit = 30,
@@ -35,6 +35,9 @@ export class CarsService {
       status,
       typeId,
       pickupPointId,
+      search,
+      sortBy,
+      sortOrder = 'DESC',
     } = query;
     const offset = (page - 1) * limit;
 
@@ -47,26 +50,20 @@ export class CarsService {
       { model: Insurance, as: 'insurance' },
     ];
 
-    if (brandId) {
-      where.brandId = brandId;
-    }
-    if (modelId) {
-      where.modelId = modelId;
-    }
-    if (companyId) {
-      where.companyId = companyId;
-    }
-    if (licensePlate) {
-      where.licensePlate = { [Op.like]: `%${licensePlate}%` };
-    }
-    if (status) {
-      where.status = status;
-    }
-    if (typeId) {
-      where.typeId = typeId;
-    }
-    if (pickupPointId) {
-      where.pickupPointId = pickupPointId;
+    if (brandId) where.brandId = brandId;
+    if (modelId) where.modelId = modelId;
+    if (companyId) where.companyId = companyId;
+    if (status) where.status = status;
+    if (typeId) where.typeId = typeId;
+    if (pickupPointId) where.pickupPointId = pickupPointId;
+    if (licensePlate) where.licensePlate = { [Op.like]: `%${licensePlate}%` };
+
+    if (search) {
+      (where as any)[Op.or] = [
+        { licensePlate: { [Op.iLike]: `%${search}%` } },
+        { '$carBrand.name$': { [Op.iLike]: `%${search}%` } },
+        { '$carModel.name$': { [Op.iLike]: `%${search}%` } },
+      ];
     }
 
     // Handle string searches for brand and model via associations
@@ -83,17 +80,49 @@ export class CarsService {
       }
     }
 
+    const order: any[] = [];
+    if (sortBy) {
+      if (sortBy.includes('.')) {
+        const parts = sortBy.split('.');
+        let assocModel;
+        let as;
+        if (parts[0] === 'type') {
+          assocModel = CarType;
+          as = 'type';
+        } else if (parts[0] === 'carBrand') {
+          assocModel = CarBrand;
+          as = 'carBrand';
+        } else if (parts[0] === 'carModel') {
+          assocModel = CarModel;
+          as = 'carModel';
+        } else if (parts[0] === 'pickupPoint') {
+          assocModel = PickupPoint;
+          as = 'pickupPoint';
+        }
+        
+        if (assocModel) {
+          order.push([{ model: assocModel, as }, parts[1], sortOrder]);
+        } else {
+          order.push([...parts, sortOrder]);
+        }
+      } else {
+        order.push([sortBy, sortOrder]);
+      }
+    } else {
+      order.push(['id', 'DESC']);
+    }
+
     const { rows, count } = await this.carModel.findAndCountAll({
       where,
       limit,
       offset,
       include,
       distinct: true,
-      order: [['id', 'DESC']],
+      order,
     });
 
     return {
-      data: rows,
+      items: rows,
       total: count,
       page,
       limit,

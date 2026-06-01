@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsInt, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CarStatus } from '../../../enums/car-status.enum';
+import { CarStatus } from '@common/types';
 import { BaseQueryDto } from '../../../common/dto/base-query.dto';
 import { ApiLimit } from '../../../common/decorators/query.decorators';
 

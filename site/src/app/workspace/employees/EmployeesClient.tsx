@@ -30,7 +30,8 @@ import { UserRole } from '@/common/constants/roles';
 import { IEmployee } from '@/common/types/users';
 import { ICreateEmployeeRequest, IApiError, IPaginatedResponse } from '@/common/types/api';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { revalidateAction } from '@/services/server/revalidate';
+import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
+import { WorkspaceEntityType } from '@/common/types/workspace';
 import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
 import { getSortOrder } from '@/common/utils/table.utils';
 import type { TablePaginationConfig } from 'antd';
@@ -65,13 +66,7 @@ export default function EmployeesClient({ initialData, searchParams }: Employees
   const [form] = Form.useForm<ICreateEmployeeRequest>();
 
   const triggerRevalidation = async () => {
-    // Revalidate the global employees tag
-    await revalidateAction('employees');
-    
-    // Revalidate the company-specific tag if available
-    if (currentUser?.companyId) {
-      await revalidateAction(`employees-${currentUser.companyId}`);
-    }
+    await revalidateWorkspace(WorkspaceEntityType.EMPLOYEE);
   };
 
   const updateUrl = (params: Record<string, string | number | undefined>) => {

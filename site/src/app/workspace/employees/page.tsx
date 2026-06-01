@@ -2,6 +2,8 @@ import React from 'react';
 import EmployeesClient from './EmployeesClient';
 import { getCompanyEmployees } from '@/services/server/users';
 
+export const dynamic = 'force-dynamic';
+
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }

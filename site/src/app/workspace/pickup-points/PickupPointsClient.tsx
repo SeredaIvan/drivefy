@@ -33,12 +33,13 @@ import {
 } from '@/services/features/pickup-points.api';
 import { useGetCitiesQuery } from '@/services/features/cities.api';
 import { useSelector } from 'react-redux';
-import { selectIsOwner } from '@/store/auth.slice';
+import { selectIsOwner, selectCurrentUser } from '@/store/auth.slice';
 import { IApiError, IPaginatedResponse } from '@/common/types/api';
 import dynamic from 'next/dynamic';
 import debounce from 'lodash.debounce';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { revalidateAction } from '@/services/server/revalidate';
+import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
+import { WorkspaceEntityType } from '@/common/types/workspace';
 import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
 import { getSortOrder } from '@/common/utils/table.utils';
 import type { TablePaginationConfig } from 'antd';
@@ -79,6 +80,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
   const { data: rtkMapPoints = [] } = useGetCompanyPickupPointsForMapQuery();
 
   const isOwner = useSelector(selectIsOwner);
+  const user = useSelector(selectCurrentUser);
   const { data: dbCities = [] } = useGetCitiesQuery();
   
   // Use sorted static list of regional centers and other cities for dropdowns
@@ -90,8 +92,7 @@ export default function PickupPointsClient({ initialData, searchParams }: Pickup
   const watchedCityName = Form.useWatch('cityName', form);
 
   const triggerRevalidation = async () => {
-    await revalidateAction('pickup-points');
-    await revalidateAction('pickup-points-map');
+    await revalidateWorkspace(WorkspaceEntityType.PICKUP_POINT);
   };
 
   const updateUrl = (params: Record<string, string | number | boolean | undefined>) => {

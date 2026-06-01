@@ -1,0 +1,33 @@
+import React from 'react';
+import CarsClient from './CarsClient';
+import { getCars } from '@/services/server/cars';
+
+export const dynamic = 'force-dynamic';
+
+interface PageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function CarsPage({ searchParams }: PageProps) {
+  const resolvedSearchParams = await searchParams;
+  
+  const query = {
+    page: Number(resolvedSearchParams.page) || 1,
+    limit: Number(resolvedSearchParams.limit) || 10,
+    search: resolvedSearchParams.search as string,
+    status: resolvedSearchParams.status as string,
+    brandId: resolvedSearchParams.brandId as string,
+    typeId: resolvedSearchParams.typeId as string,
+    sortBy: resolvedSearchParams.sortBy as string,
+    sortOrder: (resolvedSearchParams.sortOrder as 'ASC' | 'DESC') || 'DESC',
+  };
+
+  const initialData = await getCars(query);
+
+  return (
+    <CarsClient 
+      initialData={initialData} 
+      searchParams={resolvedSearchParams} 
+    />
+  );
+}

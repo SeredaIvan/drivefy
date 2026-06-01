@@ -1,6 +1,28 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
-import { ICar } from '@common/types';
+import { ICar, ICarBrand, ICarModel, ICarType } from '@common/types';
+import { IPaginatedResponse } from '@/common/types/api';
+
+export interface ICreateCarRequest {
+  brandId: number;
+  modelId: number;
+  companyId: number;
+  year: number;
+  licensePlate: string;
+  typeId: number;
+  pickupPointId: number;
+  dailyPrice: string;
+  status: string;
+  engineCapacity?: number;
+  fuelType: string;
+  transmissionType: string;
+  insuranceId?: number;
+}
+
+export interface IUpdateCarRequest {
+  id: string;
+  body: Partial<ICreateCarRequest>;
+}
 
 export const carsApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,8 +36,75 @@ export const carsApi = api.injectEndpoints({
             ]
           : [{ type: ApiTagTypes.CAR, id: 'CITY_POPULAR' }],
     }),
+    
+    getCars: builder.query<IPaginatedResponse<ICar>, Record<string, any>>({
+      query: (params) => ({
+        url: '/cars',
+        params,
+      }),
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.items.map(({ id }) => ({ type: ApiTagTypes.CAR as const, id })),
+              { type: ApiTagTypes.CAR, id: 'LIST' },
+            ]
+          : [{ type: ApiTagTypes.CAR, id: 'LIST' }],
+    }),
+
+    createCar: builder.mutation<ICar, ICreateCarRequest>({
+      query: (body) => ({
+        url: '/cars',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [{ type: ApiTagTypes.CAR, id: 'LIST' }],
+    }),
+
+    updateCar: builder.mutation<ICar, IUpdateCarRequest>({
+      query: ({ id, body }) => ({
+        url: `/cars/${id}`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: ApiTagTypes.CAR, id },
+        { type: ApiTagTypes.CAR, id: 'LIST' },
+      ],
+    }),
+
+    deleteCar: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/cars/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [{ type: ApiTagTypes.CAR, id: 'LIST' }],
+    }),
+
+    getCarBrands: builder.query<ICarBrand[], void>({
+      query: () => '/car-brands',
+      providesTags: [{ type: ApiTagTypes.CAR, id: 'BRANDS' }],
+    }),
+
+    getCarModels: builder.query<ICarModel[], number | void>({
+      query: (brandId) => brandId ? `/car-models?brandId=${brandId}` : '/car-models',
+      providesTags: [{ type: ApiTagTypes.CAR, id: 'MODELS' }],
+    }),
+
+    getCarTypes: builder.query<ICarType[], void>({
+      query: () => '/car-types',
+      providesTags: [{ type: ApiTagTypes.CAR, id: 'TYPES' }],
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useGetPopularCarsByCityQuery } = carsApi;
+export const { 
+  useGetPopularCarsByCityQuery,
+  useGetCarsQuery,
+  useCreateCarMutation,
+  useUpdateCarMutation,
+  useDeleteCarMutation,
+  useGetCarBrandsQuery,
+  useGetCarModelsQuery,
+  useGetCarTypesQuery
+} = carsApi;

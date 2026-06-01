@@ -51,7 +51,7 @@ export async function fetchWithAuth<T>(
   if (options.companySpecificTags && session?.companyId) {
     options.companySpecificTags.forEach(tag => {
       tags.push(tag);
-      tags.push(`${tag}-${session.companyId}`);
+      tags.push(`${tag}-company-${session.companyId}`);
     });
   }
 
@@ -63,7 +63,9 @@ export async function fetchWithAuth<T>(
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
     next: {
-      revalidate: options.revalidate ?? 3600,
+      // If tags are provided, we assume dynamic workspace data and prefer revalidate: 0 
+      // unless specifically overridden in options.
+      revalidate: options.revalidate ?? (tags.length > 0 ? 0 : 3600),
       tags: tags.length > 0 ? tags : undefined,
     },
   });

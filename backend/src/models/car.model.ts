@@ -10,7 +10,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { CarType } from './car-type.model';
 import { PickupPoint } from './pickup-point.model';
-import { CarStatus } from '../enums/car-status.enum';
+import { CarStatus, FuelType, TransmissionType } from '@common/types';
 import { Rental } from './rental.model';
 import { Insurance } from './insurance.model';
 import { MaintenanceRecord } from './maintenance-record.model';
@@ -103,7 +103,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @ForeignKey(() => Insurance)
   @Column({
     type: DataType.INTEGER,
-    allowNull: false,
+    allowNull: true,
   })
   insuranceId: number;
 
@@ -130,6 +130,22 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
     allowNull: false,
   })
   engineCapacity: number;
+
+  @ApiProperty({ enum: FuelType, example: FuelType.PETROL })
+  @Column({
+    type: DataType.ENUM(...Object.values(FuelType)),
+    allowNull: false,
+    defaultValue: FuelType.PETROL,
+  })
+  fuelType: FuelType;
+
+  @ApiProperty({ enum: TransmissionType, example: TransmissionType.AUTOMATIC })
+  @Column({
+    type: DataType.ENUM(...Object.values(TransmissionType)),
+    allowNull: false,
+    defaultValue: TransmissionType.AUTOMATIC,
+  })
+  transmissionType: TransmissionType;
 
   @ApiProperty({ example: 100 })
   @Column({
