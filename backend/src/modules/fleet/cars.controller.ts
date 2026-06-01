@@ -16,7 +16,7 @@ import { CarsService } from './cars.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
-import { CarStatus } from '../../enums/car-status.enum';
+import { CarStatus } from '@common/types';
 
 @ApiTags('Cars')
 @Controller('cars')

@@ -11,7 +11,7 @@ import { Insurance } from '../../models/insurance.model';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
-import { CarStatus } from '../../enums/car-status.enum';
+import { CarStatus } from '@common/types';
 
 @Injectable()
 export class CarsService {

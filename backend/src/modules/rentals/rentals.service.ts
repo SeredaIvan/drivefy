@@ -11,7 +11,7 @@ import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
 import { CarsService } from '../fleet/cars.service';
-import { CarStatus } from '../../enums/car-status.enum';
+import { CarStatus } from '@common/types';
 import { RentStatus } from '../../enums/rent-status.enum';
 
 @Injectable()
