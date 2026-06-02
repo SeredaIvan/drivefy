@@ -31,6 +31,16 @@ export default function WorkspacePage() {
       ),
     },
     {
+      title: 'Оплачено',
+      dataIndex: 'isPaid',
+      key: 'isPaid',
+      render: (isPaid: boolean) => (
+        <Tag color={isPaid ? 'blue' : 'red'}>
+          {isPaid ? 'Так' : 'Ні'}
+        </Tag>
+      ),
+    },
+    {
       title: 'Дата завершення',
       dataIndex: 'endDate',
       key: 'endDate',
@@ -43,6 +53,7 @@ export default function WorkspacePage() {
       car: 'BMW X5 (AA 1234 BB)',
       client: 'Олександр Коваленко',
       status: 'active',
+      isPaid: true,
       endDate: '28.05.2026',
     },
     {
@@ -50,6 +61,7 @@ export default function WorkspacePage() {
       car: 'Audi A6 (BC 5678 CC)',
       client: 'Марія Петренко',
       status: 'waiting',
+      isPaid: false,
       endDate: '25.05.2026',
     },
   ];

@@ -45,4 +45,8 @@ export class CreateRentDto {
   @IsEnum(RentStatus)
   @IsNotEmpty()
   status: RentStatus;
+
+  @ApiProperty({ example: false, required: false })
+  @IsOptional()
+  isPaid?: boolean;
 }

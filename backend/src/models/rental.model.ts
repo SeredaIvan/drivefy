@@ -81,6 +81,13 @@ export class Rental
   })
   status: RentStatus;
 
+  @Column({
+    type: DataType.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+  })
+  isPaid: boolean;
+
   @HasMany(() => Fine)
   fines: Fine[];
 

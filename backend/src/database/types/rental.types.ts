@@ -10,6 +10,7 @@ export interface RentalAttributes {
   end_date: Date | string;
   total_amount: string;
   status: RentStatus;
+  isPaid: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }

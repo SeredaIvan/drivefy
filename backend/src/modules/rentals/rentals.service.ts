@@ -25,7 +25,7 @@ export class RentalsService {
   async findAll(
     query: FindRentsQueryDto,
   ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
-    const { page = 1, limit = 30, clientId, carId, status } = query;
+    const { page = 1, limit = 30, clientId, carId, status, isPaid } = query;
     const offset = (page - 1) * limit;
 
     const where: WhereOptions = {};
@@ -38,6 +38,9 @@ export class RentalsService {
     }
     if (status) {
       where.status = status;
+    }
+    if (isPaid !== undefined) {
+      where.isPaid = isPaid;
     }
 
     const { rows, count } = await this.rentalModel.findAndCountAll({

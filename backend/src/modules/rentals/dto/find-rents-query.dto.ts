@@ -33,4 +33,9 @@ export class FindRentsQueryDto {
   @IsOptional()
   @IsEnum(RentStatus)
   status?: RentStatus;
+
+  @ApiPropertyOptional({ description: 'Filter by payment status' })
+  @IsOptional()
+  @Type(() => Boolean)
+  isPaid?: boolean;
 }
