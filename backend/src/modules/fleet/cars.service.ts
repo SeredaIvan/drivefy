@@ -8,6 +8,8 @@ import { CarType } from '../../models/car-type.model';
 import { PickupPoint } from '../../models/pickup-point.model';
 import { City } from '../../models/city.model';
 import { Insurance } from '../../models/insurance.model';
+import { FuelType } from '../../models/fuel-type.model';
+import { TransmissionType } from '../../models/transmission-type.model';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
@@ -55,6 +57,8 @@ export class CarsService {
       status,
       typeId,
       pickupPointId,
+      fuelTypeId,
+      transmissionTypeId,
       search,
       sortBy,
       sortOrder = 'DESC',
@@ -68,6 +72,8 @@ export class CarsService {
       { model: CarType, as: 'type' },
       { model: PickupPoint, as: 'pickupPoint' },
       { model: Insurance, as: 'insurance' },
+      { model: FuelType, as: 'fuelType' },
+      { model: TransmissionType, as: 'transmissionType' },
     ];
 
     if (brandId) where.brandId = brandId;
@@ -76,6 +82,8 @@ export class CarsService {
     if (status) where.status = status;
     if (typeId) where.typeId = typeId;
     if (pickupPointId) where.pickupPointId = pickupPointId;
+    if (fuelTypeId) where.fuelTypeId = fuelTypeId;
+    if (transmissionTypeId) where.transmissionTypeId = transmissionTypeId;
     if (licensePlate) where.licensePlate = { [Op.like]: `%${licensePlate}%` };
 
     if (search) {
@@ -157,6 +165,8 @@ export class CarsService {
         { model: CarType, as: 'type' },
         { model: PickupPoint, as: 'pickupPoint' },
         { model: Insurance, as: 'insurance' },
+        { model: FuelType, as: 'fuelType' },
+        { model: TransmissionType, as: 'transmissionType' },
       ],
     });
     if (!car) {
@@ -207,6 +217,8 @@ export class CarsService {
           where: { cityId },
           required: true,
         },
+        { model: FuelType, as: 'fuelType' },
+        { model: TransmissionType, as: 'transmissionType' },
       ],
       order: [
         ['viewsCount', 'DESC'],

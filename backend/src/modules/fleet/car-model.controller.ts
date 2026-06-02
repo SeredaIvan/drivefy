@@ -8,6 +8,7 @@ import {
   Delete,
   HttpStatus,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CarModelService, CreateCarModelDto } from './car-model.service';
@@ -29,8 +30,8 @@ export class CarModelController {
 
   @Get()
   @ApiOperation({ summary: 'Get all car models' })
-  findAll() {
-    return this.modelService.findAll();
+  findAll(@Query('brandId') brandId?: string) {
+    return this.modelService.findAll(brandId ? parseInt(brandId, 10) : undefined);
   }
 
   @Get(':id')

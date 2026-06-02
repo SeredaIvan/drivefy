@@ -33,28 +33,36 @@ export const CarCard: React.FC<CarCardProps> = ({ car }) => {
         </div>
 
         {/* Row 2: Features/Icons */}
-        <div className="flex items-center justify-between mb-5 px-1">
+        <div className="grid grid-cols-4 items-center justify-between mb-5 px-1 gap-1">
           {/* Location */}
-          <div className="flex flex-col items-center gap-1 w-[80px]">
-            <Image src="/location-pin.svg" alt="location" width={48} height={48} />
-            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
+          <div className="flex flex-col items-center gap-1">
+            <Image src="/location-pin.svg" alt="location" width={40} height={40} />
+            <span className="text-[10px] text-gray-500 text-center line-clamp-1">
               {car.pickupPoint?.address || 'Адреса'}
             </span>
           </div>
 
-          {/* Car Type */}
-          <div className="flex flex-col items-center gap-1 w-[80px]">
-            <Image src="/car-icon.svg" alt="type" width={48} height={48} />
-            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
-              {car.type?.name || 'Тип'}
+          {/* Fuel */}
+          <div className="flex flex-col items-center gap-1">
+            <Image src="/dispenser.png" alt="fuel" width={40} height={40} />
+            <span className="text-[10px] text-gray-500 text-center line-clamp-1">
+              {car.fuelType?.name || 'Паливо'}
+            </span>
+          </div>
+
+          {/* Transmission */}
+          <div className="flex flex-col items-center gap-1">
+            <Image src="/corobka.png" alt="transmission" width={40} height={40} />
+            <span className="text-[10px] text-gray-500 text-center line-clamp-1">
+              {car.transmissionType?.name || 'КПП'}
             </span>
           </div>
 
           {/* Engine */}
-          <div className="flex flex-col items-center gap-1 w-[80px]">
-            <Image src="/engine-motor.png" alt="engine" width={48} height={48} />
-            <span className="text-[12px] text-gray-500 text-center line-clamp-1">
-              {car.engineCapacity || '-'}
+          <div className="flex flex-col items-center gap-1">
+            <Image src="/engine-motor.png" alt="engine" width={40} height={40} />
+            <span className="text-[10px] text-gray-500 text-center line-clamp-1">
+              {car.engineCapacity ? `${car.engineCapacity} л` : '-'}
             </span>
           </div>
         </div>

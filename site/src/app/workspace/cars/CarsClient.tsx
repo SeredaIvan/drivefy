@@ -49,13 +49,15 @@ import {
   useGetCarBrandsQuery,
   useGetCarModelsQuery,
   useGetCarTypesQuery,
+  useGetFuelTypesQuery,
+  useGetTransmissionTypesQuery,
   ICreateCarRequest,
 } from '@/services/features/cars.api';
 import { useGetCompanyPickupPointsQuery } from '@/services/features/pickup-points.api';
 import { useSelector } from 'react-redux';
 import { selectIsOwner, selectCurrentUser } from '@/store/auth.slice';
 import { IApiError, IPaginatedResponse } from '@/common/types/api';
-import { ICar, CarStatus, FuelType, TransmissionType } from '@/common/types/cars';
+import { ICar, CarStatus } from '@/common/types/cars';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
 import { WorkspaceEntityType } from '@/common/types/workspace';
@@ -98,6 +100,12 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
   
   const { data: typesData } = useGetCarTypesQuery();
   const types = typesData?.items || [];
+
+  const { data: fuelTypesData } = useGetFuelTypesQuery();
+  const fuelTypes = fuelTypesData?.items || [];
+
+  const { data: transmissionsData } = useGetTransmissionTypesQuery();
+  const transmissions = transmissionsData?.items || [];
   
   // Fetch pickup points without pagination for the dropdown (assuming < 100 points)
   const { data: pickupPointsData } = useGetCompanyPickupPointsQuery({ limit: 100 });
@@ -111,6 +119,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
   
   const selectedBrandId = Form.useWatch('brandId', form);
   const selectedStatus = Form.useWatch('status', form);
+  
   const { data: modelsData } = useGetCarModelsQuery(selectedBrandId, { skip: !selectedBrandId });
   const models = modelsData?.items || [];
 
@@ -165,8 +174,8 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         typeId: car.typeId,
         pickupPointId: car.pickupPointId,
         engineCapacity: parseFloat(car.engineCapacity),
-        fuelType: car.fuelType,
-        transmissionType: car.transmissionType,
+        fuelTypeId: car.fuelTypeId,
+        transmissionTypeId: car.transmissionTypeId,
         dailyPrice: car.dailyPrice,
         status: car.status,
         licensePlate: car.licensePlate,
@@ -213,6 +222,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         ...values,
         dailyPrice: values.dailyPrice.toString(),
         companyId: user?.companyId || values.companyId,
+        fuelTypeId: values.fuelTypeId,
         nextMaintenanceDate: values.nextMaintenanceDate && dayjs.isDayjs(values.nextMaintenanceDate) 
           ? values.nextMaintenanceDate.toISOString() 
           : (values.nextMaintenanceDate as unknown as string),
@@ -288,7 +298,13 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
               {record.carBrand?.name} {record.carModel?.name}
             </span>
           </Space>
-          <span className="text-xs text-gray-400">{record.licensePlate}</span>
+          <div className="flex gap-2 text-[10px] uppercase font-bold text-gray-400">
+            <span>{record.licensePlate}</span>
+            <span className="text-gray-300">|</span>
+            <span>{record.fuelType?.name}</span>
+            <span className="text-gray-300">|</span>
+            <span>{record.transmissionType?.name}</span>
+          </div>
         </Space>
       ),
     },
@@ -471,6 +487,24 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
             >
               {types.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
             </Select>
+            <Select 
+              placeholder="Паливо" 
+              className="w-32"
+              allowClear
+              onChange={(v) => handleFilterChange('fuelTypeId', v)}
+              defaultValue={searchParams.fuelTypeId ? Number(searchParams.fuelTypeId) : undefined}
+            >
+              {fuelTypes.map(f => <Option key={f.id} value={f.id}>{f.name}</Option>)}
+            </Select>
+            <Select 
+              placeholder="Коробка" 
+              className="w-40"
+              allowClear
+              onChange={(v) => handleFilterChange('transmissionTypeId', v)}
+              defaultValue={searchParams.transmissionTypeId ? Number(searchParams.transmissionTypeId) : undefined}
+            >
+              {transmissions.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
+            </Select>
           </Space>
         </div>
       </div>
@@ -504,8 +538,8 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
           onFinish={onFinish}
           initialValues={{ 
             status: CarStatus.AVAILABLE,
-            fuelType: FuelType.PETROL,
-            transmissionType: TransmissionType.AUTOMATIC,
+            fuelTypeId: 1,
+            transmissionTypeId: 2,
             mileage: 0
           }}
           className="flex flex-col gap-4 px-6 pb-6"
@@ -528,19 +562,19 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
 
           <div className="flex items-start justify-between gap-3">
             <div className="flex gap-2 flex-1">
-              <Form.Item name="brandId" rules={[{ required: true }]} className="m-0 flex-1">
+              <Form.Item name="brandId" label="Марка" rules={[{ required: true, message: 'Оберіть марку' }]} className="m-0 flex-1">
                 <Select placeholder="Марка" showSearch optionFilterProp="children">
                   {brands.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
                 </Select>
               </Form.Item>
-              <Form.Item name="modelId" rules={[{ required: true }]} className="m-0 flex-1">
+              <Form.Item name="modelId" label="Модель" rules={[{ required: true, message: 'Оберіть модель' }]} className="m-0 flex-1">
                 <Select placeholder="Модель" showSearch optionFilterProp="children" disabled={!selectedBrandId}>
                   {models.map(m => <Option key={m.id} value={m.id}>{m.name}</Option>)}
                 </Select>
               </Form.Item>
             </div>
-            <Form.Item name="year" rules={[{ required: true }]} className="m-0 w-[80px]">
-              <InputNumber placeholder="Рік" className="w-full" min={1990} max={2030} />
+            <Form.Item name="year" label="Рік" rules={[{ required: true, message: 'Вкажіть рік' }]} className="m-0 w-[80px]">
+              <InputNumber placeholder="Рік" className="w-full" min={1900} max={2030} />
             </Form.Item>
           </div>
 
@@ -558,14 +592,14 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
           </div>
 
           <div className="flex gap-3 mt-2">
-            <Form.Item name="fuelType" label="Паливо" rules={[{ required: true }]} className="m-0 flex-1">
+            <Form.Item name="fuelTypeId" label="Паливо" rules={[{ required: true }]} className="m-0 flex-1">
               <Select placeholder="Паливо">
-                {Object.values(FuelType).map(f => <Option key={f} value={f}>{f}</Option>)}
+                {fuelTypes.map(f => <Option key={f.id} value={f.id}>{f.name}</Option>)}
               </Select>
             </Form.Item>
-            <Form.Item name="transmissionType" label="Коробка" rules={[{ required: true }]} className="m-0 flex-1">
+            <Form.Item name="transmissionTypeId" label="Коробка" rules={[{ required: true }]} className="m-0 flex-1">
               <Select placeholder="Коробка">
-                {Object.values(TransmissionType).map(t => <Option key={t} value={t}>{t}</Option>)}
+                {transmissions.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
               </Select>
             </Form.Item>
             <Form.Item name="engineCapacity" label="Об'єм (л)" className="m-0 w-[80px]">

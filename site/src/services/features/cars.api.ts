@@ -1,6 +1,6 @@
 import { api } from '../api';
 import { ApiTagTypes } from '../tags.enum';
-import { ICar, ICarBrand, ICarModel, ICarType } from '@common/types';
+import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from '@common/types';
 import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
 
 export interface ICreateCarRequest {
@@ -14,8 +14,8 @@ export interface ICreateCarRequest {
   dailyPrice: string;
   status: string;
   engineCapacity?: number;
-  fuelType: string;
-  transmissionType: string;
+  fuelTypeId: number;
+  transmissionTypeId: number;
   insuranceId?: number;
   mileage?: number;
   nextMaintenanceMileage?: number;
@@ -100,6 +100,16 @@ export const carsApi = api.injectEndpoints({
       query: () => '/car-types',
       providesTags: [{ type: ApiTagTypes.CAR, id: 'TYPES' }],
     }),
+
+    getFuelTypes: builder.query<ICollectionResponse<IFuelType>, void>({
+      query: () => '/fuel-types',
+      providesTags: [{ type: ApiTagTypes.CAR, id: 'FUEL_TYPES' }],
+    }),
+
+    getTransmissionTypes: builder.query<ICollectionResponse<ITransmissionType>, void>({
+      query: () => '/transmission-types',
+      providesTags: [{ type: ApiTagTypes.CAR, id: 'TRANSMISSION_TYPES' }],
+    }),
   }),
   overrideExisting: false,
 });
@@ -112,5 +122,7 @@ export const {
   useDeleteCarMutation,
   useGetCarBrandsQuery,
   useGetCarModelsQuery,
-  useGetCarTypesQuery
+  useGetCarTypesQuery,
+  useGetFuelTypesQuery,
+  useGetTransmissionTypesQuery,
 } = carsApi;

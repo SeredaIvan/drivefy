@@ -11,7 +11,7 @@ import {
   IsDate,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CarStatus, FuelType, TransmissionType } from '@common/types';
+import { CarStatus } from '@common/types';
 
 export class CreateCarDto {
   @ApiPropertyOptional({ example: 'Toyota' })
@@ -82,15 +82,15 @@ export class CreateCarDto {
   @IsOptional()
   engineCapacity?: number;
 
-  @ApiProperty({ enum: FuelType, example: FuelType.PETROL })
-  @IsEnum(FuelType)
+  @ApiProperty({ example: 1 })
+  @IsInt()
   @IsNotEmpty()
-  fuelType: FuelType;
+  fuelTypeId: number;
 
-  @ApiProperty({ enum: TransmissionType, example: TransmissionType.AUTOMATIC })
-  @IsEnum(TransmissionType)
+  @ApiProperty({ example: 1 })
+  @IsInt()
   @IsNotEmpty()
-  transmissionType: TransmissionType;
+  transmissionTypeId: number;
 
   @ApiPropertyOptional({ example: 50000 })
   @IsInt()

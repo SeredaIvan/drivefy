@@ -8,16 +8,18 @@ import {
   HasMany,
 } from 'sequelize-typescript';
 import { ApiProperty } from '@nestjs/swagger';
+import { CarBrand } from './car-brand.model';
+import { CarModel } from './car-model.model';
+import { Company } from './company.model';
 import { CarType } from './car-type.model';
 import { PickupPoint } from './pickup-point.model';
-import { CarStatus, FuelType, TransmissionType } from '@common/types';
+import { CarStatus } from '@common/types';
 import { Rental } from './rental.model';
 import { Insurance } from './insurance.model';
 import { MaintenanceRecord } from './maintenance-record.model';
 import { Review } from './review.model';
-import { CarBrand } from './car-brand.model';
-import { CarModel } from './car-model.model';
-import { Company } from './company.model';
+import { FuelType as FuelTypeModel } from './fuel-type.model';
+import { TransmissionType as TransmissionTypeModel } from './transmission-type.model';
 import { CarAttributes, CarCreationAttributes } from '../database/types/car.types';
 
 @Table({ tableName: 'cars' })
@@ -131,21 +133,27 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   engineCapacity: number;
 
-  @ApiProperty({ enum: FuelType, example: FuelType.PETROL })
+  @ApiProperty({ example: 1 })
+  @ForeignKey(() => FuelTypeModel)
   @Column({
-    type: DataType.ENUM(...Object.values(FuelType)),
+    type: DataType.INTEGER,
     allowNull: false,
-    defaultValue: FuelType.PETROL,
   })
-  fuelType: FuelType;
+  fuelTypeId: number;
 
-  @ApiProperty({ enum: TransmissionType, example: TransmissionType.AUTOMATIC })
+  @BelongsTo(() => FuelTypeModel)
+  fuelType: FuelTypeModel;
+
+  @ApiProperty({ example: 1 })
+  @ForeignKey(() => TransmissionTypeModel)
   @Column({
-    type: DataType.ENUM(...Object.values(TransmissionType)),
+    type: DataType.INTEGER,
     allowNull: false,
-    defaultValue: TransmissionType.AUTOMATIC,
   })
-  transmissionType: TransmissionType;
+  transmissionTypeId: number;
+
+  @BelongsTo(() => TransmissionTypeModel)
+  transmissionType: TransmissionTypeModel;
 
   @ApiProperty({ example: 100 })
   @Column({

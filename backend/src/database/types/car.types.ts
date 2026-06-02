@@ -1,5 +1,7 @@
 import { Optional } from 'sequelize';
-import { CarStatus, FuelType, TransmissionType } from '@common/types';
+import { CarStatus } from '@common/types';
+import { FuelTypeAttributes } from './fuel-type.types';
+import { TransmissionTypeAttributes } from './transmission-type.types';
 
 export interface CarAttributes {
   id: string;
@@ -14,8 +16,8 @@ export interface CarAttributes {
   dailyPrice: string;
   status: CarStatus;
   engineCapacity: number;
-  fuelType: FuelType;
-  transmissionType: TransmissionType;
+  fuelTypeId: number;
+  transmissionTypeId: number;
   viewsCount: number;
   mileage?: number;
   nextMaintenanceMileage?: number;
@@ -25,6 +27,10 @@ export interface CarAttributes {
   insuranceExpiryDate?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+
+  // Associations
+  fuelType?: FuelTypeAttributes;
+  transmissionType?: TransmissionTypeAttributes;
 }
 
 export interface CarCreationAttributes extends Optional<

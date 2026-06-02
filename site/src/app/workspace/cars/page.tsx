@@ -18,6 +18,8 @@ export default async function CarsPage({ searchParams }: PageProps) {
     status: resolvedSearchParams.status as string,
     brandId: resolvedSearchParams.brandId as string,
     typeId: resolvedSearchParams.typeId as string,
+    fuelTypeId: resolvedSearchParams.fuelTypeId as string,
+    transmissionTypeId: resolvedSearchParams.transmissionTypeId as string,
     sortBy: resolvedSearchParams.sortBy as string,
     sortOrder: (resolvedSearchParams.sortOrder as 'ASC' | 'DESC') || 'DESC',
   };

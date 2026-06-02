@@ -7,18 +7,16 @@ export enum CarStatus {
   UNAVAILABLE = 'unavailable',
 }
 
-export enum FuelType {
-  PETROL = 'petrol',
-  DIESEL = 'diesel',
-  ELECTRIC = 'electric',
-  HYBRID = 'hybrid',
-  GAS = 'gas',
+export interface IFuelType {
+  id: number;
+  name: string;
 }
 
-export enum TransmissionType {
-  MANUAL = 'manual',
-  AUTOMATIC = 'automatic',
-  CVT = 'cvt',
+export interface ITransmissionType {
+  id: number;
+  name: string;
+  parentId?: number | null;
+  children?: ITransmissionType[];
 }
 
 export interface ICarBrand {
@@ -44,8 +42,8 @@ export interface ICar {
   year: number;
   status: CarStatus;
   engineCapacity: string;
-  fuelType: FuelType;
-  transmissionType: TransmissionType;
+  fuelTypeId: number;
+  transmissionTypeId: number;
   dailyPrice: string;
   viewsCount: number;
   brandId: number;
@@ -66,6 +64,8 @@ export interface ICar {
   carModel?: ICarModel;
   type?: ICarType;
   pickupPoint?: IPickupPoint;
+  fuelType?: IFuelType;
+  transmissionType?: ITransmissionType;
   
   imageUrl?: string;
   createdAt: string;

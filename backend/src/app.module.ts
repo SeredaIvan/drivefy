@@ -26,6 +26,8 @@ import { City } from './models/city.model';
 import { Company } from './models/company.model';
 import { CarBrand } from './models/car-brand.model';
 import { CarModel } from './models/car-model.model';
+import { FuelType } from './models/fuel-type.model';
+import { TransmissionType } from './models/transmission-type.model';
 
 @Module({
   imports: [
@@ -57,6 +59,8 @@ import { CarModel } from './models/car-model.model';
           Company,
           CarBrand,
           CarModel,
+          FuelType,
+          TransmissionType,
         ],
         autoLoadModels: true,
         synchronize: false,

@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { CarModel } from '../../models/car-model.model';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, MaxLength, IsInt } from 'class-validator';
+import { WhereOptions } from 'sequelize';
 
 export class CreateCarModelDto {
   @ApiProperty({ example: 'Camry' })
@@ -24,8 +25,16 @@ export class CarModelService {
     private modelModel: typeof CarModel,
   ) {}
 
-  async findAll(): Promise<CarModel[]> {
-    return this.modelModel.findAll({ include: { all: true } });
+  async findAll(brandId?: number): Promise<CarModel[]> {
+    const where: WhereOptions = {};
+    if (brandId) {
+      where.brandId = brandId;
+    }
+    return this.modelModel.findAll({ 
+      where,
+      include: { all: true },
+      order: [['name', 'ASC']]
+    });
   }
 
   async findOne(id: number): Promise<CarModel> {

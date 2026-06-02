@@ -58,4 +58,16 @@ export class FindCarsQueryDto extends BaseQueryDto {
   @Type(() => Number)
   @IsInt()
   pickupPointId?: number;
+
+  @ApiPropertyOptional({ description: 'Filter by fuel type ID' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  fuelTypeId?: number;
+
+  @ApiPropertyOptional({ description: 'Filter by transmission type ID' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  transmissionTypeId?: number;
 }
