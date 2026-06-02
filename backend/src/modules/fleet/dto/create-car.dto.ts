@@ -8,8 +8,9 @@ import {
   IsNumberString,
   IsOptional,
   IsNumber,
-  IsDateString,
+  IsDate,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { CarStatus, FuelType, TransmissionType } from '@common/types';
 
 export class CreateCarDto {
@@ -102,7 +103,24 @@ export class CreateCarDto {
   nextMaintenanceMileage?: number;
 
   @ApiPropertyOptional({ example: '2024-12-31' })
-  @IsDateString()
+  @Type(() => Date)
+  @IsDate()
   @IsOptional()
-  nextMaintenanceDate?: string;
+  nextMaintenanceDate?: Date;
+
+  @ApiPropertyOptional({ example: 'AXA' })
+  @IsString()
+  @IsOptional()
+  insuranceCompanyName?: string;
+
+  @ApiPropertyOptional({ example: 'POL-123' })
+  @IsString()
+  @IsOptional()
+  insurancePolicyNumber?: string;
+
+  @ApiPropertyOptional({ example: '2025-12-31' })
+  @Type(() => Date)
+  @IsDate()
+  @IsOptional()
+  insuranceExpiryDate?: Date;
 }

@@ -54,6 +54,12 @@ export interface ICar {
   pickupPointId: number;
   companyId: number;
   insuranceId?: number;
+  mileage?: number;
+  nextMaintenanceMileage?: number;
+  nextMaintenanceDate?: string;
+  insuranceCompanyName?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: string;
   
   // Associations
   carBrand?: ICarBrand;

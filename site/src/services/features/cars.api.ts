@@ -20,6 +20,9 @@ export interface ICreateCarRequest {
   mileage?: number;
   nextMaintenanceMileage?: number;
   nextMaintenanceDate?: string;
+  insuranceCompanyName?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: string;
 }
 
 export interface IUpdateCarRequest {

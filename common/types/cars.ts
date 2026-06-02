@@ -57,6 +57,9 @@ export interface ICar {
   mileage?: number;
   nextMaintenanceMileage?: number;
   nextMaintenanceDate?: string;
+  insuranceCompanyName?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: string;
   
   // Associations
   carBrand?: ICarBrand;

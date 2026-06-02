@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   Button, 
   Space, 
@@ -15,6 +15,7 @@ import {
   InputNumber,
   DatePicker,
   Divider,
+  Tooltip,
 } from 'antd';
 import { 
   EditOutlined, 
@@ -22,8 +23,25 @@ import {
   PlusOutlined,
   CarOutlined,
   ToolOutlined,
+  BulbOutlined,
+  InfoCircleOutlined,
+  SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+import localeData from 'dayjs/plugin/localeData';
+import weekday from 'dayjs/plugin/weekday';
+import weekOfYear from 'dayjs/plugin/weekOfYear';
+import weekYear from 'dayjs/plugin/weekYear';
+import advancedFormat from 'dayjs/plugin/advancedFormat';
+
+dayjs.extend(customParseFormat);
+dayjs.extend(localeData);
+dayjs.extend(weekday);
+dayjs.extend(weekOfYear);
+dayjs.extend(weekYear);
+dayjs.extend(advancedFormat);
 import { 
   useCreateCarMutation, 
   useUpdateCarMutation, 
@@ -56,6 +74,12 @@ interface CarsClientProps {
   searchParams: { [key: string]: string | string[] | undefined };
 }
 
+interface CarFormValues extends Omit<ICreateCarRequest, 'nextMaintenanceDate' | 'insuranceExpiryDate' | 'engineCapacity'> {
+  nextMaintenanceDate?: Dayjs;
+  insuranceExpiryDate?: Dayjs;
+  engineCapacity?: number;
+}
+
 export default function CarsClient({ initialData, searchParams }: CarsClientProps) {
   const { message } = App.useApp();
   const router = useRouter();
@@ -80,12 +104,17 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
   const pickupPoints = pickupPointsData?.items || [];
 
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isInsuranceModalVisible, setIsInsuranceModalVisible] = useState(false);
   const [editingCar, setEditingCar] = useState<ICar | null>(null);
-  const [form] = Form.useForm<ICreateCarRequest>();
+  const [form] = Form.useForm<CarFormValues>();
+  const [insuranceForm] = Form.useForm();
   
   const selectedBrandId = Form.useWatch('brandId', form);
+  const selectedStatus = Form.useWatch('status', form);
   const { data: modelsData } = useGetCarModelsQuery(selectedBrandId, { skip: !selectedBrandId });
   const models = modelsData?.items || [];
+
+  const isInsuranceRequired = selectedStatus === CarStatus.AVAILABLE;
 
   const triggerRevalidation = async () => {
     await revalidateWorkspace(WorkspaceEntityType.CAR);
@@ -145,7 +174,10 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         mileage: car.mileage,
         nextMaintenanceMileage: car.nextMaintenanceMileage,
         nextMaintenanceDate: car.nextMaintenanceDate ? dayjs(car.nextMaintenanceDate) : undefined,
-      } as any);
+        insuranceCompanyName: car.insuranceCompanyName,
+        insurancePolicyNumber: car.insurancePolicyNumber,
+        insuranceExpiryDate: car.insuranceExpiryDate ? dayjs(car.insuranceExpiryDate) : undefined,
+      });
     } else {
       setEditingCar(null);
       form.resetFields();
@@ -156,20 +188,37 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
     setIsModalVisible(true);
   };
 
-  const handleCancel = () => {
-    setIsModalVisible(false);
-    setEditingCar(null);
-    form.resetFields();
+  const showInsuranceModal = (car: ICar) => {
+    setEditingCar(car);
+    insuranceForm.setFieldsValue({
+      insuranceCompanyName: car.insuranceCompanyName,
+      insurancePolicyNumber: car.insurancePolicyNumber,
+      insuranceExpiryDate: car.insuranceExpiryDate ? dayjs(car.insuranceExpiryDate) : undefined,
+    });
+    setIsInsuranceModalVisible(true);
   };
 
-  const onFinish = async (values: ICreateCarRequest) => {
+  const handleCancel = () => {
+    setIsModalVisible(false);
+    setIsInsuranceModalVisible(false);
+    setEditingCar(null);
+    form.resetFields();
+    insuranceForm.resetFields();
+  };
+
+  const onFinish = async (values: CarFormValues) => {
     try {
       // Format payload
-      const payload = {
+      const payload: ICreateCarRequest = {
         ...values,
         dailyPrice: values.dailyPrice.toString(),
         companyId: user?.companyId || values.companyId,
-        nextMaintenanceDate: values.nextMaintenanceDate ? dayjs(values.nextMaintenanceDate).toISOString() : undefined,
+        nextMaintenanceDate: values.nextMaintenanceDate && dayjs.isDayjs(values.nextMaintenanceDate) 
+          ? values.nextMaintenanceDate.toISOString() 
+          : (values.nextMaintenanceDate as unknown as string),
+        insuranceExpiryDate: values.insuranceExpiryDate && dayjs.isDayjs(values.insuranceExpiryDate) 
+          ? values.insuranceExpiryDate.toISOString() 
+          : (values.insuranceExpiryDate as unknown as string),
       };
       
       if (editingCar) {
@@ -185,6 +234,24 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
     } catch (err: unknown) {
       const apiError = err as IApiError;
       message.error(apiError?.data?.message || 'Помилка при збереженні');
+    }
+  };
+
+  const onInsuranceFinish = async (values: any) => {
+    if (!editingCar) return;
+    try {
+      const payload = {
+        ...values,
+        insuranceExpiryDate: values.insuranceExpiryDate ? dayjs(values.insuranceExpiryDate).toISOString() : undefined,
+      };
+      await updateCar({ id: editingCar.id, body: payload }).unwrap();
+      message.success('Страховку оновлено');
+      handleCancel();
+      await triggerRevalidation();
+      router.refresh();
+    } catch (err: unknown) {
+      const apiError = err as IApiError;
+      message.error(apiError?.data?.message || 'Помилка при збереженні страховки');
     }
   };
 
@@ -214,7 +281,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
       title: 'Авто',
       key: 'car',
       render: (_, record) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <Space>
             <CarOutlined className="text-gray-400" />
             <span className="font-medium">
@@ -270,23 +337,84 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
     {
       title: 'Дії',
       key: 'actions',
-      render: (_: unknown, record: ICar) => (
-        <Space size="middle">
-          {isOwner && (
-            <>
-              <Button type="text" icon={<EditOutlined />} onClick={() => showModal(record)} />
-              <Popconfirm
-                title="Ви дійсно хочете видалити це авто?"
-                onConfirm={() => handleDelete(record.id)}
-                okText="Так"
-                cancelText="Ні"
+      render: (_: unknown, record: ICar) => {
+        const getInsuranceStatus = () => {
+          if (!record.insurancePolicyNumber || !record.insuranceExpiryDate) {
+            return { color: '#EF4444', text: 'Страховка відсутня', actionRequired: true }; // brand-warn
+          }
+          
+          const expiry = dayjs(record.insuranceExpiryDate);
+          const now = dayjs();
+          
+          if (expiry.isBefore(now, 'day')) {
+            return { color: '#EF4444', text: 'Термін дії страховки закінчився', actionRequired: true }; // brand-warn
+          }
+          
+          if (expiry.diff(now, 'month', true) <= 2) {
+            return { color: '#F59E0B', text: `Страховка скоро закінчиться (${expiry.format('DD.MM.YYYY')})`, actionRequired: false }; // brand-accent-two
+          }
+          
+          return { color: '#10B981', text: 'Страховка дійсна', actionRequired: false }; // Success green
+        };
+
+        const insStatus = getInsuranceStatus();
+
+        const tooltipTitle = (
+          <div className="flex flex-col gap-2 p-1">
+            <span className="text-xs font-medium">{insStatus.text}</span>
+            {insStatus.actionRequired && (
+              <Button 
+                type="primary" 
+                size="small" 
+                className="text-[10px] h-6 bg-brand-accent border-none hover:bg-brand-accent-two"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showInsuranceModal(record);
+                }}
               >
-                <Button type="text" danger icon={<DeleteOutlined />} />
-              </Popconfirm>
-            </>
-          )}
-        </Space>
-      ),
+                Додати страховку
+              </Button>
+            )}
+          </div>
+        );
+
+        return (
+          <Space size="middle">
+            <Tooltip title={tooltipTitle} color={insStatus.actionRequired ? '#0F1115' : undefined}>
+              <div 
+                className={`flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95 ${insStatus.actionRequired ? 'animate-pulse' : ''}`}
+                style={{ 
+                  backgroundColor: insStatus.color, 
+                  width: '32px', 
+                  height: '32px', 
+                  borderRadius: '10px',
+                  boxShadow: insStatus.actionRequired 
+                    ? '0 0 12px rgba(239, 68, 68, 0.4)' 
+                    : '0 2px 4px rgba(0,0,0,0.1)'
+                }}
+                onClick={() => showInsuranceModal(record)}
+              >
+                <SafetyCertificateOutlined 
+                  style={{ color: '#fff', fontSize: '18px' }} 
+                />
+              </div>
+            </Tooltip>
+            {isOwner && (
+              <>
+                <Button type="text" icon={<EditOutlined />} onClick={() => showModal(record)} />
+                <Popconfirm
+                  title="Ви дійсно хочете видалити це авто?"
+                  onConfirm={() => handleDelete(record.id)}
+                  okText="Так"
+                  cancelText="Ні"
+                >
+                  <Button type="text" danger icon={<DeleteOutlined />} />
+                </Popconfirm>
+              </>
+            )}
+          </Space>
+        );
+      },
     },
   ];
 
@@ -357,6 +485,7 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
         pageSize={Number(searchParams.limit) || DEFAULT_PAGE_SIZE}
       />
 
+      {/* Main Car Modal */}
       <Modal
         title={editingCar ? 'Редагувати авто' : 'Додати авто'}
         open={isModalVisible}
@@ -444,32 +573,82 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
             </Form.Item>
           </div>
 
-          {editingCar && (
+          {(editingCar || isInsuranceRequired) && (
             <>
-              <Divider orientation="left" className="m-0">
+              {editingCar && (
+                <>
+                  <Divider titlePlacement="left" className="m-0">
+                    <Space>
+                      <ToolOutlined />
+                      <span className="text-sm font-medium">Технічне обслуговування (ТО)</span>
+                    </Space>
+                  </Divider>
+
+                  <div className="bg-brand-accent-two/5 p-4 rounded-xl border border-brand-accent-two/20 flex flex-col gap-3">
+                    <div className="flex gap-3">
+                      <Form.Item name="nextMaintenanceMileage" label="Планове ТО (пробіг)" className="m-0 flex-1">
+                        <InputNumber placeholder="Наприклад: 60000" className="w-full" min={0} />
+                      </Form.Item>
+                      <Form.Item name="nextMaintenanceDate" label="Планове ТО (дата)" className="m-0 flex-1">
+                        <DatePicker placeholder="Оберіть дату" className="w-full" format="DD.MM.YYYY" />
+                      </Form.Item>
+                    </div>
+                    <Button 
+                      type="dashed" 
+                      icon={<PlusOutlined />} 
+                      onClick={() => message.info('Функціонал додавання запису в історію ТО буде реалізовано в наступних оновленнях')}
+                      className="mt-1"
+                    >
+                      Додати запис про проведене ТО
+                    </Button>
+                  </div>
+                </>
+              )}
+
+              <Divider titlePlacement="left" className="m-0">
                 <Space>
-                  <ToolOutlined />
-                  <span className="text-sm font-medium">Технічне обслуговування (ТО)</span>
+                  <SafetyCertificateOutlined />
+                  <span className="text-sm font-medium">Страхування {isInsuranceRequired && <span className="text-brand-warn">*</span>}</span>
                 </Space>
               </Divider>
 
-              <div className="bg-orange-50/30 p-4 rounded-xl border border-orange-100 flex flex-col gap-3">
+              <div className={`${isInsuranceRequired ? 'bg-brand-accent/5' : 'bg-gray-50/50'} p-4 rounded-xl border ${isInsuranceRequired ? 'border-brand-accent/20' : 'border-gray-100'} flex flex-col gap-3`}>
+                <Form.Item 
+                  name="insuranceCompanyName" 
+                  label="Страхова компанія" 
+                  className="m-0"
+                  rules={[{ required: isInsuranceRequired, message: 'Вкажіть страхову компанію' }]}
+                >
+                  <Input placeholder="Наприклад: ARX, ТАС" />
+                </Form.Item>
                 <div className="flex gap-3">
-                  <Form.Item name="nextMaintenanceMileage" label="Планове ТО (пробіг)" className="m-0 flex-1">
-                    <InputNumber placeholder="Наприклад: 60000" className="w-full" min={0} />
+                  <Form.Item 
+                    name="insurancePolicyNumber" 
+                    label="Номер полісу" 
+                    className="m-0 flex-1"
+                    rules={[{ required: isInsuranceRequired, message: 'Вкажіть номер полісу' }]}
+                  >
+                    <Input placeholder="AA/1234567" />
                   </Form.Item>
-                  <Form.Item name="nextMaintenanceDate" label="Планове ТО (дата)" className="m-0 flex-1">
+                  <Form.Item 
+                    name="insuranceExpiryDate" 
+                    label="Дійсний до" 
+                    className="m-0 flex-1"
+                    rules={[
+                      { required: isInsuranceRequired, message: 'Вкажіть дату закінчення' },
+                      { 
+                        validator: (_, value) => {
+                          if (isInsuranceRequired && value && dayjs(value).isBefore(dayjs(), 'day')) {
+                            return Promise.reject('Страховка має бути дійсною (не простроченою)');
+                          }
+                          return Promise.resolve();
+                        }
+                      }
+                    ]}
+                  >
                     <DatePicker placeholder="Оберіть дату" className="w-full" format="DD.MM.YYYY" />
                   </Form.Item>
                 </div>
-                <Button 
-                  type="dashed" 
-                  icon={<PlusOutlined />} 
-                  onClick={() => message.info('Функціонал додавання запису в історію ТО буде реалізовано в наступних оновленнях')}
-                  className="mt-1"
-                >
-                  Додати запис про проведене ТО
-                </Button>
               </div>
             </>
           )}
@@ -485,6 +664,74 @@ export default function CarsClient({ initialData, searchParams }: CarsClientProp
                 {editingCar ? 'Зберегти' : 'Додати'}
               </Button>
             </div>
+          </div>
+        </Form>
+      </Modal>
+
+      {/* Insurance-only Modal */}
+      <Modal
+        title={
+          <Space>
+            <SafetyCertificateOutlined className="text-brand-accent" />
+            <span>Керування страховкою: {editingCar?.carBrand?.name} {editingCar?.carModel?.name}</span>
+          </Space>
+        }
+        open={isInsuranceModalVisible}
+        onCancel={handleCancel}
+        footer={null}
+        width={450}
+        centered
+      >
+        <Form
+          form={insuranceForm}
+          layout="vertical"
+          onFinish={onInsuranceFinish}
+          className="pt-4"
+        >
+          <div className="bg-brand-accent/5 p-5 rounded-2xl border border-brand-accent/20 flex flex-col gap-4">
+             <Form.Item 
+              name="insuranceCompanyName" 
+              label="Страхова компанія" 
+              className="m-0"
+              rules={[{ required: true, message: 'Вкажіть страхову компанію' }]}
+            >
+              <Input placeholder="Наприклад: ARX, ТАС" size="large" />
+            </Form.Item>
+            
+            <Form.Item 
+              name="insurancePolicyNumber" 
+              label="Номер полісу" 
+              className="m-0"
+              rules={[{ required: true, message: 'Вкажіть номер полісу' }]}
+            >
+              <Input placeholder="AA/1234567" size="large" />
+            </Form.Item>
+            
+            <Form.Item 
+              name="insuranceExpiryDate" 
+              label="Дійсний до" 
+              className="m-0"
+              rules={[
+                { required: true, message: 'Вкажіть дату закінчення' },
+                { 
+                  validator: (_, value) => {
+                    if (value && dayjs(value).isBefore(dayjs(), 'day')) {
+                      return Promise.reject('Страховка має бути дійсною (не простроченою)');
+                    }
+                    return Promise.resolve();
+                  }
+                }
+              ]}
+            >
+              <DatePicker placeholder="Оберіть дату" className="w-full" format="DD.MM.YYYY" size="large" />
+            </Form.Item>
+          </div>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <Button onClick={handleCancel} size="large">Скасувати</Button>
+            <Button type="primary" htmlType="submit" loading={isUpdating} size="large">
+              Зберегти страховку
+            </Button>
           </div>
         </Form>
       </Modal>

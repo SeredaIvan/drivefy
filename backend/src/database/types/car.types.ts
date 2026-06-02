@@ -20,6 +20,9 @@ export interface CarAttributes {
   mileage?: number;
   nextMaintenanceMileage?: number;
   nextMaintenanceDate?: Date;
+  insuranceCompanyName?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }

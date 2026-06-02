@@ -167,6 +167,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @Column({
     type: DataType.INTEGER,
     allowNull: true,
+    field: 'next_maintenance_mileage',
   })
   nextMaintenanceMileage: number;
 
@@ -174,8 +175,33 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   @Column({
     type: DataType.DATE,
     allowNull: true,
+    field: 'next_maintenance_date',
   })
   nextMaintenanceDate: Date;
+
+  @ApiProperty({ example: 'AXA', required: false })
+  @Column({
+    type: DataType.STRING(100),
+    allowNull: true,
+    field: 'insurance_company_name',
+  })
+  insuranceCompanyName: string;
+
+  @ApiProperty({ example: 'POL-123', required: false })
+  @Column({
+    type: DataType.STRING(100),
+    allowNull: true,
+    field: 'insurance_policy_number',
+  })
+  insurancePolicyNumber: string;
+
+  @ApiProperty({ example: '2025-12-31', required: false })
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    field: 'insurance_expiry_date',
+  })
+  insuranceExpiryDate: Date;
 
   @HasMany(() => Rental)
   rentals: Rental[];

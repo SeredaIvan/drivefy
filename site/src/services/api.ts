@@ -19,9 +19,9 @@ export const api = createApi({
     
     return result;
   },
-  extractRehydrationInfo(action, { reducerPath }) {
+  extractRehydrationInfo(action, { reducerPath }): any {
     if (action.type === HYDRATE) {
-      return (action.payload as Record<string, unknown>)[reducerPath];
+      return (action.payload as any)[reducerPath];
     }
   },
   tagTypes: Object.values(ApiTagTypes),

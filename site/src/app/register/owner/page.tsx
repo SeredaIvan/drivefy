@@ -146,7 +146,7 @@ export default function RegisterOwnerPage() {
           )}
 
           <h3 className="text-lg font-bold text-brand-navy border-b pb-2 mt-4">Дані компанії</h3>
-          <div className="flex flex-col gap-5 bg-orange-50/30 p-5 rounded-2xl border border-orange-100">
+          <div className="flex flex-col gap-5 bg-brand-accent/5 p-5 rounded-2xl border border-brand-accent/20">
             <Input
               label="Назва компанії"
               name="companyName"
@@ -207,7 +207,7 @@ export default function RegisterOwnerPage() {
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-100 text-brand-warn text-[14px] px-4 py-3 rounded-[8px] font-medium">
+            <div className="bg-brand-warn/5 border border-brand-warn/20 text-brand-warn text-[14px] px-4 py-3 rounded-[8px] font-medium">
               {error}
             </div>
           )}

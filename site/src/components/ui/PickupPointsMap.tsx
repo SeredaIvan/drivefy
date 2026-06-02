@@ -9,7 +9,7 @@ import { ICollectionResponse } from '@/common/types/api';
 
 // Fix for default marker icons in Leaflet + Next.js
 const salonIcon = L.divIcon({
-  html: `<div class="bg-orange-500 p-2 rounded-full border-2 border-white shadow-lg text-white">
+  html: `<div class="bg-brand-accent p-2 rounded-full border-2 border-white shadow-lg text-white">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
             <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
           </svg>
@@ -20,7 +20,7 @@ const salonIcon = L.divIcon({
 });
 
 const parkingIcon = L.divIcon({
-  html: `<div class="bg-blue-500 p-2 rounded-full border-2 border-white shadow-lg text-white">
+  html: `<div class="bg-brand-navy p-2 rounded-full border-2 border-white shadow-lg text-white">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
             <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42.99L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
           </svg>
@@ -82,9 +82,9 @@ export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: Picku
             <div className="p-1">
               <h3 className="font-bold text-base mb-1">{point.name}</h3>
               <p className="text-gray-600 text-sm mb-1">{point.city?.name}, {point.address}</p>
-              {point.phone && <p className="text-blue-600 text-sm">{point.phone}</p>}
+              {point.phone && <p className="text-brand-accent text-sm font-medium">{point.phone}</p>}
               <div className="mt-2">
-                <span className={`text-xs px-2 py-0.5 rounded-full ${point.isSalon ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'}`}>
+                <span className={`text-xs px-2 py-1 rounded-md font-medium ${point.isSalon ? 'bg-brand-accent/10 text-brand-accent' : 'bg-brand-navy/10 text-brand-navy'}`}>
                   {point.isSalon ? 'Автосалон' : 'Точка видачі'}
                 </span>
               </div>

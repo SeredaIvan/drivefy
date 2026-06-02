@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, WhereOptions, Includeable, Order } from 'sequelize';
 import { Car } from '../../models/car.model';
@@ -19,6 +19,26 @@ export class CarsService {
     @InjectModel(Car)
     private carModel: typeof Car,
   ) {}
+
+  private validateInsurance(status: CarStatus, data: any) {
+    if (status === CarStatus.AVAILABLE) {
+      const { insuranceCompanyName, insurancePolicyNumber, insuranceExpiryDate } = data;
+      
+      if (!insuranceCompanyName || !insurancePolicyNumber || !insuranceExpiryDate) {
+        throw new BadRequestException(
+          'Available cars must have insurance information (Company, Policy Number, and Expiry Date)',
+        );
+      }
+
+      const expiry = new Date(insuranceExpiryDate);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0); // Start of today
+
+      if (isNaN(expiry.getTime()) || expiry < now) {
+        throw new BadRequestException('Insurance must be valid and not expired for available cars');
+      }
+    }
+  }
 
   async findAll(
     query: FindCarsQueryDto,
@@ -146,11 +166,21 @@ export class CarsService {
   }
 
   async create(createCarDto: CreateCarDto): Promise<Car> {
+    this.validateInsurance(createCarDto.status, createCarDto);
     return this.carModel.create(createCarDto as any);
   }
 
   async update(id: string, updateCarDto: UpdateCarDto): Promise<Car> {
     const car = await this.findOne(id);
+    
+    const newStatus = updateCarDto.status || car.status;
+    const mergedData = {
+      ...car.get({ plain: true }),
+      ...updateCarDto,
+    };
+    
+    this.validateInsurance(newStatus, mergedData);
+    
     return car.update(updateCarDto);
   }
 
@@ -161,6 +191,7 @@ export class CarsService {
 
   async updateStatus(id: string, status: CarStatus): Promise<Car> {
     const car = await this.findOne(id);
+    this.validateInsurance(status, car.get({ plain: true }));
     return car.update({ status });
   }
 

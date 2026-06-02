@@ -4,6 +4,7 @@ import { getPopularCarsByCity } from '@/services/server/cars';
 import CityRentPageClient from './CityRentPageClient';
 import { ICity } from '@/common/types/cities';
 import { CitiesService } from '@/services/cities.service';
+import {ICar} from "@common/types";
 
 interface PageProps {
   params: Promise<{ city: string }>;
@@ -16,7 +17,7 @@ export default async function CityRentPage({ params }: PageProps) {
   const cities: ICity[] = await getAllCities();
   const city = CitiesService.findCityInList(cities, cityParam);
   
-  let initialCars = [];
+  let initialCars: ICar[] = [];
   
   if (city) {
     // 2. Fetch cars for this city

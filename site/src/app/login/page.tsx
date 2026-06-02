@@ -85,7 +85,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-100 text-brand-warn text-[14px] px-4 py-3 rounded-[8px] font-medium">
+            <div className="bg-brand-warn/5 border border-brand-warn/20 text-brand-warn text-[14px] px-4 py-3 rounded-[8px] font-medium">
               {error}
             </div>
           )}

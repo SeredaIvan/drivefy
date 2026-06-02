@@ -32,9 +32,28 @@ export default function WorkspaceLayout({
       <AntdRegistry>
         <ConfigProvider theme={{
           token: {
-            colorPrimary: '#FF7D00', // brand-accent
-            borderRadius: 8,
+            colorPrimary: '#F97316', // brand-accent
+            colorSuccess: '#10B981',
+            colorWarning: '#F59E0B', // brand-accent-two
+            colorError: '#EF4444',   // brand-warn
+            borderRadius: 12,
+            fontFamily: 'inherit',
           },
+          components: {
+            Button: {
+              borderRadius: 8,
+              fontWeight: 600,
+            },
+            Card: {
+              borderRadius: 12,
+            },
+            Table: {
+              borderRadius: 12,
+            },
+            Modal: {
+              borderRadiusLG: 20,
+            }
+          }
         }}>
           <App>
             <div className="h-screen bg-brand-light-gray flex overflow-hidden">
