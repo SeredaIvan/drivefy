@@ -19,6 +19,7 @@ export interface CarAttributes {
   fuelTypeId: number;
   transmissionTypeId: number;
   viewsCount: number;
+  ordersCount: number;
   mileage?: number;
   nextMaintenanceMileage?: number;
   nextMaintenanceDate?: Date;
@@ -35,7 +36,7 @@ export interface CarAttributes {
 
 export interface CarCreationAttributes extends Optional<
   CarAttributes,
-  'id' | 'viewsCount' | 'createdAt' | 'updatedAt'
+  'id' | 'viewsCount' | 'ordersCount' | 'createdAt' | 'updatedAt'
 > {}
 
 export type CarUpdateAttributes = Partial<CarCreationAttributes>;

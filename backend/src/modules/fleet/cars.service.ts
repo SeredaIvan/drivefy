@@ -59,6 +59,7 @@ export class CarsService {
       pickupPointId,
       fuelTypeId,
       transmissionTypeId,
+      popularSort,
       search,
       sortBy,
       sortOrder = 'DESC',
@@ -109,6 +110,13 @@ export class CarsService {
     }
 
     const order: any[] = [];
+    
+    // Add primary popularity sort if requested
+    if (popularSort !== undefined) {
+      const popField = popularSort === 'ordersCount' ? 'ordersCount' : 'viewsCount';
+      order.push([popField, 'DESC']);
+    }
+
     if (sortBy) {
       if (sortBy.includes('.')) {
         const parts = sortBy.split('.');

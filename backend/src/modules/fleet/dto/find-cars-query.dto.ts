@@ -70,4 +70,9 @@ export class FindCarsQueryDto extends BaseQueryDto {
   @Type(() => Number)
   @IsInt()
   transmissionTypeId?: number;
+
+  @ApiPropertyOptional({ description: 'Primary sort by popularity (viewsCount or ordersCount)' })
+  @IsOptional()
+  @IsString()
+  popularSort?: 'viewsCount' | 'ordersCount';
 }

@@ -163,6 +163,14 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   viewsCount: number;
 
+  @ApiProperty({ example: 0, description: 'Number of times the car has been rented' })
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  ordersCount: number;
+
   @ApiProperty({ example: 50000, required: false })
   @Column({
     type: DataType.INTEGER,

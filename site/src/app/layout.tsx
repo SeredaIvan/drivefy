@@ -37,7 +37,7 @@ export default function RootLayout({
               <Header />
             </HeaderWrapper>
             <Suspense fallback={null}>
-            <main>{children}</main>
+              <main>{children}</main>
             </Suspense>
           </AuthInitializer>
         </StoreProvider>
