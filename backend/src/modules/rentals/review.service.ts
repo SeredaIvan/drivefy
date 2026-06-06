@@ -40,8 +40,13 @@ export class ReviewService {
     private reviewModel: typeof Review,
   ) {}
 
-  async findAll(): Promise<Review[]> {
-    return this.reviewModel.findAll({ include: { all: true } });
+  async findAll(carId?: string): Promise<Review[]> {
+    const where = carId ? { carId } : {};
+    return this.reviewModel.findAll({ 
+      where,
+      include: { all: true },
+      order: [['date', 'DESC']]
+    });
   }
 
   async findOne(id: number): Promise<Review> {

@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ICar } from '@common/types';
 import { Button } from './ui/Button';
 
@@ -77,14 +78,14 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
         {/* Row 3: Price and Action */}
         <div className="flex items-center justify-between mt-auto pb-2">
           <div className="flex items-baseline gap-1">
-            <span className="text-[36px] font-bold text-brand-accent-two leading-none">
-              ${parseFloat(car.dailyPrice).toFixed(0)}
-            </span>
+            <span className="text-[24px] font-bold text-brand-navy">${parseFloat(car.dailyPrice).toFixed(0)}</span>
             <span className="text-[16px] text-gray-500">/в день</span>
           </div>
-          <Button width="140px" height="48px" className="text-[16px]">
-            Орендувати
-          </Button>
+          <Link href={`/cars/${car.id}`}>
+            <Button width="140px" height="48px" className="text-[16px]">
+              Орендувати
+            </Button>
+          </Link>
         </div>
       </div>
     </div>

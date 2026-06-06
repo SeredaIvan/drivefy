@@ -8,6 +8,7 @@ import {
   Delete,
   HttpStatus,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ReviewService, CreateReviewDto } from './review.service';
@@ -29,8 +30,8 @@ export class ReviewController {
 
   @Get()
   @ApiOperation({ summary: 'Get all reviews' })
-  findAll() {
-    return this.reviewService.findAll();
+  findAll(@Query('carId') carId?: string) {
+    return this.reviewService.findAll(carId);
   }
 
   @Get(':id')

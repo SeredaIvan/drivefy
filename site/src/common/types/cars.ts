@@ -46,6 +46,9 @@ export interface ICar {
   transmissionTypeId: number;
   dailyPrice: string;
   viewsCount: number;
+  ordersCount: number;
+  seatsCount: number;
+  color?: string;
   brandId: number;
   modelId: number;
   typeId: number;

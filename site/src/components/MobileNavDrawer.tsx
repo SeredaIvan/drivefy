@@ -126,35 +126,57 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             </Link>
 
             {isStaff && (
-              <Link href="/workspace" className="text-lg font-semibold text-brand-navy bg-brand-navy/5 p-2 rounded-lg flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H5a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-10V4m0 10V4m-4 10V4m0 10V4" />
-                </svg>
+              <Button 
+                link="/workspace" 
+                width="100%" 
+                height="52px" 
+                className="bg-brand-accent text-white border-none shadow-lg shadow-brand-accent/20 mt-2"
+              >
                 Робочий кабінет
-              </Link>
+              </Button>
             )}
           </nav>
 
           {/* Auth Buttons */}
           <div className="mt-auto pt-6 border-t border-gray-100 flex flex-col gap-3">
             {user ? (
-              <>
-                <Button link="/profile" width="100%" height="52px" className="bg-gray-100 text-brand-navy border-none shadow-none hover:bg-gray-200">
-                  Мій профіль
-                </Button>
-                <Button onClick={onLogout} width="100%" height="52px" className="bg-white text-brand-warn border border-brand-warn/20 shadow-none">
-                  Вийти
-                </Button>
-              </>
+                <>
+                  <Button
+                      link="/profile"
+                      width="100%"
+                      height="52px"
+                      className="bg-brand-accent text-white border-none shadow-lg shadow-brand-accent/20 hover:opacity-95"
+                  >
+                    Мій профіль
+                  </Button>
+                  <Button
+                      onClick={onLogout}
+                      width="100%"
+                      height="52px"
+                      className="bg-white text-brand-warn border-2 border-brand-warn shadow-none hover:bg-brand-warn/5"
+                  >
+                    Вийти
+                  </Button>
+                </>
             ) : (
-              <>
-                <Button link="/login" width="100%" height="52px">
-                  Увійти
-                </Button>
-                <Button link="/register" width="100%" height="52px" className="bg-white text-brand-accent border border-brand-accent hover:bg-brand-accent/5">
-                  Реєстрація
-                </Button>
-              </>
+                <>
+                  <Button
+                      link="/login"
+                      width="100%"
+                      height="52px"
+                      className="bg-brand-accent text-white border-none shadow-lg shadow-brand-accent/20 hover:opacity-95"
+                  >
+                    Увійти
+                  </Button>
+                  <Button
+                      link="/register"
+                      width="100%"
+                      height="52px"
+                      className="bg-white text-brand-accent border-2 border-brand-accent hover:bg-brand-accent/5"
+                  >
+                    Реєстрація
+                  </Button>
+                </>
             )}
           </div>
         </div>

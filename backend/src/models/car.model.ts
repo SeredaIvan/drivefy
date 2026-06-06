@@ -171,6 +171,21 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   ordersCount: number;
 
+  @ApiProperty({ example: 5, description: 'Number of seats in the car' })
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 5,
+  })
+  seatsCount: number;
+
+  @ApiProperty({ example: 'Black', required: false, description: 'Color of the car' })
+  @Column({
+    type: DataType.STRING(50),
+    allowNull: true,
+  })
+  color: string;
+
   @ApiProperty({ example: 50000, required: false })
   @Column({
     type: DataType.INTEGER,

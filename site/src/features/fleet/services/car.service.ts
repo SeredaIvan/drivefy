@@ -65,6 +65,8 @@ export class CarService {
       ...values,
       dailyPrice: values.dailyPrice?.toString(),
       companyId: companyId || values.companyId,
+      engineCapacity: values.engineCapacity ? Number(values.engineCapacity) : undefined,
+      seatsCount: values.seatsCount ? Number(values.seatsCount) : undefined,
       nextMaintenanceDate: values.nextMaintenanceDate?.toISOString(),
       insuranceExpiryDate: values.insuranceExpiryDate?.toISOString(),
     };
@@ -77,6 +79,7 @@ export class CarService {
     return {
       ...car,
       engineCapacity: car.engineCapacity ? parseFloat(car.engineCapacity.toString()) : undefined,
+      seatsCount: car.seatsCount ? Number(car.seatsCount) : 5,
       nextMaintenanceDate: car.nextMaintenanceDate ? dayjs(car.nextMaintenanceDate) : undefined,
       insuranceExpiryDate: car.insuranceExpiryDate ? dayjs(car.insuranceExpiryDate) : undefined,
     };

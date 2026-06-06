@@ -134,7 +134,8 @@ export class CarsService {
         model: PickupPoint, 
         as: 'pickupPoint',
         where: cityId ? { cityId } : undefined,
-        required: !!cityId 
+        required: !!cityId,
+        include: [{ model: City, as: 'city' }]
       },
       { model: Insurance, as: 'insurance' },
       { model: FuelType, as: 'fuelType' },
@@ -211,7 +212,11 @@ export class CarsService {
         { model: CarBrand, as: 'carBrand' },
         { model: CarModel, as: 'carModel' },
         { model: CarType, as: 'type' },
-        { model: PickupPoint, as: 'pickupPoint' },
+        { 
+          model: PickupPoint, 
+          as: 'pickupPoint',
+          include: [{ model: City, as: 'city' }] 
+        },
         { model: Insurance, as: 'insurance' },
         { model: FuelType, as: 'fuelType' },
         { model: TransmissionType, as: 'transmissionType' },

@@ -87,7 +87,9 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
             status: CarStatus.AVAILABLE,
             fuelTypeId: 1,
             transmissionTypeId: 2,
-            mileage: 0
+            mileage: 0,
+            seatsCount: 5,
+            engineCapacity: 2.0
           }}
           className="flex flex-col gap-4 px-6 pb-6"
         >
@@ -138,7 +140,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
             </Form.Item>
           </div>
 
-          <div className="flex gap-3 mt-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
             <Form.Item name="fuelTypeId" label="Паливо" rules={[{ required: true }]} className="m-0 flex-1">
               <Select placeholder="Паливо">
                 {data.fuelTypes.map(f => <Option key={f.id} value={f.id}>{f.name}</Option>)}
@@ -149,9 +151,18 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
                 {data.transmissions.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
               </Select>
             </Form.Item>
-            <Form.Item name="engineCapacity" label="Об'єм (л)" className="m-0 w-[80px]">
+            <Form.Item name="engineCapacity" label="Об'єм (л)" className="m-0 w-full">
               <InputNumber placeholder="2.0" className="w-full" step={0.1} min={0} />
             </Form.Item>
+            <Form.Item name="seatsCount" label="Місць" rules={[{ required: true }]} className="m-0 w-full">
+              <InputNumber placeholder="5" className="w-full" min={1} max={100} />
+            </Form.Item>
+          </div>
+
+          <div className="flex gap-3 mt-2">
+             <Form.Item name="color" label="Колір" className="m-0 flex-1">
+               <Input placeholder="Наприклад: Чорний, Білий" />
+             </Form.Item>
           </div>
 
           {(state.editingCar || state.isInsuranceRequired) && (

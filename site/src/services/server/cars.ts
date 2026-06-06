@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './base';
 import { ICar } from '@/common/types/cars';
-import { IPaginatedResponse, ICollectionResponse } from '@/common/types/api';
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
 import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
 import { getServerSession } from './auth';
 
@@ -30,4 +30,13 @@ export async function getCars(params: Record<string, any> = {}) {
   });
   
   return data || { items: [], total: 0, page: queryParams.page, limit: queryParams.limit };
+}
+
+export async function getCarById(id: string): Promise<ICar | null> {
+  const response = await fetchWithAuth<IApiResponse<ICar>>(`/cars/${id}`, {
+    revalidate: 60,
+    tags: ['cars', `car-${id}`],
+  });
+  
+  return response?.data || null;
 }

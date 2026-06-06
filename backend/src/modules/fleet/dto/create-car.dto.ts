@@ -92,6 +92,17 @@ export class CreateCarDto {
   @IsNotEmpty()
   transmissionTypeId: number;
 
+  @ApiProperty({ example: 5, description: 'Number of seats in the car' })
+  @IsInt()
+  @IsNotEmpty()
+  seatsCount: number;
+
+  @ApiPropertyOptional({ example: 'Black', description: 'Color of the car' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  color?: string;
+
   @ApiPropertyOptional({ example: 50000 })
   @IsInt()
   @IsOptional()

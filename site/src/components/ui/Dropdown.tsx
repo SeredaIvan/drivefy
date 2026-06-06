@@ -18,13 +18,13 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, options }) => {
     <div className="relative group py-2">
       <button className={`flex items-center gap-1 transition-colors cursor-pointer ${isAnyOptionActive ? 'text-brand-accent' : 'hover:text-brand-accent'}`}>
         {label}
-        <Image 
-          src="/dropdown.svg" 
-          alt="dropdown" 
-          width={12} 
-          height={12} 
-          style={{ height: 'auto' }}
-          className={`transition-transform duration-300 group-hover:rotate-180 group-hover:translate-y-[2px] ${isAnyOptionActive ? 'brightness-0 saturate-100 invert-[58%] sepia-[48%] font-bold saturate-[3200%] hue-rotate-[1deg] brightness-[101%] contrast-[97%]' : ''}`} 
+        <Image
+          src="/dropdown.svg"
+          alt="dropdown"
+          width={12}
+          height={12}
+          style={{ height: 'auto', width: 'auto' }}
+          className={`transition-transform duration-300 group-hover:rotate-180 group-hover:translate-y-[2px] ${isAnyOptionActive ? 'brightness-0 saturate-100 invert-[58%] sepia-[48%] font-bold saturate-[3200%] hue-rotate-[1deg] brightness-[101%] contrast-[97%]' : ''}`}
         />
       </button>
       

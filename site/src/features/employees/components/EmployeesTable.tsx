@@ -10,6 +10,7 @@ import { EmployeeService } from '../services/employee.service';
 import { BaseTable } from '@/components/ui/BaseTable';
 import { getSortOrder } from '@/common/utils/table.utils';
 import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { ContactButton } from '@/components/ui/ContactButton';
 import type { ColumnsType } from 'antd/es/table/interface';
 
 interface EmployeesTableProps {
@@ -68,7 +69,9 @@ export const EmployeesTable: React.FC<EmployeesTableProps> = ({
       title: 'Телефон',
       dataIndex: 'phone',
       key: 'phone',
-      render: (phone) => phone || '-',
+      render: (phone: string) => phone ? (
+        <ContactButton type="phone" value={phone} variant="link" />
+      ) : '-',
     },
     {
       title: 'Дії',

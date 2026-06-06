@@ -5,6 +5,7 @@ import { ICollectionResponse, IApiResponse } from '@/common/types/api';
 export interface ICompany {
   id: number;
   name: string;
+  logoUrl?: string;
   address?: string;
   email?: string;
   phone?: string;

@@ -21,9 +21,10 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseClasses = "text-white font-bold rounded-[8px] flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
+  const baseClasses = "font-bold rounded-[8px] flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
   const defaultBg = className.includes('bg-') ? '' : 'bg-brand-accent';
-  const combinedClasses = `${baseClasses} ${defaultBg} ${className}`;
+  const defaultText = className.includes('text-') ? '' : 'text-white';
+  const combinedClasses = `${baseClasses} ${defaultBg} ${defaultText} ${className}`;
   
   const customStyle = {
     width: width || 'auto',

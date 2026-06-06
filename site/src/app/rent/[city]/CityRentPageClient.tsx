@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { useCarFilters } from '@/features/rentals/hooks/useCarFilters';
 import { useCarsListLogic } from '@/features/rentals/hooks/useCarsListLogic';
 import { CarFiltersPanel } from '@/features/rentals/components/CarFiltersPanel';
@@ -10,6 +10,7 @@ import { ICar } from '@/common/types/cars';
 import { LocationService } from '@/features/locations/services/location.service';
 import { IRentCarCategoryInfo } from '@/common/constants/rent-categories';
 import { CategorySelector } from '@/features/rentals/components/CategorySelector';
+import { FloatingFilterButton } from '@/features/rentals/components/FloatingFilterButton';
 
 interface Props {
   cityParam: string;
@@ -20,6 +21,7 @@ interface Props {
 
 export default function CityRentPageClient({ cityParam, initialCity, initialCars = [], initialCategory }: Props) {
   const lockedCityId = initialCity?.id;
+  const filterTriggerRef = useRef<HTMLDivElement>(null);
 
   const { 
     filters, 
@@ -55,6 +57,12 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
 
   const displayCars = (hasActiveFilters || state.cars.length > 0) ? state.cars : initialCars;
   const displayTotal = (hasActiveFilters || state.cars.length > 0) ? state.total : initialCars.length;
+
+  const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
+    if (key === 'cityId' || key === 'popularSort') return false;
+    if (Array.isArray(value)) return value.length > 0;
+    return value !== undefined && value !== null && value !== '';
+  }).length;
 
   if (!initialCity) {
     return (
@@ -108,8 +116,11 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
           />
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-8 items-start relative">
           
+          {/* Sentinel for floating button visibility */}
+          <div ref={filterTriggerRef} className="absolute top-0 left-0 w-full h-10 pointer-events-none -z-10" />
+
           {/* Filters Sidebar */}
           <aside className="w-full lg:w-[320px] lg:shrink-0">
             {/* Mobile Filter Toggle Button */}
@@ -149,6 +160,13 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
 
         </div>
       </div>
+
+      {/* Floating Filter Button (Shows when main trigger is out of view) */}
+      <FloatingFilterButton 
+        onClick={toggleMobileFilters}
+        activeFiltersCount={activeFiltersCount}
+        triggerRef={filterTriggerRef}
+      />
     </div>
   );
 }
