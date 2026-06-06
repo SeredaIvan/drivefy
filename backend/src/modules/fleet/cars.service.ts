@@ -43,22 +43,30 @@ export class CarsService {
   }
 
   async findAll(
-    query: FindCarsQueryDto,
+    query: FindCarsQueryDto & { brandId?: any; modelId?: any; fuelTypeId?: any; transmissionTypeId?: any; typeId?: any },
   ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
     const {
       page = 1,
       limit = 30,
-      brand,
-      model,
+      brandIds,
       brandId,
+      modelIds,
       modelId,
       companyId,
       licensePlate,
       status,
+      typeIds,
       typeId,
+      cityId,
       pickupPointId,
+      fuelTypeIds,
       fuelTypeId,
+      transmissionTypeIds,
       transmissionTypeId,
+      minPrice,
+      maxPrice,
+      minEngineCapacity,
+      maxEngineCapacity,
       popularSort,
       search,
       sortBy,
@@ -66,47 +74,79 @@ export class CarsService {
     } = query;
     const offset = (page - 1) * limit;
 
-    const where: WhereOptions = {};
+    const where: any = {};
+    
+    // Helper to combine singular and plural ID filters
+    const getFilterIds = (plural?: any[], singular?: any): number[] | undefined => {
+      const ids: number[] = [];
+      if (Array.isArray(plural)) ids.push(...plural);
+      else if (plural) ids.push(Number(plural));
+      
+      if (Array.isArray(singular)) ids.push(...singular);
+      else if (singular) ids.push(Number(singular));
+      
+      const uniqueIds = [...new Set(ids)].filter(id => !isNaN(id));
+      return uniqueIds.length > 0 ? uniqueIds : undefined;
+    };
+
+    const bIds = getFilterIds(brandIds, brandId);
+    if (bIds) where.brandId = bIds.length > 1 ? { [Op.in]: bIds } : bIds[0];
+
+    const mIds = getFilterIds(modelIds, modelId);
+    if (mIds) where.modelId = mIds.length > 1 ? { [Op.in]: mIds } : mIds[0];
+
+    const fIds = getFilterIds(fuelTypeIds, fuelTypeId);
+    if (fIds) where.fuelTypeId = fIds.length > 1 ? { [Op.in]: fIds } : fIds[0];
+
+    const tIds = getFilterIds(transmissionTypeIds, transmissionTypeId);
+    if (tIds) where.transmissionTypeId = tIds.length > 1 ? { [Op.in]: tIds } : tIds[0];
+
+    const tyIds = getFilterIds(typeIds, typeId);
+    if (tyIds) where.typeId = tyIds.length > 1 ? { [Op.in]: tyIds } : tyIds[0];
+
+    // 2. Direct equality filters
+    if (companyId) where.companyId = companyId;
+    if (status) where.status = status;
+    if (pickupPointId) where.pickupPointId = pickupPointId;
+
+    // 3. String match filters
+    if (licensePlate) where.licensePlate = { [Op.iLike]: `%${licensePlate}%` };
+
+    // 4. Price range
+    if (minPrice || maxPrice) {
+      where.dailyPrice = {};
+      if (minPrice) where.dailyPrice[Op.gte] = minPrice;
+      if (maxPrice) where.dailyPrice[Op.lte] = maxPrice;
+    }
+
+    // 5. Engine Capacity range
+    if (minEngineCapacity || maxEngineCapacity) {
+      where.engineCapacity = {};
+      if (minEngineCapacity) where.engineCapacity[Op.gte] = minEngineCapacity;
+      if (maxEngineCapacity) where.engineCapacity[Op.lte] = maxEngineCapacity;
+    }
+
     const include: Includeable[] = [
       { model: CarBrand, as: 'carBrand' },
       { model: CarModel, as: 'carModel' },
       { model: CarType, as: 'type' },
-      { model: PickupPoint, as: 'pickupPoint' },
+      { 
+        model: PickupPoint, 
+        as: 'pickupPoint',
+        where: cityId ? { cityId } : undefined,
+        required: !!cityId 
+      },
       { model: Insurance, as: 'insurance' },
       { model: FuelType, as: 'fuelType' },
       { model: TransmissionType, as: 'transmissionType' },
     ];
 
-    if (brandId) where.brandId = brandId;
-    if (modelId) where.modelId = modelId;
-    if (companyId) where.companyId = companyId;
-    if (status) where.status = status;
-    if (typeId) where.typeId = typeId;
-    if (pickupPointId) where.pickupPointId = pickupPointId;
-    if (fuelTypeId) where.fuelTypeId = fuelTypeId;
-    if (transmissionTypeId) where.transmissionTypeId = transmissionTypeId;
-    if (licensePlate) where.licensePlate = { [Op.like]: `%${licensePlate}%` };
-
     if (search) {
-      (where as any)[Op.or] = [
+      where[Op.or] = [
         { licensePlate: { [Op.iLike]: `%${search}%` } },
         { '$carBrand.name$': { [Op.iLike]: `%${search}%` } },
         { '$carModel.name$': { [Op.iLike]: `%${search}%` } },
       ];
-    }
-
-    // Handle string searches for brand and model via associations
-    if (brand) {
-      const brandInclude = include.find((i) => (i as any).as === 'carBrand');
-      if (brandInclude) {
-        (brandInclude as any).where = { name: { [Op.like]: `%${brand}%` } };
-      }
-    }
-    if (model) {
-      const modelInclude = include.find((i) => (i as any).as === 'carModel');
-      if (modelInclude) {
-        (modelInclude as any).where = { name: { [Op.like]: `%${model}%` } };
-      }
     }
 
     const order: any[] = [];

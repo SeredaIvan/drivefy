@@ -91,8 +91,11 @@ export const fleetApi = api.injectEndpoints({
       providesTags: [{ type: ApiTagTypes.CAR, id: 'BRANDS' }],
     }),
 
-    getCarModels: builder.query<ICollectionResponse<ICarModel>, number | void>({
-      query: (brandId) => brandId ? `/car-models?brandId=${brandId}` : '/car-models',
+    getCarModels: builder.query<ICollectionResponse<ICarModel>, string | number | number[] | void>({
+      query: (brandId) => ({
+        url: '/car-models',
+        params: brandId ? { brandId } : {},
+      }),
       providesTags: [{ type: ApiTagTypes.CAR, id: 'MODELS' }],
     }),
 

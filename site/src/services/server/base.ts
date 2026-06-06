@@ -11,7 +11,15 @@ export function toSearchParams(query: Record<string, any>): string {
   const params = new URLSearchParams();
   Object.entries(query).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
-      params.append(key, value.toString());
+      if (Array.isArray(value)) {
+        value.forEach(v => {
+          if (v !== undefined && v !== null && v !== '') {
+            params.append(key, v.toString());
+          }
+        });
+      } else {
+        params.append(key, value.toString());
+      }
     }
   });
   return params.toString();

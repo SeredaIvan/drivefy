@@ -23,6 +23,13 @@ export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
   onSearch,
   onFilterChange,
 }) => {
+  // Helper to get array from searchParams (which might be a string or array depending on Next.js)
+  const getArrayValue = (key: string) => {
+    const val = searchParams[key];
+    if (!val) return undefined;
+    return typeof val === 'string' ? val.split(',').map(Number) : Array.isArray(val) ? val.map(Number) : [Number(val)];
+  };
+
   return (
     <div className="bg-white shadow-sm rounded-2xl border border-gray-100 p-4 mb-6">
       <div className="flex justify-between items-center flex-wrap gap-4 px-1">
@@ -46,11 +53,13 @@ export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
             ))}
           </Select>
           <Select 
-            placeholder="Марка" 
-            className="w-40"
+            mode="multiple"
+            placeholder="Марки" 
+            className="min-w-40"
             allowClear
-            onChange={(v) => onFilterChange('brandId', v)}
-            defaultValue={searchParams.brandId ? Number(searchParams.brandId) : undefined}
+            maxTagCount="responsive"
+            onChange={(v) => onFilterChange('brandIds', v)}
+            defaultValue={getArrayValue('brandIds')}
           >
             {brands.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
           </Select>
@@ -64,20 +73,24 @@ export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
             {types.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
           </Select>
           <Select 
+            mode="multiple"
             placeholder="Паливо" 
-            className="w-32"
+            className="min-w-32"
             allowClear
-            onChange={(v) => onFilterChange('fuelTypeId', v)}
-            defaultValue={searchParams.fuelTypeId ? Number(searchParams.fuelTypeId) : undefined}
+            maxTagCount="responsive"
+            onChange={(v) => onFilterChange('fuelTypeIds', v)}
+            defaultValue={getArrayValue('fuelTypeIds')}
           >
             {fuelTypes.map(f => <Option key={f.id} value={f.id}>{f.name}</Option>)}
           </Select>
           <Select 
-            placeholder="Коробка" 
-            className="w-40"
+            mode="multiple"
+            placeholder="Коробки" 
+            className="min-w-40"
             allowClear
-            onChange={(v) => onFilterChange('transmissionTypeId', v)}
-            defaultValue={searchParams.transmissionTypeId ? Number(searchParams.transmissionTypeId) : undefined}
+            maxTagCount="responsive"
+            onChange={(v) => onFilterChange('transmissionTypeIds', v)}
+            defaultValue={getArrayValue('transmissionTypeIds')}
           >
             {transmissions.map(t => <Option key={t.id} value={t.id}>{t.name}</Option>)}
           </Select>

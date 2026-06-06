@@ -8,20 +8,26 @@ import { UserActions } from './UserActions';
 import { CitiesService } from '@/services/cities.service';
 import { getServerSession } from '@/services/server/auth';
 import { NavLink } from './ui/NavLink';
+import { HeaderClient } from './HeaderClient';
 
 /**
- * Sub-component to fetch and render city options.
- * This is the async part that will be suspended internally.
+ * Shared logic to get city options for both desktop and mobile
  */
-async function CitiesNav() {
+async function getCityOptions() {
   const cities = await getPopularCities(5);
-  
-  const cityOptions = cities.length > 0 
+  return cities.length > 0 
     ? [...CitiesService.toDropdownOptions(cities), { 
         label: "Інші міста...", 
         href: `/rent` 
       }]
     : [];
+}
+
+/**
+ * Sub-component for Desktop Cities Dropdown
+ */
+async function CitiesNav() {
+  const cityOptions = await getCityOptions();
 
   if (cityOptions.length === 0) {
     return (
@@ -36,11 +42,11 @@ async function CitiesNav() {
 
 /**
  * Header Component
- * Now async to fetch server-side session for SSR auth state.
  */
 export async function Header() {
   const session = await getServerSession();
   const isStaff = ['owner', 'admin', 'employee'].includes(session?.role || '');
+  const cityOptions = await getCityOptions();
 
   const partnerOptions = [
     { label: 'Для власників авто', href: '/partners/owners' },
@@ -48,29 +54,27 @@ export async function Header() {
   ];
 
   return (
-    <header className="w-full py-[17px] border-b border-gray-100 flex items-center justify-center bg-white px-6">
+    <header className="w-full py-[17px] border-b border-gray-100 flex items-center justify-center bg-white px-4 md:px-6 sticky top-0 z-[90]">
       <div className="max-w-[1440px] w-full flex items-center justify-between">
-        {/* Logo - Stable Shell */}
-        <Link href="/" className="flex items-center gap-2">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 shrink-0">
           <Image 
             src="/logo_accent.svg" 
             alt="Drivefy" 
-            width={106} 
-            height={66} 
-            className="min-w-[106px] min-h-[66px]" 
+            width={80} 
+            height={50} 
+            className="w-[60px] h-[37px] md:w-[80px] md:h-[50px]" 
             priority
-            style={{ height: 'auto' }}
           />
-          <span className="text-[36px] font-bold text-brand-navy leading-none">Drivefy</span>
+          <span className="text-[24px] md:text-[32px] font-bold text-brand-navy leading-none">Drivefy</span>
         </Link>
 
-        {/* Navigation */}
+        {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-[12px] text-[16px] font-medium text-brand-navy">
           <NavLink href="/">
             Головна
           </NavLink>
 
-          {/* Suspended city list */}
           <Suspense fallback={<span className="text-gray-400">Оренда...</span>}>
             <CitiesNav />
           </Suspense>
@@ -89,12 +93,18 @@ export async function Header() {
             Блог
           </NavLink>
 
-          {/* Dynamic Client Block with initial server session */}
           <StaffActions initialIsStaff={isStaff} />
         </nav>
 
-        {/* Auth - Dynamic Client Block with initial server session */}
-        <UserActions initialUser={session ? { id: session.id, email: session.email, role: session.role as any, name: session.name } : null} />
+        {/* Desktop Auth Actions */}
+        <div className="hidden lg:block">
+          <UserActions initialUser={session ? { id: session.id, email: session.email, role: session.role as any, name: session.name } : null} />
+        </div>
+
+        {/* Mobile Header Actions (Burger & Drawer) */}
+        <Suspense fallback={null}>
+          <HeaderClient cityOptions={cityOptions} />
+        </Suspense>
       </div>
     </header>
   );

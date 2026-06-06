@@ -1,41 +1,25 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsInt, IsEnum } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { CarStatus } from '@common/types';
 import { BaseQueryDto } from '../../../common/dto/base-query.dto';
-import { ApiLimit } from '../../../common/decorators/query.decorators';
+import { ApiLimit, ApiIdsQuery } from '../../../common/decorators/query.decorators';
 
 export class FindCarsQueryDto extends BaseQueryDto {
   @ApiLimit(30)
   limit?: number = 30;
 
-  @ApiPropertyOptional({ description: 'Filter by brand ID' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  brandId?: number;
+  @ApiIdsQuery('Filter by brand IDs (supports ?brandIds=1&brandIds=2 or ?brandIds=1,2)')
+  brandIds?: number[];
 
-  @ApiPropertyOptional({ description: 'Filter by model ID' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  modelId?: number;
+  @ApiIdsQuery('Filter by model IDs')
+  modelIds?: number[];
 
   @ApiPropertyOptional({ description: 'Filter by company ID' })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   companyId?: number;
-
-  @ApiPropertyOptional({ description: 'Filter by brand name (partial match)' })
-  @IsOptional()
-  @IsString()
-  brand?: string;
-
-  @ApiPropertyOptional({ description: 'Filter by model name (partial match)' })
-  @IsOptional()
-  @IsString()
-  model?: string;
 
   @ApiPropertyOptional({ description: 'Filter by license plate (partial match)' })
   @IsOptional()
@@ -44,14 +28,18 @@ export class FindCarsQueryDto extends BaseQueryDto {
 
   @ApiPropertyOptional({ enum: CarStatus, description: 'Filter by status' })
   @IsOptional()
+  @Transform(({ value }) => typeof value === 'string' ? value.toLowerCase() : value)
   @IsEnum(CarStatus)
   status?: CarStatus;
 
-  @ApiPropertyOptional({ description: 'Filter by car type ID' })
+  @ApiIdsQuery('Filter by car type IDs')
+  typeIds?: number[];
+
+  @ApiPropertyOptional({ description: 'Filter by city ID' })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  typeId?: number;
+  cityId?: number;
 
   @ApiPropertyOptional({ description: 'Filter by pickup point ID' })
   @IsOptional()
@@ -59,17 +47,35 @@ export class FindCarsQueryDto extends BaseQueryDto {
   @IsInt()
   pickupPointId?: number;
 
-  @ApiPropertyOptional({ description: 'Filter by fuel type ID' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  fuelTypeId?: number;
+  @ApiIdsQuery('Filter by fuel type IDs')
+  fuelTypeIds?: number[];
 
-  @ApiPropertyOptional({ description: 'Filter by transmission type ID' })
+  @ApiIdsQuery('Filter by transmission type IDs')
+  transmissionTypeIds?: number[];
+
+  @ApiPropertyOptional({ description: 'Min price filter' })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  transmissionTypeId?: number;
+  minPrice?: number;
+
+  @ApiPropertyOptional({ description: 'Max price filter' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  maxPrice?: number;
+
+  @ApiPropertyOptional({ description: 'Min engine capacity filter' })
+  @IsOptional()
+  @Type(() => Number)
+  @Transform(({ value }) => parseFloat(value))
+  minEngineCapacity?: number;
+
+  @ApiPropertyOptional({ description: 'Max engine capacity filter' })
+  @IsOptional()
+  @Type(() => Number)
+  @Transform(({ value }) => parseFloat(value))
+  maxEngineCapacity?: number;
 
   @ApiPropertyOptional({ description: 'Primary sort by popularity (viewsCount or ordersCount)' })
   @IsOptional()

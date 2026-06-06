@@ -30,8 +30,8 @@ export class CarModelController {
 
   @Get()
   @ApiOperation({ summary: 'Get all car models' })
-  findAll(@Query('brandId') brandId?: string) {
-    return this.modelService.findAll(brandId ? parseInt(brandId, 10) : undefined);
+  findAll(@Query('brandId') brandId?: any) {
+    return this.modelService.findAll(brandId);
   }
 
   @Get(':id')

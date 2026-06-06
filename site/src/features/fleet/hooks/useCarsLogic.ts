@@ -70,11 +70,18 @@ export const useCarsLogic = () => {
     await revalidateWorkspace(WorkspaceEntityType.CAR);
   };
 
-  const updateUrl = (params: Record<string, string | number | boolean | undefined>) => {
+  const updateUrl = (params: Record<string, string | number | boolean | undefined | any[]>) => {
     const newParams = new URLSearchParams(currentSearchParams.toString());
     Object.entries(params).forEach(([key, value]) => {
       if (value === undefined || value === '') {
         newParams.delete(key);
+      } else if (Array.isArray(value)) {
+        newParams.delete(key);
+        value.forEach(v => {
+          if (v !== undefined && v !== '') {
+            newParams.append(key, v.toString());
+          }
+        });
       } else {
         newParams.set(key, value.toString());
       }
@@ -102,7 +109,7 @@ export const useCarsLogic = () => {
   };
 
   const handleFilterChange = (key: string, value: any) => {
-    updateUrl({ [key]: value || undefined, page: 1 });
+    updateUrl({ [key]: value, page: 1 });
   };
 
   const showModal = (car?: ICar) => {

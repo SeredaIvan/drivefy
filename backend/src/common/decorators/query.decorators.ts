@@ -59,3 +59,17 @@ export function ApiBooleanQuery(description: string) {
     IsBoolean(),
   );
 }
+
+export function ApiIdsQuery(description: string) {
+  return applyDecorators(
+    ApiPropertyOptional({ type: [Number], description }),
+    IsOptional(),
+    Transform(({ value }) => {
+      if (value === undefined || value === null || value === '') return undefined;
+      if (Array.isArray(value)) return value.map(v => parseInt(v.toString(), 10)).filter(v => !isNaN(v));
+      if (typeof value === 'string') return value.split(',').map(v => parseInt(v.trim(), 10)).filter(v => !isNaN(v));
+      const parsed = parseInt(value, 10);
+      return isNaN(parsed) ? undefined : [parsed];
+    }),
+  );
+}

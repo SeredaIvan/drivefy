@@ -5,9 +5,10 @@ import { Button } from './ui/Button';
 
 interface CarCardProps {
   car: ICar;
+  priority?: boolean;
 }
 
-export const CarCard: React.FC<CarCardProps> = ({ car }) => {
+export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
   return (
     <div className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden">
       {/* Photo Section */}
@@ -16,6 +17,9 @@ export const CarCard: React.FC<CarCardProps> = ({ car }) => {
           src={car.imageUrl || '/bmw_x5.jpg'}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
           fill
+          priority={priority}
+          loading={priority ? undefined : "lazy"}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 366px"
           className="object-cover rounded-[16px]"
         />
       </div>

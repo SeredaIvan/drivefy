@@ -1,0 +1,106 @@
+'use client';
+
+import React from 'react';
+import { useCarFilters } from '@/features/rentals/hooks/useCarFilters';
+import { useCarsListLogic } from '@/features/rentals/hooks/useCarsListLogic';
+import { CarFiltersPanel } from '@/features/rentals/components/CarFiltersPanel';
+import { CarList } from '@/features/rentals/components/CarList';
+
+import { CategorySelector } from '@/features/rentals/components/CategorySelector';
+
+export default function GeneralRentPage() {
+  const { 
+    filters, 
+    updateFilter, 
+    toggleArrayFilter, 
+    clearFilters, 
+    isMobileFiltersOpen, 
+    toggleMobileFilters 
+  } = useCarFilters();
+  
+  const { state, referenceData } = useCarsListLogic({ 
+    filters,
+    popularSort: filters.popularSort
+  });
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FB]">
+      {/* Page Header */}
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+              Оренда авто
+            </h1>
+            <p className="text-gray-500 text-lg md:text-xl max-w-2xl">
+              Знайдіть ідеальний автомобіль для ваших потреб серед сотень пропозицій від найкращих компаній.
+            </p>
+          </div>
+
+          {/* Desktop Category Cards */}
+          <div className="mt-10 hidden lg:block">
+            <CategorySelector 
+              onFilterChange={(min, max) => {
+                updateFilter('minPrice', min);
+                updateFilter('maxPrice', max);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8">
+        {/* Mobile Category Select - At the very top */}
+        <div className="lg:hidden mb-6">
+          <CategorySelector 
+            onFilterChange={(min, max) => {
+              updateFilter('minPrice', min);
+              updateFilter('maxPrice', max);
+            }}
+          />
+        </div>
+
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          
+          {/* Filters Sidebar */}
+          <aside className="w-full lg:w-[320px] lg:shrink-0">
+            {/* Mobile Filter Toggle Button */}
+            <div className="lg:hidden ">
+              <button 
+                onClick={toggleMobileFilters}
+                className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 p-4 rounded-2xl shadow-sm text-brand-navy font-bold hover:bg-gray-50 transition-colors"
+              >
+                <svg className="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Фільтри та сортування
+              </button>
+            </div>
+
+            <CarFiltersPanel 
+              filters={filters}
+              updateFilter={updateFilter}
+              toggleArrayFilter={toggleArrayFilter}
+              clearFilters={clearFilters}
+              referenceData={referenceData}
+              isLoading={state.isFiltersLoading}
+              isOpenMobile={isMobileFiltersOpen}
+              onCloseMobile={toggleMobileFilters}
+            />
+          </aside>
+
+          {/* Cars Content */}
+          <main className="flex-1 w-full min-w-0">
+            <CarList 
+              cars={state.cars} 
+              total={state.total} 
+              isLoading={state.isLoading} 
+            />
+          </main>
+
+        </div>
+      </div>
+    </div>
+  );
+}
