@@ -7,6 +7,7 @@ const { Option } = Select;
 interface FleetFilterPanelProps {
   searchParams: any;
   brands: any[];
+  cities: any[];
   types: any[];
   fuelTypes: any[];
   transmissions: any[];
@@ -17,6 +18,7 @@ interface FleetFilterPanelProps {
 export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
   searchParams,
   brands,
+  cities,
   types,
   fuelTypes,
   transmissions,
@@ -51,6 +53,17 @@ export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
             {Object.values(CarStatus).map(status => (
               <Option key={status} value={status}>{status.toUpperCase()}</Option>
             ))}
+          </Select>
+          <Select 
+            placeholder="Місто" 
+            className="w-40"
+            allowClear
+            showSearch
+            optionFilterProp="children"
+            onChange={(v) => onFilterChange('cityId', v)}
+            defaultValue={searchParams.cityId ? Number(searchParams.cityId) : undefined}
+          >
+            {cities.map(c => <Option key={c.id} value={c.id}>{c.name}</Option>)}
           </Select>
           <Select 
             mode="multiple"

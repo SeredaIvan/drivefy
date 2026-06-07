@@ -50,6 +50,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
       <FleetFilterPanel 
         searchParams={searchParams}
         brands={data.brands}
+        cities={data.cities}
         types={data.types}
         fuelTypes={data.fuelTypes}
         transmissions={data.transmissions}

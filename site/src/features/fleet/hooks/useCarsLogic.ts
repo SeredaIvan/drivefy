@@ -14,7 +14,7 @@ import {
   useGetTransmissionTypesQuery,
   useCreateMaintenanceRecordMutation,
 } from '../api/cars.api';
-import { useGetCompanyPickupPointsQuery } from '@/services/features/pickup-points.api';
+import { useGetCompanyPickupPointsQuery, useGetCitiesQuery } from '@/services/features/pickup-points.api';
 import { CarService } from '../services/car.service';
 import { ICar, CarStatus } from "@common";
 import { formatApiError } from "@common";
@@ -52,6 +52,9 @@ export const useCarsLogic = () => {
   
   const { data: pickupPointsData } = useGetCompanyPickupPointsQuery({ limit: 100 });
   const pickupPoints = pickupPointsData?.items || [];
+
+  const { data: citiesData } = useGetCitiesQuery();
+  const cities = citiesData?.items || [];
 
   // Local UI state
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -252,6 +255,7 @@ export const useCarsLogic = () => {
       fuelTypes,
       transmissions,
       pickupPoints,
+      cities,
     },
     forms: {
       form,

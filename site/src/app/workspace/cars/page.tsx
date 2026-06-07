@@ -20,6 +20,7 @@ export default async function CarsPage({ searchParams }: PageProps) {
     typeId: resolvedSearchParams.typeId as string,
     fuelTypeIds: resolvedSearchParams.fuelTypeIds as string | string[],
     transmissionTypeIds: resolvedSearchParams.transmissionTypeIds as string | string[],
+    cityId: resolvedSearchParams.cityId as string,
     popularSort: resolvedSearchParams.popularSort as string,
     sortBy: resolvedSearchParams.sortBy as string,
     sortOrder: (resolvedSearchParams.sortOrder as 'ASC' | 'DESC') || 'DESC',

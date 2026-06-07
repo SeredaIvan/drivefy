@@ -95,8 +95,17 @@ export const FleetTable: React.FC<FleetTableProps> = ({
     },
     {
       title: 'Локація',
-      dataIndex: ['pickupPoint', 'address'],
-      key: 'pickupPoint',
+      key: 'location',
+      render: (_, record) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-brand-navy">
+            {record.pickupPoint?.city?.name || '—'}
+          </span>
+          <span className="text-xs text-gray-400">
+            {record.pickupPoint?.address || '—'}
+          </span>
+        </div>
+      )
     },
     {
       title: 'Дії',

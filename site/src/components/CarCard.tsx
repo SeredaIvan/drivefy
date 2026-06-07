@@ -43,7 +43,7 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
           <div className="flex flex-col items-center gap-1">
             <Image src="/location-pin.svg" alt="location" width={40} height={40} />
             <span className="text-[10px] text-gray-500 text-center line-clamp-1">
-              {car.pickupPoint?.address || 'Адреса'}
+              {car.pickupPoint?.city?.name ? `${car.pickupPoint.city.name}, ` : ''}{car.pickupPoint?.address || 'Адреса'}
             </span>
           </div>
 
