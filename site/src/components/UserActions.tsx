@@ -8,6 +8,8 @@ import { selectIsAuthenticated, selectCurrentUser, selectIsAuthInitialized } fro
 import { Button } from './ui/Button';
 import { IUser } from "@common";
 import { NavLink } from './ui/NavLink';
+import { HeartOutlined } from '@ant-design/icons';
+import { selectFavoritesItems } from '@/store/favorites.slice';
 
 interface Props {
   initialUser?: Partial<IUser> | null;
@@ -23,6 +25,7 @@ export const UserActions = ({ initialUser = null }: Props) => {
   const isAuthenticatedStore = useSelector(selectIsAuthenticated);
   const userStore = useSelector(selectCurrentUser);
   const isInitialized = useSelector(selectIsAuthInitialized);
+  const favoritesCount = useSelector(selectFavoritesItems).length;
 
   useEffect(() => {
     setMounted(true);
@@ -32,24 +35,45 @@ export const UserActions = ({ initialUser = null }: Props) => {
   const isAuth = mounted && isInitialized ? isAuthenticatedStore : !!initialUser;
   const currentUser = mounted && isInitialized ? userStore : initialUser;
 
+  const renderFavorites = () => (
+    <Link 
+      href="/favorites" 
+      className="relative w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105"
+      title="Збережені авто"
+    >
+      <HeartOutlined className="text-[22px] text-brand-navy" />
+      {mounted && favoritesCount > 0 && (
+        <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-accent text-white text-[11px] font-bold flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+          {favoritesCount}
+        </span>
+      )}
+    </Link>
+  );
+
   if (isAuth && currentUser) {
     return (
-      <Link href="/profile" className="flex items-center justify-center transition-transform hover:scale-105">
-        <Image 
-          src="/account.svg" 
-          alt="Профіль" 
-          width={48} 
-          height={48} 
-          className="w-12 h-12"
-        />
-      </Link>
+      <div className="flex items-center gap-4">
+        {renderFavorites()}
+        <Link href="/profile" className="flex items-center justify-center transition-transform hover:scale-105">
+          <Image 
+            src="/account.svg" 
+            alt="Профіль" 
+            width={48} 
+            height={48} 
+            className="w-12 h-12"
+          />
+        </Link>
+      </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-6">
-      <NavLink href="/login" className="text-[16px] font-bold text-brand-navy transition-colors">Вхід</NavLink>
-      <Button width="180px" height="48px" className="text-[16px]" link="/register">Зареєструватися</Button>
+    <div className="flex items-center gap-8">
+      {renderFavorites()}
+      <div className="flex items-center gap-6">
+        <NavLink href="/login" className="text-[16px] font-bold text-brand-navy transition-colors">Вхід</NavLink>
+        <Button width="180px" height="48px" className="text-[16px]" link="/register">Зареєструватися</Button>
+      </div>
     </div>
   );
 };

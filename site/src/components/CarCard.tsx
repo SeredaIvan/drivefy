@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ICar } from "@common";
 import { Button } from './ui/Button';
-import { LikeButton } from './ui/LikeButton';
 import { getFullImageUrl } from '@/common/utils/image.utils';
 
 interface CarCardProps {
@@ -39,7 +38,6 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <LikeButton carId={car.id} iconOnly={true} className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 lg:opacity-100" />
       {/* Photo Section */}
       <div className="relative w-[366px] h-[234px] bg-gray-50 flex items-center justify-center">
         <Image
