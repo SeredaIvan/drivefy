@@ -112,8 +112,21 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
           <div className="flex items-start justify-between gap-3">
             <div className="flex gap-2 flex-1">
               <Form.Item name="brandId" label="Марка" rules={[{ required: true, message: 'Оберіть марку' }]} className="m-0 flex-1">
-                <Select placeholder="Марка" showSearch optionFilterProp="children">
-                  {data.brands.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
+                <Select placeholder="Марка" showSearch optionFilterProp="label">
+                  {data.brands.map(b => (
+                    <Option key={b.id} value={b.id} label={b.name}>
+                      <Space>
+                        {b.logoUrl && (
+                          <img 
+                            src={b.logoUrl} 
+                            alt={b.name} 
+                            className="w-5 h-5 object-contain"
+                          />
+                        )}
+                        <span>{b.name}</span>
+                      </Space>
+                    </Option>
+                  ))}
                 </Select>
               </Form.Item>
               <Form.Item name="modelId" label="Модель" rules={[{ required: true, message: 'Оберіть модель' }]} className="m-0 flex-1">

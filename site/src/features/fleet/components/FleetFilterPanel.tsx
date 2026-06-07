@@ -60,8 +60,22 @@ export const FleetFilterPanel: React.FC<FleetFilterPanelProps> = ({
             maxTagCount="responsive"
             onChange={(v) => onFilterChange('brandIds', v)}
             defaultValue={getArrayValue('brandIds')}
+            optionFilterProp="label"
           >
-            {brands.map(b => <Option key={b.id} value={b.id}>{b.name}</Option>)}
+            {brands.map(b => (
+              <Option key={b.id} value={b.id} label={b.name}>
+                <Space>
+                  {b.logoUrl && (
+                    <img 
+                      src={b.logoUrl} 
+                      alt={b.name} 
+                      className="w-4 h-4 object-contain"
+                    />
+                  )}
+                  <span>{b.name}</span>
+                </Space>
+              </Option>
+            ))}
           </Select>
           <Select 
             placeholder="Клас авто" 

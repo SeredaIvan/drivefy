@@ -115,7 +115,16 @@ export const CarFiltersPanel: React.FC<CarFiltersPanelProps> = ({
                         />
                         <div className="absolute inset-0 rounded bg-brand-accent/10 scale-0 peer-active:scale-150 transition-transform duration-300 pointer-events-none" />
                       </div>
-                      <span className="text-sm text-gray-600 group-hover:text-brand-navy transition-colors">{b.name}</span>
+                      <div className="flex items-center gap-2 flex-1">
+                        {b.logoUrl && (
+                          <img 
+                            src={b.logoUrl} 
+                            alt={b.name} 
+                            className="w-4 h-4 object-contain opacity-70 group-hover:opacity-100 transition-opacity"
+                          />
+                        )}
+                        <span className="text-sm text-gray-600 group-hover:text-brand-navy transition-colors">{b.name}</span>
+                      </div>
                     </label>
                   ))}
                 </div>
