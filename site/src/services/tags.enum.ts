@@ -5,4 +5,5 @@ export enum ApiTagTypes {
   CITY = 'City',
   COMPANY = 'Company',
   PICKUP_POINT = 'PickupPoint',
+  FAVORITES = 'Favorites',
 }

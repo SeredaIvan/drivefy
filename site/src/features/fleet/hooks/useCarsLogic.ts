@@ -166,9 +166,7 @@ export const useCarsLogic = () => {
 
   const onFinish = async (values: any) => {
     try {
-      console.log('Form values.images before format:', values.images);
       const payload = CarService.formatCarPayload(values, user?.companyId);
-      console.log('Formatted payload:', payload);
       
       if (editingCar) {
         await updateCar({ id: editingCar.id, body: payload }).unwrap();
@@ -245,6 +243,7 @@ export const useCarsLogic = () => {
       isCreating,
       isUpdating,
       isCreatingMaintenance,
+      isUploadingImages,
       editingCar,
       isInsuranceRequired,
       selectedBrandId,

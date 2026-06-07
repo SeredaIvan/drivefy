@@ -7,6 +7,7 @@ import {
   ForeignKey,
   BelongsTo,
   HasMany,
+  BelongsToMany,
 } from 'sequelize-typescript';
 import { UserAttributes, UserCreationAttributes } from '../database/types/user.types';
 import { PickupPoint } from './pickup-point.model';
@@ -14,6 +15,8 @@ import { Company } from './company.model';
 
 import { Rental } from './rental.model';
 import { Review } from './review.model';
+import { Car } from './car.model';
+import { Favorite } from './favorite.model';
 
 @Table({ tableName: 'users', timestamps: false })
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -113,4 +116,7 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
 
   @HasMany(() => Review, 'createdBy')
   reviews: Review[];
+
+  @BelongsToMany(() => Car, () => Favorite)
+  favoritedCars: Car[];
 }

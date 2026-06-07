@@ -34,6 +34,7 @@ export class CarsController {
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input data.' })
   create(@Body() createCarDto: CreateCarDto) {
+    console.log('Received CreateCarDto:', JSON.stringify(createCarDto, null, 2));
     return this.carsService.create(createCarDto);
   }
 
@@ -84,6 +85,7 @@ export class CarsController {
   @ApiResponse({ status: HttpStatus.OK, description: 'The car has been successfully updated.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
   update(@Param('id') id: string, @Body() updateCarDto: UpdateCarDto) {
+    console.log(`Updating car ${id} with:`, JSON.stringify(updateCarDto, null, 2));
     return this.carsService.update(id, updateCarDto);
   }
 

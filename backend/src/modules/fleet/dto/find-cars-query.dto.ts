@@ -36,6 +36,11 @@ export class FindCarsQueryDto extends BaseQueryDto {
   @ApiIdsQuery('Filter by car type IDs')
   typeIds?: number[];
 
+  @ApiPropertyOptional({ description: 'Filter by one or multiple car IDs (UUIDs)' })
+  @IsOptional()
+  @Transform(({ value }) => (Array.isArray(value) ? value : value?.split(',')))
+  ids?: string[];
+
   @ApiPropertyOptional({ description: 'Filter by city ID' })
   @IsOptional()
   @Type(() => Number)

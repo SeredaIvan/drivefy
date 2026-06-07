@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ICar, CarStatus } from "@common";
 import { Button } from '@/components/ui/Button';
 import { Tag } from 'antd';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 import { 
   CalendarOutlined, 
   DashboardOutlined, 
@@ -42,10 +43,11 @@ export const CarHero: React.FC<CarHeroProps> = ({ car }) => {
       {/* Left: Image */}
       <div className="relative aspect-[4/3] w-full bg-gray-50 rounded-[24px] overflow-hidden">
         <Image 
-          src={car.imageUrl || '/no_image.jpg'}
+          src={getFullImageUrl(car.imageUrl || car.images?.[0] || '')}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
           fill
           priority
+          unoptimized={true}
           className="object-cover"
         />
       </div>
@@ -71,26 +73,26 @@ export const CarHero: React.FC<CarHeroProps> = ({ car }) => {
 
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-gray-50 p-4 rounded-2xl flex flex-col gap-1">
-            <span className="text-gray-400 text-xs flex items-center gap-1.5">
-              <DashboardOutlined /> Двигун
+            <span className="text-gray-400 text-xs flex items-center gap-1.5 font-bold uppercase tracking-wider">
+              <Image src="/engine-motor.png" alt="engine" width={20} height={20} /> Двигун
             </span>
             <span className="font-bold text-brand-navy">{car.engineCapacity} л</span>
           </div>
           <div className="bg-gray-50 p-4 rounded-2xl flex flex-col gap-1">
-            <span className="text-gray-400 text-xs flex items-center gap-1.5">
-              <ThunderboltOutlined /> Паливо
+            <span className="text-gray-400 text-xs flex items-center gap-1.5 font-bold uppercase tracking-wider">
+              <Image src="/dispenser.png" alt="fuel" width={20} height={20} /> Паливо
             </span>
             <span className="font-bold text-brand-navy">{car.fuelType?.name}</span>
           </div>
           <div className="bg-gray-50 p-4 rounded-2xl flex flex-col gap-1">
-            <span className="text-gray-400 text-xs flex items-center gap-1.5">
-              <SettingOutlined /> Трансмісія
+            <span className="text-gray-400 text-xs flex items-center gap-1.5 font-bold uppercase tracking-wider">
+              <Image src="/corobka.png" alt="transmission" width={20} height={20} /> Трансмісія
             </span>
             <span className="font-bold text-brand-navy">{car.transmissionType?.name}</span>
           </div>
           <div className="bg-gray-50 p-4 rounded-2xl flex flex-col gap-1">
-            <span className="text-gray-400 text-xs flex items-center gap-1.5">
-              <CalendarOutlined /> Пробіг
+            <span className="text-gray-400 text-xs flex items-center gap-1.5 font-bold uppercase tracking-wider">
+              <DashboardOutlined /> Пробіг
             </span>
             <span className="font-bold text-brand-navy">{car.mileage?.toLocaleString()} км</span>
           </div>

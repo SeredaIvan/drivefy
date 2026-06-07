@@ -31,6 +31,8 @@ import { CarBrand } from './models/car-brand.model';
 import { CarModel } from './models/car-model.model';
 import { FuelType } from './models/fuel-type.model';
 import { TransmissionType } from './models/transmission-type.model';
+import { Favorite } from './models/favorite.model';
+import { FavoritesModule } from './modules/favorites/favorites.module';
 
 @Module({
   imports: [
@@ -64,6 +66,7 @@ import { TransmissionType } from './models/transmission-type.model';
           CarModel,
           FuelType,
           TransmissionType,
+          Favorite,
         ],
         autoLoadModels: true,
         synchronize: false,
@@ -82,6 +85,7 @@ import { TransmissionType } from './models/transmission-type.model';
     FinanceModule,
     MaintenanceModule,
     FilesModule,
+    FavoritesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

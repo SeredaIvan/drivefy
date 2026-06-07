@@ -1,5 +1,6 @@
 import { CarStatus, ICar } from "@common";
 import dayjs from 'dayjs';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 
 export class CarService {
   /**
@@ -61,18 +62,56 @@ export class CarService {
    * Formats form values into API request payload
    */
   static formatCarPayload(values: any, companyId?: number): any {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+    const baseUrl = apiUrl.replace(/\/api$/, '');
+
     // Extract uploaded image URLs
     const images = values.images
       ?.map((file: any) => {
-        if (file.response?.data?.data?.[0]?.path) return file.response.data.data[0].path;
-        if (file.response?.data?.[0]?.path) return file.response.data[0].path;
-        if (file.response?.[0]?.path) return file.response[0].path;
-        if (file.url) return file.url;
-        return null;
+        // 1. Existing images (from formatCarForForm)
+        if (file.url && !file.response) {
+          return file.url.startsWith(baseUrl) ? file.url.replace(baseUrl, '') : file.url;
+        }
+
+        // 2. Newly uploaded images (from Ant Design response)
+        const response = file.response;
+        if (!response) {
+          return null;
+        }
+
+        // Extremely robust search for the path
+        const findInObject = (obj: any): string | null => {
+          if (!obj || typeof obj !== 'object') return null;
+          
+          if (typeof obj.path === 'string') return obj.path;
+          if (typeof obj.url === 'string') return obj.url;
+          
+          if (Array.isArray(obj)) {
+            for (const item of obj) {
+              const p = findInObject(item);
+              if (p) return p;
+            }
+          }
+
+          if (obj.data) return findInObject(obj.data);
+          if (obj.items) return findInObject(obj.items);
+          
+          // Check all properties
+          for (const key in obj) {
+            if (['data', 'items', 'path', 'url'].includes(key)) continue;
+            if (typeof obj[key] === 'object') {
+              const p = findInObject(obj[key]);
+              if (p) return p;
+            }
+          }
+          return null;
+        };
+
+        return findInObject(response);
       })
       .filter(Boolean) || [];
 
-    return {
+    const payload = {
       ...values,
       dailyPrice: values.dailyPrice?.toString(),
       companyId: companyId || values.companyId,
@@ -81,9 +120,10 @@ export class CarService {
       nextMaintenanceDate: values.nextMaintenanceDate?.toISOString(),
       insuranceExpiryDate: values.insuranceExpiryDate?.toISOString(),
       images,
-      // Temporarily use the first image as the primary imageUrl if it exists
       imageUrl: images.length > 0 ? images[0] : null,
     };
+
+    return payload;
   }
 
   /**
@@ -91,12 +131,19 @@ export class CarService {
    */
   static formatCarForForm(car: ICar): any {
     // Map string[] images to Ant Design UploadFile objects
-    const formattedImages = (car.images || (car.imageUrl ? [car.imageUrl] : [])).map((url, index) => ({
-      uid: `-${index}`,
-      name: url.split('/').pop() || `image-${index}.webp`,
-      status: 'done',
-      url,
-    }));
+    const carImages = car.images && car.images.length > 0 ? car.images : (car.imageUrl ? [car.imageUrl] : []);
+    
+    const formattedImages = carImages.map((url, index) => {
+      return {
+        uid: `-${index}`,
+        name: url.split('/').pop() || `image-${index}.webp`,
+        status: 'done',
+        url: getFullImageUrl(url),
+        // Keep the original relative path in a custom field if needed, 
+        // but Ant Design uses 'url' for display.
+        // We'll extract it back in formatCarPayload.
+      };
+    });
 
     return {
       ...car,

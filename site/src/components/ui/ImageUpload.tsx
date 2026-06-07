@@ -6,6 +6,7 @@ import { UploadOutlined, DeleteOutlined } from '@ant-design/icons';
 import Image from 'next/image';
 import { useUploadFilesMutation } from '@/services/files.api';
 import { formatApiError } from "@common";
+import { getFullImageUrl } from '@/common/utils/image.utils';
 import type { UploadProps } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
 
@@ -19,7 +20,7 @@ interface ImageUploadProps {
 export const ImageUpload: React.FC<ImageUploadProps> = ({ entity, value, onChange, className }) => {
   const [uploadFiles, { isLoading }] = useUploadFilesMutation();
   const [fileList, setFileList] = useState<UploadFile[]>(
-    value ? [{ uid: '-1', name: 'image.webp', status: 'done', url: value }] : []
+    value ? [{ uid: '-1', name: 'image.webp', status: 'done', url: getFullImageUrl(value) }] : []
   );
 
   const customRequest: UploadProps['customRequest'] = async ({ file, onSuccess, onError }) => {
@@ -30,9 +31,10 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({ entity, value, onChang
     try {
       const response = await uploadFiles(formData).unwrap();
       if (response.data && response.data.length > 0) {
-        const uploadedUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') + response.data[0].path;
+        const uploadedPath = response.data[0].path;
+        const uploadedUrl = getFullImageUrl(uploadedPath);
         if (onChange) {
-          onChange(response.data[0].path); // Return relative path to backend
+          onChange(uploadedPath); // Return relative path to backend
         }
         setFileList([{ uid: (file as File).name, name: (file as File).name, status: 'done', url: uploadedUrl }]);
         onSuccess?.("ok");

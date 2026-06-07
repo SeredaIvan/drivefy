@@ -47,6 +47,7 @@ export class CarsService {
 
   async findAll(
     query: FindCarsQueryDto & {
+      ids?: any;
       brandId?: any;
       modelId?: any;
       fuelTypeId?: any;
@@ -57,6 +58,7 @@ export class CarsService {
     const {
       page = 1,
       limit = 30,
+      ids,
       brandIds,
       brandId,
       modelIds,
@@ -87,16 +89,24 @@ export class CarsService {
 
     // Helper to combine singular and plural ID filters
     const getFilterIds = (plural?: any[], singular?: any): number[] | undefined => {
-      const ids: number[] = [];
-      if (Array.isArray(plural)) ids.push(...plural);
-      else if (plural) ids.push(Number(plural));
+      const idsArr: number[] = [];
+      if (Array.isArray(plural)) idsArr.push(...plural);
+      else if (plural) idsArr.push(Number(plural));
 
-      if (Array.isArray(singular)) ids.push(...singular);
-      else if (singular) ids.push(Number(singular));
+      if (Array.isArray(singular)) idsArr.push(...singular);
+      else if (singular) idsArr.push(Number(singular));
 
-      const uniqueIds = [...new Set(ids)].filter((id) => !isNaN(id));
+      const uniqueIds = [...new Set(idsArr)].filter((id) => !isNaN(id));
       return uniqueIds.length > 0 ? uniqueIds : undefined;
     };
+    
+    // Support uuid array for `ids`
+    if (ids) {
+      const idsArr = Array.isArray(ids) ? ids : [ids];
+      if (idsArr.length > 0) {
+        where.id = { [Op.in]: idsArr };
+      }
+    }
 
     const bIds = getFilterIds(brandIds, brandId);
     if (bIds) where.brandId = bIds.length > 1 ? { [Op.in]: bIds } : bIds[0];

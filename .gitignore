@@ -46,6 +46,10 @@ pids/
 *.pid
 *.seed
 
+# Uploads
+backend/uploads/
+site/public/uploads/
+
 # -----------------------------
 # PHP / Symfony
 # -----------------------------

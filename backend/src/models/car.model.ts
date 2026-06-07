@@ -7,6 +7,7 @@ import {
   ForeignKey,
   BelongsTo,
   HasMany,
+  BelongsToMany,
 } from 'sequelize-typescript';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CarBrand } from './car-brand.model';
@@ -21,6 +22,8 @@ import { MaintenanceRecord } from './maintenance-record.model';
 import { Review } from './review.model';
 import { FuelType as FuelTypeModel } from './fuel-type.model';
 import { TransmissionType as TransmissionTypeModel } from './transmission-type.model';
+import { User } from './user.model';
+import { Favorite } from './favorite.model';
 import { CarAttributes, CarCreationAttributes } from '../database/types/car.types';
 
 @Table({ tableName: 'cars' })
@@ -258,4 +261,7 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
 
   @HasMany(() => Review)
   reviews: Review[];
+
+  @BelongsToMany(() => User, () => Favorite)
+  favoritedByUsers: User[];
 }

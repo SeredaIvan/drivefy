@@ -24,6 +24,8 @@ import {
 } from '@ant-design/icons';
 import dynamic from 'next/dynamic';
 
+import { LikeButton } from '@/components/ui/LikeButton';
+
 const CarMap = dynamic(() => import('./CarMap'), { 
   ssr: false,
   loading: () => <div className="h-full w-full bg-gray-50 flex items-center justify-center text-gray-400 italic">Завантаження карти...</div>
@@ -37,7 +39,7 @@ export const MobileCarHeader: React.FC<{ car: ICar }> = ({ car }) => {
         Назад
       </button>
       <span className="font-bold text-brand-navy truncate max-w-[200px]">{car.carBrand?.name} {car.carModel?.name}</span>
-      <button className="p-2 bg-gray-50 rounded-full"><HeartOutlined className="text-xl" /></button>
+      <LikeButton carId={car.id} iconOnly={false} className="p-2 bg-gray-50 rounded-full flex items-center justify-center" />
     </div>
   );
 };
@@ -59,9 +61,9 @@ export const DesktopCarHeader: React.FC<{ car: ICar }> = ({ car }) => {
            </div>
         </div>
       </div>
-      <button className="hidden lg:flex items-center gap-2 bg-white border border-gray-100 px-6 py-3 rounded-2xl font-bold text-brand-navy hover:bg-gray-50 transition-all shadow-sm">
-        <HeartOutlined /> Зберегти
-      </button>
+      <LikeButton carId={car.id} iconOnly={false} className="hidden lg:flex items-center gap-2 bg-white border border-gray-100 px-6 py-3 rounded-2xl font-bold text-brand-navy hover:bg-gray-50 transition-all shadow-sm">
+        Зберегти
+      </LikeButton>
     </div>
   );
 };
@@ -91,7 +93,7 @@ export const LocationSection: React.FC<{ point: any }> = ({ point }) => {
   if (!point) return null;
 
   return (
-    <CollapsibleSection title="Місце отримання" icon={<CompassOutlined />} defaultOpen>
+    <CollapsibleSection title="Місце отримання" icon={<Image src="/location-pin.svg" alt="location" width={24} height={24} />} defaultOpen>
       <div className="flex flex-col gap-6">
         <div className="h-[300px] w-full rounded-2xl overflow-hidden border border-gray-100 relative z-0">
           <CarMap location={point.mapLocation} pointName={point.name} />
@@ -130,21 +132,21 @@ export const MaintenanceSection: React.FC<{ children: React.ReactNode }> = ({ ch
 
 export const CarSpecsGrid: React.FC<{ car: ICar }> = ({ car }) => {
   const specs = [
-    { icon: <ThunderboltOutlined />, label: 'Паливо', value: car.fuelType?.name },
-    { icon: <SettingOutlined />, label: 'КПП', value: car.transmissionType?.name },
-    { icon: <DashboardOutlined />, label: 'Двигун', value: `${car.engineCapacity} L` },
-    { icon: <CalendarOutlined />, label: 'Рік', value: car.year },
-    { icon: <UserOutlined />, label: 'Місць', value: car.seatsCount || 5 },
-    { icon: <BgColorsOutlined />, label: 'Колір', value: car.color || 'Сріблястий' },
-    { icon: <CarOutlined />, label: 'Тип', value: car.type?.name },
-    { icon: <InboxOutlined />, label: 'Пробіг', value: `${car.mileage?.toLocaleString()} км` },
+    { icon: <Image src="/dispenser.png" alt="fuel" width={24} height={24} />, label: 'Паливо', value: car.fuelType?.name },
+    { icon: <Image src="/corobka.png" alt="transmission" width={24} height={24} />, label: 'КПП', value: car.transmissionType?.name },
+    { icon: <Image src="/engine-motor.png" alt="engine" width={24} height={24} />, label: 'Двигун', value: `${car.engineCapacity} L` },
+    { icon: <CalendarOutlined className="text-black" />, label: 'Рік', value: car.year },
+    { icon: <Image src="/seat.png" alt="seats" width={24} height={24} />, label: 'Місць', value: car.seatsCount || 5 },
+    { icon: <BgColorsOutlined className="text-black" />, label: 'Колір', value: car.color || 'Сріблястий' },
+    { icon: <Image src="/car-icon.svg" alt="type" width={24} height={24} />, label: 'Тип', value: car.type?.name },
+    { icon: <DashboardOutlined className="text-black" />, label: 'Пробіг', value: `${car.mileage?.toLocaleString()} км` },
   ];
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
       {specs.map((spec, i) => (
         <div key={i} className="bg-white border border-gray-100 p-4 rounded-[20px] flex flex-col gap-2 shadow-sm hover:shadow-md transition-shadow">
-          <div className="text-brand-accent text-xl">{spec.icon}</div>
+          <div className="text-xl flex items-center">{spec.icon}</div>
           <div className="flex flex-col">
             <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{spec.label}</span>
             <span className="text-[14px] font-bold text-brand-navy">{spec.value}</span>

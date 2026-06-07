@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ICar } from "@common";
 import { Button } from './ui/Button';
+import { LikeButton } from './ui/LikeButton';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 
 interface CarCardProps {
   car: ICar;
@@ -33,20 +35,22 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
 
   return (
     <div 
-      className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden group transition-shadow hover:shadow-md"
+      className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden group transition-shadow hover:shadow-md relative"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      <LikeButton carId={car.id} iconOnly={true} className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 lg:opacity-100" />
       {/* Photo Section */}
       <div className="relative w-[366px] h-[234px] bg-gray-50 flex items-center justify-center">
         <Image
-          src={displayImages[currentImageIndex].startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}${displayImages[currentImageIndex]}` : displayImages[currentImageIndex]}
+          src={getFullImageUrl(displayImages[currentImageIndex])}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
           fill
           priority={priority}
+          unoptimized={true}
           loading={priority ? undefined : "lazy"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 366px"
-          className={`rounded-[16px] transition-opacity duration-300 ${hasImages ? 'object-cover' : 'object-contain p-4 opacity-50'}`}
+          className={`rounded-[16px] transition-opacity duration-300 ${hasImages ? 'object-cover' : 'object-contain p-8 opacity-40'}`}
         />
         
         {/* Indicators for multiple images */}

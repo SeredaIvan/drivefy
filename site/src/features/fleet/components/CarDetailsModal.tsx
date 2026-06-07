@@ -4,6 +4,7 @@ import React from 'react';
 import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge, Carousel, Image } from 'antd';
 import { EditOutlined, SafetyCertificateOutlined, ToolOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { ICar } from '@common';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 
 import { useGetCarDisabledRangesQuery } from '../api/cars.api';
 import dayjs from 'dayjs';
@@ -113,11 +114,11 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
         )}
 
         {images.length === 0 ? (
-          <div className="w-full rounded-xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center p-4">
+          <div className="w-full rounded-xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center p-8">
             <Image 
               src="/no_image.jpg"
               alt="No image" 
-              className="w-full h-[300px] object-contain opacity-50"
+              className="w-full h-[300px] object-contain opacity-30"
               preview={false}
             />
           </div>
@@ -132,7 +133,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
               {images.map((url, idx) => (
                 <div key={idx} className="w-full h-[300px] flex items-center justify-center bg-gray-100">
                   <Image 
-                    src={url.startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}${url}` : url} 
+                    src={getFullImageUrl(url)} 
                     alt={`${car.carBrand?.name} ${car.carModel?.name} - Photo ${idx + 1}`} 
                     className="w-full h-[300px] object-contain"
                     fallback="/no_image.jpg"

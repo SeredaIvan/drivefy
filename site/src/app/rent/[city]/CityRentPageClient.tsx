@@ -84,7 +84,7 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
     <div className="min-h-screen bg-[#F8F9FB]">
       {/* Page Header */}
       <div className="bg-white border-b border-gray-100">
-        <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12 pb-6">
           <div className="flex flex-col gap-2">
             <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
               {pageTitle}

@@ -13,6 +13,7 @@ import {
   EmployerSection,
   LocationSection
 } from '@/features/fleet/components/CarPageLayoutParts';
+import { CarGallery } from '@/features/fleet/components/CarGallery';
 import { CompanySection, ReviewsSection, SectionSkeleton } from '@/features/fleet/components/LazyCarDetailComponents';
 import { CarStatus } from "@common";
 import dayjs from 'dayjs';
@@ -69,25 +70,7 @@ export default async function CarDetailPage({ params }: PageProps) {
           </div>
 
           {/* 1. Gallery */}
-          <div className="relative aspect-[16/9] w-full rounded-[32px] overflow-hidden shadow-sm bg-gray-50 group">
-            <Image 
-              src={car.imageUrl || '/no_image.jpg'}
-              alt={`${car.carBrand?.name} ${car.carModel?.name}`}
-              fill
-              priority
-              className={`object-cover transition-all duration-700 ${!isAvailable ? 'blur-[4px] grayscale-[30%] scale-105' : ''}`}
-            />
-            {!isAvailable && (
-              <div className="absolute inset-0 bg-black/20 flex items-center justify-center p-6 text-center">
-                 <div className="bg-white/90 backdrop-blur-md px-8 py-4 rounded-2xl shadow-2xl border border-white/20 transform animate-in zoom-in-95 duration-500">
-                    <span className="text-brand-navy text-xl md:text-2xl font-black uppercase tracking-widest flex items-center gap-3">
-                       <span className="w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
-                       {car.status === CarStatus.RENTED ? 'Вже орендовано' : 'Недоступно'}
-                    </span>
-                 </div>
-              </div>
-            )}
-          </div>
+          <CarGallery car={car} isAvailable={isAvailable} />
 
           {/* 2. Header Info (Client Component) */}
           <div className="flex flex-col gap-4">

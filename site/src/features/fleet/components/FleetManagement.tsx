@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, {useState} from 'react';
 import { Button, Modal, Form, Input, Select, Typography, Space, InputNumber, DatePicker, Divider, Upload } from 'antd';
 import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined, UploadOutlined } from '@ant-design/icons';
 import { useCarsLogic } from '../hooks/useCarsLogic';
@@ -28,13 +28,23 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
     handlers 
   } = useCarsLogic();
 
-  const isOwner = state.isOwner;
+  const { isOwner, editingCar, isModalVisible, isDetailsModalVisible, isMaintenanceModalVisible, isInsuranceModalVisible, isCreating, isUpdating, isCreatingMaintenance, isUploadingImages, isInsuranceRequired, selectedBrandId } = state;
+  const { form, insuranceForm, maintenanceForm } = forms;
+  const { showModal, showInsuranceModal, showDetailsModal, showMaintenanceModal, handleCancel, onFinish, onInsuranceFinish, onMaintenanceFinish, handleDelete, handleSearch, handleFilterChange, handleTableChange, uploadCarImages } = handlers;
+
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState('');
 
   const normFile = (e: any) => {
     if (Array.isArray(e)) {
       return e;
     }
     return e?.fileList;
+  };
+
+  const handlePreview = async (file: any) => {
+    setPreviewImage(file.url || file.thumbUrl);
+    setPreviewOpen(true);
   };
 
   const customUploadRequest = async (options: any) => {
@@ -45,11 +55,20 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
 
     try {
       const result = await handlers.uploadCarImages(formData).unwrap();
+      // Ensure the response is properly attached so formatCarPayload can find it
       onSuccess(result, file);
     } catch (error) {
       onError(error);
     }
   };
+
+  const imagesList = Form.useWatch('images', forms.form);
+  const uploadButton = (
+    <div>
+      <UploadOutlined />
+      <div style={{ marginTop: 8 }}>Додати фото</div>
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -201,14 +220,22 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
               listType="picture-card"
               multiple
               customRequest={customUploadRequest}
+              onPreview={handlePreview}
               accept="image/*"
             >
-              <div>
-                <UploadOutlined />
-                <div style={{ marginTop: 8 }}>Додати фото</div>
-              </div>
+              {(imagesList?.length || 0) >= 8 ? null : uploadButton}
             </Upload>
           </Form.Item>
+
+          <Modal
+            open={previewOpen}
+            title="Перегляд фото"
+            footer={null}
+            onCancel={() => setPreviewOpen(false)}
+            centered
+          >
+            <img alt="Car preview" style={{ width: '100%', borderRadius: '8px' }} src={previewImage} />
+          </Modal>
 
           <div className="flex gap-3 mt-2">
             <Form.Item name="pickupPointId" label="Локація" rules={[{ required: true }]} className="m-0 flex-1">
@@ -330,7 +357,12 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
             
             <div className="flex gap-2 items-end">
               <Button onClick={handlers.handleCancel}>Скасувати</Button>
-              <Button type="primary" htmlType="submit" loading={state.isCreating || state.isUpdating}>
+              <Button 
+                type="primary" 
+                htmlType="submit" 
+                loading={state.isCreating || state.isUpdating || state.isUploadingImages}
+                disabled={state.isUploadingImages}
+              >
                 {state.editingCar ? 'Зберегти' : 'Додати'}
               </Button>
             </div>

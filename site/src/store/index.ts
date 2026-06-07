@@ -12,12 +12,14 @@ import {
 import storage from 'redux-persist/lib/storage'; // defaults to localStorage for web
 import { api } from '../services/api';
 import authReducer from './auth.slice';
+import favoritesReducer from './favorites.slice';
 
 import { Persistor } from 'redux-persist';
 
 const rootReducer = combineReducers({
   [api.reducerPath]: api.reducer,
   auth: authReducer,
+  favorites: favoritesReducer,
 });
 
 export interface ExtendedAppStore extends ReturnType<typeof configureStore> {
@@ -40,7 +42,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
     const persistConfig = {
       key: 'root',
       storage,
-      whitelist: ['auth'], // Only persist the auth slice
+      whitelist: ['auth', 'favorites'], // Only persist the auth and favorites slices
     };
 
     const persistedReducer = persistReducer(persistConfig, rootReducer);
