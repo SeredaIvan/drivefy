@@ -6,9 +6,10 @@ interface CarListProps {
   cars: ICar[];
   isLoading: boolean;
   total: number;
+  bottomBanner?: React.ReactNode;
 }
 
-export const CarList: React.FC<CarListProps> = ({ cars, isLoading, total }) => {
+export const CarList: React.FC<CarListProps> = ({ cars, isLoading, total, bottomBanner }) => {
   if (isLoading) {
     return (
       <div className="flex-1 w-full">
@@ -54,6 +55,12 @@ export const CarList: React.FC<CarListProps> = ({ cars, isLoading, total }) => {
           />
         ))}
       </div>
+
+      {bottomBanner && (
+        <div className="mt-4 w-full">
+          {bottomBanner}
+        </div>
+      )}
     </div>
   );
 };

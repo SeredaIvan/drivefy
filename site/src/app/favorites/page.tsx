@@ -60,6 +60,20 @@ const FavoritesPage = () => {
     );
   }
 
+  const searchMoreBanner = (
+    <div className="w-full lg:max-w-[1146px] bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="flex flex-col gap-2 text-center md:text-left">
+        <h3 className="text-[24px] font-bold text-brand-navy">Шукаєте щось інше?</h3>
+        <p className="text-gray-500 max-w-md">
+          Наш каталог постійно оновлюється. Перегляньте всі доступні варіанти в нашому повному списку авто.
+        </p>
+      </div>
+      <Button link="/rent" width="200px" height="56px" className="shrink-0">
+        Шукати ще
+      </Button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-[#F8F9FB]">
       {/* Page Header */}
@@ -80,18 +94,8 @@ const FavoritesPage = () => {
       <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           
-          {/* Sidebar CTA */}
-          <aside className="w-full lg:w-[320px] lg:shrink-0">
-            <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm sticky top-24">
-              <h3 className="text-[18px] font-bold text-brand-navy mb-4">Шукаєте щось інше?</h3>
-              <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-                Наш каталог постійно оновлюється. Перегляньте всі доступні варіанти в нашому повному списку авто.
-              </p>
-              <Button link="/rent" width="100%" height="48px">
-                Шукати ще
-              </Button>
-            </div>
-          </aside>
+          {/* Sidebar - Used for spacing consistency */}
+          <aside className="w-full lg:w-[320px] lg:shrink-0 hidden lg:block" />
 
           {/* Cars Content */}
           <main className="flex-1 w-full min-w-0">
@@ -105,6 +109,7 @@ const FavoritesPage = () => {
                 cars={data?.items || []} 
                 total={data?.items.length || 0} 
                 isLoading={isLoading} 
+                bottomBanner={searchMoreBanner}
               />
             )}
           </main>
