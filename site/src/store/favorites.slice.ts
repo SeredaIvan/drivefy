@@ -1,13 +1,16 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { logout } from './auth.slice';
 import { RootState } from './index';
+import { REHYDRATE } from 'redux-persist';
 
 export interface FavoritesState {
   items: string[]; // array of carIds
+  isRehydrated: boolean;
 }
 
 const initialState: FavoritesState = {
   items: [],
+  isRehydrated: false,
 };
 
 const favoritesSlice = createSlice({
@@ -35,8 +38,13 @@ const favoritesSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(logout, (state) => {
-      state.items = [];
+    builder.addCase(REHYDRATE, (state, action: any) => {
+      // When rehydration happens, we mark it as done
+      // and ensure items is an array
+      if (action.key === 'root' && action.payload?.favorites) {
+        state.items = Array.isArray(action.payload.favorites.items) ? action.payload.favorites.items : [];
+      }
+      state.isRehydrated = true;
     });
   },
 });
@@ -46,5 +54,7 @@ export const { toggleFavorite, setFavorites, clearFavorites } = favoritesSlice.a
 export const selectFavoritesItems = (state: RootState) => {
   return Array.isArray(state.favorites?.items) ? state.favorites.items : [];
 };
+
+export const selectIsFavoritesRehydrated = (state: RootState) => state.favorites.isRehydrated;
 
 export default favoritesSlice.reducer;

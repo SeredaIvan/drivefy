@@ -9,7 +9,7 @@ import { Button } from './ui/Button';
 import { IUser } from "@common";
 import { NavLink } from './ui/NavLink';
 import { HeartOutlined } from '@ant-design/icons';
-import { selectFavoritesItems } from '@/store/favorites.slice';
+import { selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 
 interface Props {
   initialUser?: Partial<IUser> | null;
@@ -26,29 +26,29 @@ export const UserActions = ({ initialUser = null }: Props) => {
   const userStore = useSelector(selectCurrentUser);
   const isInitialized = useSelector(selectIsAuthInitialized);
   const favoritesCount = useSelector(selectFavoritesItems).length;
+  const isFavoritesRehydrated = useSelector(selectIsFavoritesRehydrated);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+// Determine current auth state (Prefer Redux after initialization, otherwise use SSR)
+const isAuth = mounted && isInitialized ? isAuthenticatedStore : !!initialUser;
+const currentUser = mounted && isInitialized ? userStore : initialUser;
 
-  // Determine current auth state (Prefer Redux after initialization, otherwise use SSR)
-  const isAuth = mounted && isInitialized ? isAuthenticatedStore : !!initialUser;
-  const currentUser = mounted && isInitialized ? userStore : initialUser;
-
-  const renderFavorites = () => (
-    <Link 
-      href="/favorites" 
-      className="relative w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105"
-      title="Збережені авто"
-    >
-      <HeartOutlined className="text-[22px] text-brand-navy" />
-      {mounted && favoritesCount > 0 && (
-        <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-accent text-white text-[11px] font-bold flex items-center justify-center rounded-full border-2 border-white shadow-sm">
-          {favoritesCount}
-        </span>
-      )}
-    </Link>
-  );
+const renderFavorites = () => (
+  <Link 
+    href="/favorites" 
+    className="relative w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105"
+    title="Збережені авто"
+  >
+    <HeartOutlined className="text-[22px] text-brand-navy" />
+    {mounted && isFavoritesRehydrated && favoritesCount > 0 && (
+      <span className="absolute -top-1 -right-1 w-5 h-5 bg-brand-accent text-white text-[11px] font-bold flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+        {favoritesCount}
+      </span>
+    )}
+  </Link>
+);
 
   if (isAuth && currentUser) {
     return (

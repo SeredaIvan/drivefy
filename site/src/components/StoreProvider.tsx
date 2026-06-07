@@ -36,14 +36,7 @@ export function StoreProvider({
   
   return (
     <Provider store={storeRef.current}>
-      {persistor && isMounted ? (
-        <PersistGate loading={null} persistor={persistor}>
-          {children}
-        </PersistGate>
-      ) : (
-        /* During SSR and initial Hydration, we render children directly */
-        children
-      )}
+      {children}
     </Provider>
   );
 }

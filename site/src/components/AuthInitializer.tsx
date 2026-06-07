@@ -1,41 +1,54 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/services/features/auth.api';
 import { useSyncFavoritesMutation } from '@/services/features/favorites.api';
-import { setCredentials, logout, selectIsAuthenticated, setInitialized } from '@/store/auth.slice';
-import { setFavorites, selectFavoritesItems } from '@/store/favorites.slice';
+import { setCredentials, logout, selectIsAuthenticated, setInitialized, selectIsAuthInitialized } from '@/store/auth.slice';
+import { setFavorites, selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 import { RootState } from '@/store';
 
 export const AuthInitializer = ({ children }: { children: React.ReactNode }) => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isAuthInitialized = useSelector(selectIsAuthInitialized);
   const localFavorites = useSelector(selectFavoritesItems);
+  const isFavoritesRehydrated = useSelector(selectIsFavoritesRehydrated);
   const hasSynced = useRef(false);
+  const [mounted, setMounted] = useState(false);
   
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // 1. Fetch fresh user data from server via HttpOnly cookie
-  // This verifies if the persisted session is still valid on the server
-  const { data: userResponse, isError } = useGetMeQuery(undefined, {
-    skip: false, 
+  const { data: userResponse, isError, isLoading } = useGetMeQuery(undefined, {
+    skip: !mounted, // Only fetch on client
   });
 
   const [syncFavorites] = useSyncFavoritesMutation();
 
   useEffect(() => {
+    if (!mounted || !isFavoritesRehydrated) return;
+
     if (userResponse?.data) {
       // Always sync fresh server data to Redux
       dispatch(setCredentials(userResponse.data));
 
       // Sync favorites if not synced yet in this session
-      if (!hasSynced.current) {
+      if (!hasSynced.current && isFavoritesRehydrated) {
         hasSynced.current = true;
         syncFavorites(localFavorites)
           .unwrap()
-          .then((mergedFavorites) => {
+          .then((response: any) => {
+            // Handle both raw array and wrapped object { items: [], total: ... }
+            const mergedFavorites = Array.isArray(response) ? response : (response?.items || []);
             dispatch(setFavorites(mergedFavorites));
           })
-          .catch((err) => console.error('Failed to sync favorites', err));
+          .catch((err) => {
+            console.error('Failed to sync favorites', err);
+            hasSynced.current = false; // Allow retry
+          });
       }
     } else if (isError) {
       // If server says unauthorized, but Redux thinks we are logged in,
@@ -45,9 +58,8 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
       } else {
         dispatch(setInitialized());
       }
-      hasSynced.current = false;
     }
-  }, [userResponse, isError, dispatch, isAuthenticated, syncFavorites, localFavorites]);
+  }, [userResponse, isError, dispatch, isAuthenticated, syncFavorites, localFavorites, mounted, isFavoritesRehydrated]);
 
   return <>{children}</>;
 };

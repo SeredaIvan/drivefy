@@ -38,9 +38,6 @@ const authSlice = createSlice({
       state.token = null;
       state.isAuthenticated = false;
       state.isInitialized = true;
-      if (typeof window !== 'undefined') {
-        localStorage.clear();
-      }
     },
     setInitialized: (state) => {
       state.isInitialized = true;

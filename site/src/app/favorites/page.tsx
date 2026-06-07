@@ -5,17 +5,35 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { useGetFleetQuery } from '@/services/features/cars.api';
 import { CarCard } from '@/components/CarCard';
-import { selectFavoritesItems } from '@/store/favorites.slice';
+import { selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 import Link from "next/link";
 
 const FavoritesPage = () => {
   const favoriteIds = useSelector(selectFavoritesItems);
+  const isRehydrated = useSelector(selectIsFavoritesRehydrated);
   
   const { data, isLoading, isError } = useGetFleetQuery(
     { ids: favoriteIds, limit: 100 },
-    { skip: favoriteIds.length === 0 }
+    { skip: !isRehydrated || favoriteIds.length === 0 }
   );
 
+  // 1. Loading state (Rehydrating from LocalStorage)
+  if (!isRehydrated) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-12">
+        <div className="animate-pulse">
+           <div className="h-12 w-64 bg-gray-100 rounded-lg mb-10" />
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+             {[...Array(4)].map((_, i) => (
+               <div key={i} className="w-[366px] h-[481px] bg-gray-50 rounded-[16px]" />
+             ))}
+           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Empty state (After rehydration, still no IDs)
   if (favoriteIds.length === 0) {
     return (
       <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-12 text-center">

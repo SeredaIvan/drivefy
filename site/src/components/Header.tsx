@@ -103,7 +103,11 @@ export async function Header() {
 
         {/* Mobile Header Actions (Burger & Drawer) */}
         <Suspense fallback={null}>
-          <HeaderClient cityOptions={cityOptions} />
+          <HeaderClient 
+            cityOptions={cityOptions} 
+            initialUser={session ? { id: session.id, email: session.email, role: session.role as any, name: session.name } : null}
+            initialIsStaff={isStaff}
+          />
         </Suspense>
       </div>
     </header>
