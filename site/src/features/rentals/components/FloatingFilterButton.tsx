@@ -14,6 +14,7 @@ export const FloatingFilterButton: React.FC<FloatingFilterButtonProps> = ({
   triggerRef 
 }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,21 +22,35 @@ export const FloatingFilterButton: React.FC<FloatingFilterButtonProps> = ({
       
       const rect = triggerRef.current.getBoundingClientRect();
       // Show button when the sentinel (triggerRef) top is above the viewport
-      // Add a small offset (100px) for smoother experience
       setIsVisible(rect.top < -100);
     };
 
+    // Observer to detect when footer is in view
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsFooterVisible(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+
+    const footer = document.getElementById('main-footer');
+    if (footer) observer.observe(footer);
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    // Initial check
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (footer) observer.unobserve(footer);
+    };
   }, [triggerRef]);
+
+  const shouldShow = isVisible && !isFooterVisible;
 
   return (
     <div className={`
       fixed bottom-10 left-4 right-4 md:left-auto md:right-8 md:w-[320px] z-[9999] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]
-      ${isVisible ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-20 opacity-0 scale-95 pointer-events-none'}
+      ${shouldShow ? 'translate-y-0 opacity-100 scale-100 pointer-events-auto' : 'translate-y-20 opacity-0 scale-95 pointer-events-none'}
     `}>
       <button
         onClick={(e) => {
