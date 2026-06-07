@@ -8,7 +8,13 @@ import { setCredentials, logout, selectIsAuthenticated, setInitialized, selectIs
 import { setFavorites, selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 import { RootState } from '@/store';
 
-export const AuthInitializer = ({ children }: { children: React.ReactNode }) => {
+export const AuthInitializer = ({ 
+  children,
+  initialHasToken = false
+}: { 
+  children: React.ReactNode;
+  initialHasToken?: boolean;
+}) => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const isAuthInitialized = useSelector(selectIsAuthInitialized);
@@ -22,14 +28,21 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
   }, []);
 
   // 1. Fetch fresh user data from server via HttpOnly cookie
+  // Only fetch if we are on client AND the server indicated a token exists
   const { data: userResponse, isError, isLoading } = useGetMeQuery(undefined, {
-    skip: !mounted, // Only fetch on client
+    skip: !mounted || !initialHasToken, 
   });
 
   const [syncFavorites] = useSyncFavoritesMutation();
 
   useEffect(() => {
     if (!mounted || !isFavoritesRehydrated) return;
+
+    // If no token was found on server, just mark as initialized and stop
+    if (!initialHasToken) {
+      dispatch(setInitialized());
+      return;
+    }
 
     if (userResponse?.data) {
       // Always sync fresh server data to Redux

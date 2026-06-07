@@ -22,8 +22,14 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses = "font-bold rounded-[8px] flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
-  const defaultBg = className.includes('bg-') ? '' : 'bg-brand-accent';
-  const defaultText = className.includes('text-') ? '' : 'text-white';
+  
+  // Logic to determine if we should apply default background/text colors
+  const hasBgClass = className.split(' ').some(c => c.startsWith('bg-'));
+  const hasTextColorClass = className.split(' ').some(c => c.startsWith('text-') && !c.startsWith('text-['));
+  
+  const defaultBg = hasBgClass ? '' : 'bg-brand-accent';
+  const defaultText = hasTextColorClass ? '' : 'text-white';
+  
   const combinedClasses = `${baseClasses} ${defaultBg} ${defaultText} ${className}`;
   
   const customStyle = {

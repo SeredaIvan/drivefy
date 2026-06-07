@@ -16,29 +16,35 @@ const geistMono = Geist_Mono({
 });
 
 import { HeaderWrapper } from '@/components/HeaderWrapper';
+import { Footer } from '@/components/Footer';
 import {Suspense} from "react";
+import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
   title: 'Drivefy',
   description: 'Car Rental Management System',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const hasToken = cookieStore.has('token');
+
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`} suppressHydrationWarning>
         <StoreProvider>
-          <AuthInitializer>
+          <AuthInitializer initialHasToken={hasToken}>
             <HeaderWrapper>
               <Header />
             </HeaderWrapper>
             <Suspense fallback={null}>
-              <main>{children}</main>
+              <main className="flex-1">{children}</main>
             </Suspense>
+            <Footer />
           </AuthInitializer>
         </StoreProvider>
       </body>

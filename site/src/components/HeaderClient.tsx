@@ -67,7 +67,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
       <MobileNavDrawer 
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        user={user}
+        user={user as IUser | null}
         onLogout={handleLogout}
         isStaff={isStaff}
         cityOptions={cityOptions}

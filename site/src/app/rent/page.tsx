@@ -1,14 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { useCarFilters } from '@/features/rentals/hooks/useCarFilters';
 import { useCarsListLogic } from '@/features/rentals/hooks/useCarsListLogic';
 import { CarFiltersPanel } from '@/features/rentals/components/CarFiltersPanel';
 import { CarList } from '@/features/rentals/components/CarList';
 
 import { CategorySelector } from '@/features/rentals/components/CategorySelector';
+import { FloatingFilterButton } from '@/features/rentals/components/FloatingFilterButton';
 
 export default function GeneralRentPage() {
+  const filterTriggerRef = useRef<HTMLDivElement>(null);
   const { 
     filters, 
     updateFilter, 
@@ -22,6 +24,12 @@ export default function GeneralRentPage() {
     filters,
     popularSort: filters.popularSort
   });
+
+  const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
+    if (key === 'popularSort') return false;
+    if (Array.isArray(value)) return value.length > 0;
+    return value !== undefined && value !== null && value !== '';
+  }).length;
 
   return (
     <div className="min-h-screen bg-[#F8F9FB]">
@@ -61,12 +69,15 @@ export default function GeneralRentPage() {
           />
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-8 items-start relative">
           
+          {/* Sentinel for floating button visibility */}
+          <div ref={filterTriggerRef} className="absolute top-0 left-0 w-full h-10 pointer-events-none -z-10" />
+
           {/* Filters Sidebar */}
           <aside className="w-full lg:w-[320px] lg:shrink-0">
             {/* Mobile Filter Toggle Button */}
-            <div className="lg:hidden ">
+            <div className="lg:hidden mb-6">
               <button 
                 onClick={toggleMobileFilters}
                 className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 p-4 rounded-2xl shadow-sm text-brand-navy font-bold hover:bg-gray-50 transition-colors"
@@ -101,6 +112,13 @@ export default function GeneralRentPage() {
 
         </div>
       </div>
+
+      {/* Floating Filter Button (Shows when main trigger is out of view) */}
+      <FloatingFilterButton 
+        onClick={toggleMobileFilters}
+        activeFiltersCount={activeFiltersCount}
+        triggerRef={filterTriggerRef}
+      />
     </div>
   );
 }
