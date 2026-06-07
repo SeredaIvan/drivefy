@@ -42,7 +42,7 @@ export const CarHero: React.FC<CarHeroProps> = ({ car }) => {
       {/* Left: Image */}
       <div className="relative aspect-[4/3] w-full bg-gray-50 rounded-[24px] overflow-hidden">
         <Image 
-          src={car.imageUrl || '/bmw_x5.jpg'} 
+          src={car.imageUrl || '/no_image.jpg'}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
           fill
           priority

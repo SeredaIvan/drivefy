@@ -13,12 +13,12 @@ export const useBookingLogic = (dailyPrice: string | number) => {
     const end = dayjs(endDate);
     
     let days = 0;
-    if (start.isValid() && end.isValid() && !end.isBefore(start)) {
+    if (start.isValid() && end.isValid() && (end.isSame(start, 'day') || end.isAfter(start, 'day'))) {
       days = end.diff(start, 'day') + 1;
     }
 
     const rentalTotal = price * days;
-    const insuranceFee = days > 0 ? 15 : 0; // Flat fee example
+    const insuranceFee = days > 0 ? 15 : 0; // Standard fixed fee
     const serviceFee = days > 0 ? 5 : 0;
     
     return {

@@ -77,6 +77,7 @@ export interface ICar {
   maintenanceRecords?: IMaintenanceRecord[];
   
   imageUrl?: string;
+  images?: string[];
   createdAt: string;
   updatedAt: string;
 }

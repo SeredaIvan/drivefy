@@ -13,6 +13,7 @@ import {
   useGetFuelTypesQuery,
   useGetTransmissionTypesQuery,
   useCreateMaintenanceRecordMutation,
+  useUploadCarImagesMutation,
 } from '../api/cars.api';
 import { useGetCompanyPickupPointsQuery, useGetCitiesQuery } from '@/services/features/pickup-points.api';
 import { CarService } from '../services/car.service';
@@ -36,6 +37,7 @@ export const useCarsLogic = () => {
   const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
   const [deleteCar] = useDeleteCarMutation();
   const [createMaintenance, { isLoading: isCreatingMaintenance }] = useCreateMaintenanceRecordMutation();
+  const [uploadCarImages, { isLoading: isUploadingImages }] = useUploadCarImagesMutation();
 
   // Reference data queries
   const { data: brandsData } = useGetCarBrandsQuery();
@@ -164,7 +166,9 @@ export const useCarsLogic = () => {
 
   const onFinish = async (values: any) => {
     try {
+      console.log('Form values.images before format:', values.images);
       const payload = CarService.formatCarPayload(values, user?.companyId);
+      console.log('Formatted payload:', payload);
       
       if (editingCar) {
         await updateCar({ id: editingCar.id, body: payload }).unwrap();
@@ -275,6 +279,7 @@ export const useCarsLogic = () => {
       handleSearch,
       handleFilterChange,
       handleTableChange,
+      uploadCarImages,
     }
   };
 };

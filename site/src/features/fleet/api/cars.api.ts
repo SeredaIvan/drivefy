@@ -23,6 +23,7 @@ export interface ICreateCarRequest {
   insuranceCompanyName?: string;
   insurancePolicyNumber?: string;
   insuranceExpiryDate?: string;
+  images?: string[];
 }
 
 export interface IUpdateCarRequest {
@@ -132,6 +133,14 @@ export const fleetApi = api.injectEndpoints({
         { type: ApiTagTypes.CAR, id: 'LIST' }
       ],
     }),
+
+    uploadCarImages: builder.mutation<{ message: string; data: { path: string }[] }, FormData>({
+      query: (body) => ({
+        url: '/files',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -149,4 +158,5 @@ export const {
   useGetTransmissionTypesQuery,
   useGetCarDisabledRangesQuery,
   useCreateMaintenanceRecordMutation,
+  useUploadCarImagesMutation,
 } = fleetApi;

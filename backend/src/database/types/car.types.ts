@@ -30,6 +30,7 @@ export interface CarAttributes {
   insurancePolicyNumber?: string;
   insuranceExpiryDate?: Date;
   imageUrl?: string;
+  images?: string[];
   createdAt?: Date;
   updatedAt?: Date;
 

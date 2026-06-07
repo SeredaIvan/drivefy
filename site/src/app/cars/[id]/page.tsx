@@ -71,7 +71,7 @@ export default async function CarDetailPage({ params }: PageProps) {
           {/* 1. Gallery */}
           <div className="relative aspect-[16/9] w-full rounded-[32px] overflow-hidden shadow-sm bg-gray-50 group">
             <Image 
-              src={car.imageUrl || '/bmw_x5.jpg'} 
+              src={car.imageUrl || '/no_image.jpg'}
               alt={`${car.carBrand?.name} ${car.carModel?.name}`}
               fill
               priority
@@ -118,6 +118,7 @@ export default async function CarDetailPage({ params }: PageProps) {
         <aside className="hidden lg:block w-[380px] shrink-0" id="booking-card-desktop">
           <div className="sticky top-28">
             <BookingCard 
+              carId={car.id}
               dailyPrice={car.dailyPrice} 
               disabled={!isAvailable} 
               disabledMessage={getDisabledMessage()} 
@@ -128,7 +129,7 @@ export default async function CarDetailPage({ params }: PageProps) {
       </div>
 
       {/* Mobile Fixed Bottom Bar */}
-      <MobileBookingBar dailyPrice={car.dailyPrice} disabled={!isAvailable} />
+      <MobileBookingBar carId={car.id} dailyPrice={car.dailyPrice} disabled={!isAvailable} />
     </div>
   );
 }

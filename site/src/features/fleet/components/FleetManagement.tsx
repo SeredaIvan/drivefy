@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Button, Modal, Form, Input, Select, Typography, Space, InputNumber, DatePicker, Divider } from 'antd';
-import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined } from '@ant-design/icons';
+import { Button, Modal, Form, Input, Select, Typography, Space, InputNumber, DatePicker, Divider, Upload } from 'antd';
+import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined, UploadOutlined } from '@ant-design/icons';
 import { useCarsLogic } from '../hooks/useCarsLogic';
 import { FleetTable } from './FleetTable';
 import { FleetFilterPanel } from './FleetFilterPanel';
@@ -29,6 +29,27 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
   } = useCarsLogic();
 
   const isOwner = state.isOwner;
+
+  const normFile = (e: any) => {
+    if (Array.isArray(e)) {
+      return e;
+    }
+    return e?.fileList;
+  };
+
+  const customUploadRequest = async (options: any) => {
+    const { file, onSuccess, onError } = options;
+    const formData = new FormData();
+    formData.append('entity', 'cars');
+    formData.append('files', file);
+
+    try {
+      const result = await handlers.uploadCarImages(formData).unwrap();
+      onSuccess(result, file);
+    } catch (error) {
+      onError(error);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -162,6 +183,32 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
               <InputNumber placeholder="Рік" className="w-full" min={1900} max={2030} />
             </Form.Item>
           </div>
+
+          <Divider titlePlacement="left" className="m-0 my-2">
+            <Space>
+              <CarOutlined />
+              <span className="text-sm font-medium">Фотографії авто</span>
+            </Space>
+          </Divider>
+          
+          <Form.Item 
+            name="images" 
+            valuePropName="fileList" 
+            getValueFromEvent={normFile} 
+            className="m-0"
+          >
+            <Upload
+              listType="picture-card"
+              multiple
+              customRequest={customUploadRequest}
+              accept="image/*"
+            >
+              <div>
+                <UploadOutlined />
+                <div style={{ marginTop: 8 }}>Додати фото</div>
+              </div>
+            </Upload>
+          </Form.Item>
 
           <div className="flex gap-3 mt-2">
             <Form.Item name="pickupPointId" label="Локація" rules={[{ required: true }]} className="m-0 flex-1">

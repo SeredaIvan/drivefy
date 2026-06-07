@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge } from 'antd';
-import { EditOutlined, SafetyCertificateOutlined, ToolOutlined } from '@ant-design/icons';
+import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge, Carousel, Image } from 'antd';
+import { EditOutlined, SafetyCertificateOutlined, ToolOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { ICar } from '@common';
 
 import { useGetCarDisabledRangesQuery } from '../api/cars.api';
@@ -22,6 +22,15 @@ interface CarDetailsModalProps {
   isOwner: boolean;
 }
 
+const CustomArrow = ({ type, onClick }: { type: 'left' | 'right', onClick?: () => void }) => (
+  <div 
+    onClick={onClick}
+    className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-8 h-8 flex items-center justify-center bg-white/80 hover:bg-white text-gray-800 rounded-full shadow-md transition-all ${type === 'left' ? 'left-2' : 'right-2'}`}
+  >
+    {type === 'left' ? <LeftOutlined /> : <RightOutlined />}
+  </div>
+);
+
 export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
   car,
   isOpen,
@@ -38,6 +47,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
   if (!car) return null;
 
   const insuranceStatus = CarService.getInsuranceStatus(car);
+  const images = car.images?.length ? car.images : (car.imageUrl ? [car.imageUrl] : []);
 
   const cellRender = (current: dayjs.Dayjs, info: any) => {
     if (info.type === 'date') {
@@ -100,6 +110,41 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
               Додати ТО
             </Button>
           </Space>
+        )}
+
+        {images.length === 0 ? (
+          <div className="w-full rounded-xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center p-4">
+            <Image 
+              src="/no_image.jpg"
+              alt="No image" 
+              className="w-full h-[300px] object-contain opacity-50"
+              preview={false}
+            />
+          </div>
+        ) : (
+          <div className="w-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200 relative group">
+            <Carousel 
+              arrows 
+              prevArrow={<CustomArrow type="left" />}
+              nextArrow={<CustomArrow type="right" />}
+              dots={{ className: 'custom-carousel-dots' }}
+            >
+              {images.map((url, idx) => (
+                <div key={idx} className="w-full h-[300px] flex items-center justify-center bg-gray-100">
+                  <Image 
+                    src={url.startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}${url}` : url} 
+                    alt={`${car.carBrand?.name} ${car.carModel?.name} - Photo ${idx + 1}`} 
+                    className="w-full h-[300px] object-contain"
+                    fallback="/no_image.jpg"
+                  />
+                </div>
+              ))}
+            </Carousel>
+            <style>{`
+              .custom-carousel-dots li button { background: rgba(0,0,0,0.4) !important; height: 6px !important; border-radius: 4px; }
+              .custom-carousel-dots li.slick-active button { background: #f59e0b !important; }
+            `}</style>
+          </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

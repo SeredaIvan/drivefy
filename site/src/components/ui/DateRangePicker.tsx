@@ -145,11 +145,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <button
             type="button"
             onClick={() => { setIsOpen(true); setSelectionPhase('start'); }}
-            className={`h-[52px] px-3 rounded-xl border flex items-center justify-between bg-gray-50 transition-all
-              ${isOpen && selectionPhase === 'start' ? 'border-brand-accent ring-4 ring-brand-accent/5' : 'border-gray-200 hover:border-gray-300'}
+            className={`h-[52px] px-4 rounded-[8px] border-2 flex items-center justify-between bg-white transition-all
+              ${isOpen && selectionPhase === 'start' ? 'border-brand-accent shadow-[0_0_0_4px_rgba(245,158,11,0.1)]' : 'border-brand-accent-two hover:border-brand-accent'}
             `}
           >
-            <span className={`text-sm font-bold ${startDate ? 'text-brand-navy' : 'text-gray-400'}`}>
+            <span className={`text-[16px] font-bold ${startDate ? 'text-brand-navy' : 'text-gray-400'}`}>
               {startDate ? dayjs(startDate).format('DD.MM.YYYY') : 'Оберіть дату'}
             </span>
           </button>
@@ -161,11 +161,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <button
             type="button"
             onClick={() => { setIsOpen(true); setSelectionPhase('end'); }}
-            className={`h-[52px] px-3 rounded-xl border flex items-center justify-between bg-gray-50 transition-all
-              ${isOpen && selectionPhase === 'end' ? 'border-brand-accent ring-4 ring-brand-accent/5' : 'border-gray-200 hover:border-gray-300'}
+            className={`h-[52px] px-4 rounded-[8px] border-2 flex items-center justify-between bg-white transition-all
+              ${isOpen && selectionPhase === 'end' ? 'border-brand-accent shadow-[0_0_0_4px_rgba(245,158,11,0.1)]' : 'border-brand-accent-two hover:border-brand-accent'}
             `}
           >
-            <span className={`text-sm font-bold ${endDate ? 'text-brand-navy' : 'text-gray-400'}`}>
+            <span className={`text-[16px] font-bold ${endDate ? 'text-brand-navy' : 'text-gray-400'}`}>
               {endDate ? dayjs(endDate).format('DD.MM.YYYY') : 'Оберіть дату'}
             </span>
           </button>

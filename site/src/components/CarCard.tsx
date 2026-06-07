@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ICar } from "@common";
@@ -10,19 +12,54 @@ interface CarCardProps {
 }
 
 export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const images = car.images?.length ? car.images : (car.imageUrl ? [car.imageUrl] : []);
+  const hasImages = images.length > 0;
+  const displayImages = hasImages ? images : ['/no_image.jpg'];
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isHovered && displayImages.length > 1) {
+      interval = setInterval(() => {
+        setCurrentImageIndex((prev) => (prev + 1) % displayImages.length);
+      }, 1500);
+    } else {
+      setCurrentImageIndex(0);
+    }
+    return () => clearInterval(interval);
+  }, [isHovered, displayImages.length]);
+
   return (
-    <div className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+    <div 
+      className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden group transition-shadow hover:shadow-md"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       {/* Photo Section */}
-      <div className="relative w-[366px] h-[234px]">
+      <div className="relative w-[366px] h-[234px] bg-gray-50 flex items-center justify-center">
         <Image
-          src={car.imageUrl || '/bmw_x5.jpg'}
+          src={displayImages[currentImageIndex].startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}${displayImages[currentImageIndex]}` : displayImages[currentImageIndex]}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
           fill
           priority={priority}
           loading={priority ? undefined : "lazy"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 366px"
-          className="object-cover rounded-[16px]"
+          className={`rounded-[16px] transition-opacity duration-300 ${hasImages ? 'object-cover' : 'object-contain p-4 opacity-50'}`}
         />
+        
+        {/* Indicators for multiple images */}
+        {hasImages && displayImages.length > 1 && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            {displayImages.map((_, idx) => (
+              <div 
+                key={idx} 
+                className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentImageIndex ? 'w-4 bg-brand-accent' : 'w-1.5 bg-white/60'}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col flex-1 px-5 py-4">

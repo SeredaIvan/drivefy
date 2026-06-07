@@ -139,4 +139,9 @@ export class CreateCarDto {
   @IsString()
   @IsOptional()
   imageUrl?: string;
+
+  @ApiPropertyOptional({ example: ['/uploads/cars/img1.webp', '/uploads/cars/img2.webp'] })
+  @IsString({ each: true })
+  @IsOptional()
+  images?: string[];
 }

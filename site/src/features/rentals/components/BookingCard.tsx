@@ -5,7 +5,11 @@ import { useBookingLogic } from '../hooks/useBookingLogic';
 import { Button } from '@/components/ui/Button';
 import dayjs from 'dayjs';
 
+import { DateRangePicker } from '@/components/ui/DateRangePicker';
+import { useGetCarDisabledRangesQuery } from '@/features/fleet/api/cars.api';
+
 interface BookingCardProps {
+  carId: string;
   dailyPrice: string | number;
   className?: string;
   disabled?: boolean;
@@ -13,12 +17,17 @@ interface BookingCardProps {
 }
 
 export const BookingCard: React.FC<BookingCardProps> = ({ 
+  carId,
   dailyPrice, 
   className = '', 
   disabled = false,
   disabledMessage = 'Автомобіль наразі недоступний для бронювання'
 }) => {
   const { state, setStartDate, setEndDate, handleBooking } = useBookingLogic(dailyPrice);
+  
+  const { data: disabledRanges = [] } = useGetCarDisabledRangesQuery(carId, {
+    skip: !carId
+  });
 
   return (
     <div className={`relative bg-white rounded-[32px] p-6 shadow-xl border border-gray-100 flex flex-col gap-6 ${className}`}>
@@ -41,32 +50,16 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           <span className="text-gray-400 text-lg">/ день</span>
         </div>
 
-        <div className="flex flex-col gap-4 mt-6">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[14px] font-bold text-brand-navy ml-1 uppercase tracking-wider">Дата бронювання</label>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] text-gray-400 font-bold ml-1 uppercase">Від</span>
-                <input 
-                  type="date" 
-                  value={state.startDate}
-                  min={dayjs().format('YYYY-MM-DD')}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="h-[52px] px-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-brand-navy focus:outline-none focus:border-brand-accent transition-all cursor-pointer"
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] text-gray-400 font-bold ml-1 uppercase">До</span>
-                <input 
-                  type="date" 
-                  value={state.endDate}
-                  min={state.startDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="h-[52px] px-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-bold text-brand-navy focus:outline-none focus:border-brand-accent transition-all cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-col gap-6 mt-6">
+          <DateRangePicker 
+            startDate={state.startDate}
+            endDate={state.endDate}
+            onChange={(start, end) => {
+              setStartDate(start);
+              setEndDate(end);
+            }}
+            disabledRanges={disabledRanges}
+          />
 
           <div className="bg-brand-navy/5 p-4 rounded-2xl flex flex-col gap-3 mt-2">
             <div className="flex justify-between items-center text-sm font-medium">

@@ -87,6 +87,14 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   imageUrl: string;
 
+  @ApiPropertyOptional({ example: ['/uploads/cars/img1.webp', '/uploads/cars/img2.webp'] })
+  @Column({
+    type: DataType.ARRAY(DataType.STRING),
+    allowNull: true,
+    defaultValue: [],
+  })
+  images: string[];
+
   @ApiProperty({ example: 1 })
   @ForeignKey(() => CarType)
   @Column({
