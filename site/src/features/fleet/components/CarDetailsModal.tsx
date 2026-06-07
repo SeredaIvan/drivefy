@@ -41,7 +41,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
 
   const cellRender = (current: dayjs.Dayjs, info: any) => {
     if (info.type === 'date') {
-      const isBusy = disabledRanges?.find(range => {
+      const isBusy = Array.isArray(disabledRanges) && disabledRanges.find(range => {
         const start = dayjs(range.dateFrom).startOf('day');
         const end = dayjs(range.dateTo).endOf('day');
         return current.isBetween(start, end, 'day', '[]');
@@ -55,6 +55,19 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
             </div>
           </Tooltip>
         );
+      }
+      if (car.insuranceExpiryDate) {
+        const expiryDate = dayjs(car.insuranceExpiryDate).startOf('day');
+        if (current.isSame(expiryDate, 'day')) {
+          return (
+            <Tooltip title={`Закінчення страховки: ${expiryDate.format('DD.MM.YYYY')}`}>
+              <div className="w-full h-full bg-blue-50 flex flex-col items-center justify-center rounded-sm text-blue-600 border border-blue-200 relative">
+                <span>{current.date()}</span>
+                <Badge status="processing" color="blue" className="absolute bottom-1 scale-75" />
+              </div>
+            </Tooltip>
+          );
+        }
       }
     }
     return info.originNode;
@@ -100,7 +113,11 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Клас">{car.type?.name}</Descriptions.Item>
-              <Descriptions.Item label="Локація">{car.pickupPoint?.address}</Descriptions.Item>
+              <Descriptions.Item label="Локація">
+                <span className="font-semibold">{car.pickupPoint?.city?.name || '—'}</span>
+                <br />
+                <span className="text-xs text-gray-500">{car.pickupPoint?.address || '—'}</span>
+              </Descriptions.Item>
               <Descriptions.Item label="Ціна/день">${car.dailyPrice}</Descriptions.Item>
               <Descriptions.Item label="Пробіг">{car.mileage || 0} км</Descriptions.Item>
               <Descriptions.Item label="Наступне ТО">

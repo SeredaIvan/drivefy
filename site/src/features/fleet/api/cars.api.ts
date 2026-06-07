@@ -116,6 +116,7 @@ export const fleetApi = api.injectEndpoints({
 
     getCarDisabledRanges: builder.query<{ dateFrom: string; dateTo: string }[], string>({
       query: (id) => `/cars/${id}/disabled-ranges`,
+      transformResponse: (response: ICollectionResponse<{ dateFrom: string; dateTo: string }>) => response.items,
       providesTags: (result, error, id) => [{ type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${id}` }],
     }),
 

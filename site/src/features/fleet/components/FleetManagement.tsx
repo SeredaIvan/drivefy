@@ -6,6 +6,8 @@ import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined } fr
 import { useCarsLogic } from '../hooks/useCarsLogic';
 import { FleetTable } from './FleetTable';
 import { FleetFilterPanel } from './FleetFilterPanel';
+import { CarDetailsModal } from './CarDetailsModal';
+import { MaintenanceModal } from './MaintenanceModal';
 import { CarStatus } from "@common";
 import { IPaginatedResponse } from "@common";
 import { ICar } from "@common";
@@ -66,7 +68,27 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
         onEdit={handlers.showModal}
         onDelete={handlers.handleDelete}
         onInsuranceEdit={handlers.showInsuranceModal}
+        onDetails={handlers.showDetailsModal}
         onChange={handlers.handleTableChange}
+      />
+
+      <CarDetailsModal
+        car={state.editingCar}
+        isOpen={state.isDetailsModalVisible}
+        onClose={handlers.handleCancel}
+        onEdit={handlers.showModal}
+        onInsuranceEdit={handlers.showInsuranceModal}
+        onAddMaintenance={handlers.showMaintenanceModal}
+        isOwner={isOwner}
+      />
+
+      <MaintenanceModal
+        car={state.editingCar}
+        isOpen={state.isMaintenanceModalVisible}
+        onClose={handlers.handleCancel}
+        form={forms.maintenanceForm}
+        onFinish={handlers.onMaintenanceFinish}
+        isSubmitting={state.isCreatingMaintenance}
       />
 
       {/* Main Car Modal */}

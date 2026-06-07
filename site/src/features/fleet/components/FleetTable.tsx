@@ -5,6 +5,7 @@ import {
   DeleteOutlined, 
   CarOutlined,
   SafetyCertificateOutlined,
+  EyeOutlined,
 } from '@ant-design/icons';
 import { ICar, CarStatus } from "@common";
 import { CarService } from '../services/car.service';
@@ -21,6 +22,7 @@ interface FleetTableProps {
   onEdit: (car: ICar) => void;
   onDelete: (id: string) => void;
   onInsuranceEdit: (car: ICar) => void;
+  onDetails: (car: ICar) => void;
   onChange: (pagination: any, filters: any, sorter: any) => void;
 }
 
@@ -32,6 +34,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
   onEdit,
   onDelete,
   onInsuranceEdit,
+  onDetails,
   onChange,
 }) => {
   const columns: ColumnsType<ICar> = [
@@ -153,6 +156,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
                 />
               </div>
             </Tooltip>
+            <Button type="text" icon={<EyeOutlined />} onClick={() => onDetails(record)} />
             {isOwner && (
               <>
                 <Button type="text" icon={<EditOutlined />} onClick={() => onEdit(record)} />
