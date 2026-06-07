@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ICar } from '@common/types';
+import { ICar } from "@common";
 import { Button } from './ui/Button';
 
 interface CarCardProps {

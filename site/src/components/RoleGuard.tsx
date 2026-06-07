@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { selectCurrentUser, selectIsAuthenticated } from '@/store/auth.slice';
-import { UserRole } from '@/common/constants/roles';
+import { UserRole } from "@common";
 import { RootState } from '@/store';
 
 interface RoleGuardProps {

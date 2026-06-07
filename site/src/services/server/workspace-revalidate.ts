@@ -3,7 +3,7 @@
 import { revalidateTag, revalidatePath } from 'next/cache';
 import { getServerSession } from './auth';
 import { isStaff } from './base';
-import { WorkspaceEntityType } from '@/common/types/workspace';
+import { WorkspaceEntityType } from "@common";
 
 /**
  * Centralized service to revalidate workspace-related data.

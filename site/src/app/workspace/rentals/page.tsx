@@ -1,7 +1,7 @@
 import React from 'react';
 import RentalsClient from './RentalsClient';
 import { getRentals } from '@/services/server/rentals';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { DEFAULT_PAGE_SIZE } from "@common";
 
 export const dynamic = 'force-dynamic';
 

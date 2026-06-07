@@ -42,10 +42,10 @@ export class ReviewService {
 
   async findAll(carId?: string): Promise<Review[]> {
     const where = carId ? { carId } : {};
-    return this.reviewModel.findAll({ 
+    return this.reviewModel.findAll({
       where,
       include: { all: true },
-      order: [['date', 'DESC']]
+      order: [['date', 'DESC']],
     });
   }
 

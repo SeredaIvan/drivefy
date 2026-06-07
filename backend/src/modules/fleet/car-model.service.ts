@@ -27,10 +27,13 @@ export class CarModelService {
 
   async findAll(brandId?: any): Promise<CarModel[]> {
     const where: WhereOptions = {};
-    
+
     if (brandId) {
       if (typeof brandId === 'string' && brandId.includes(',')) {
-        const ids = brandId.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+        const ids = brandId
+          .split(',')
+          .map((id) => parseInt(id.trim()))
+          .filter((id) => !isNaN(id));
         if (ids.length > 0) where.brandId = { [Op.in]: ids };
       } else if (Array.isArray(brandId)) {
         where.brandId = { [Op.in]: brandId };
@@ -40,10 +43,10 @@ export class CarModelService {
       }
     }
 
-    return this.modelModel.findAll({ 
+    return this.modelModel.findAll({
       where,
       include: { all: true },
-      order: [['name', 'ASC']]
+      order: [['name', 'ASC']],
     });
   }
 

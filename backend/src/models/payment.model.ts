@@ -1,7 +1,7 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
 import { Rental } from './rental.model';
 import { PickupPoint } from './pickup-point.model';
-import { PaymentEnum } from '../enums/payment-enum.enum';
+import { PaymentEnum } from '@common/enums';
 import { PaymentAttributes, PaymentCreationAttributes } from '../database/types/payment.types';
 import { IPaymentDetails } from '@common/types';
 

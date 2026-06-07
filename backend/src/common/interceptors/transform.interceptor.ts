@@ -1,18 +1,10 @@
-import {
-  Injectable,
-  NestInterceptor,
-  ExecutionContext,
-  CallHandler,
-} from '@nestjs/common';
+import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<T, any> {
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<any> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle().pipe(
       map((data) => {
         if (data === null || data === undefined) {
@@ -20,7 +12,12 @@ export class TransformInterceptor<T> implements NestInterceptor<T, any> {
         }
 
         // If it's already a standardized paginated response, don't wrap it
-        if (typeof data === 'object' && data.items && Array.isArray(data.items) && 'total' in data) {
+        if (
+          typeof data === 'object' &&
+          data.items &&
+          Array.isArray(data.items) &&
+          'total' in data
+        ) {
           return data;
         }
 
@@ -37,7 +34,7 @@ export class TransformInterceptor<T> implements NestInterceptor<T, any> {
         if (Array.isArray(data)) {
           return { items: data, total: data.length };
         }
-        
+
         // If it's already wrapped in data and nothing else (single object wrapper)
         if (typeof data === 'object' && 'data' in data && Object.keys(data).length === 1) {
           return data;

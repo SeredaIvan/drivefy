@@ -5,11 +5,11 @@ import {
   DeleteOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { IEmployee } from '@/common/types/users';
+import { IEmployee } from "@common";
 import { EmployeeService } from '../services/employee.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from '@/common/utils/table.utils';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { getSortOrder } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 import { ContactButton } from '@/components/ui/ContactButton';
 import type { ColumnsType } from 'antd/es/table/interface';
 

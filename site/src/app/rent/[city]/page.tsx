@@ -2,9 +2,9 @@ import React from 'react';
 import { getAllCities } from '@/services/server/cities';
 import { getPopularCarsByCity } from '@/services/server/cars';
 import CityRentPageClient from './CityRentPageClient';
-import { ICity } from '@/common/types/cities';
+import { ICity } from "@common";
 import { CitiesService } from '@/services/cities.service';
-import {ICar} from "@common/types";
+import {ICar} from "@common";
 
 interface PageProps {
   params: Promise<{ city: string }>;

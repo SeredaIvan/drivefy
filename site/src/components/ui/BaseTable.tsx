@@ -3,7 +3,7 @@
 import React from 'react';
 import {Table, Card, TablePaginationConfig} from 'antd';
 import type { TableProps } from 'antd';
-import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from "@common";
 import {TablePaginationPlacement} from "antd/es/table/interface";
 
 interface BaseTableProps<T> extends TableProps<T> {

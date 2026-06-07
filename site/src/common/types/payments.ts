@@ -1,15 +1,8 @@
+import { PaymentStatus } from '@common/enums';
 export enum PaymentMethod {
   CARD = 'card',
   CASH = 'cash',
   TRANSFER = 'transfer',
-}
-
-export enum PaymentStatus {
-  PENDING = 'pending',
-  SUCCESS = 'success',
-  FAILURE = 'failure',
-  REVERSED = 'reversed',
-  REFUNDED = 'refunded',
 }
 
 export interface IPaymentDetails {

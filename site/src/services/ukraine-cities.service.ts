@@ -1,7 +1,7 @@
 import centersData from './geocodingService/centers.json';
 import citiesData from './geocodingService/cities.json';
 import regionsData from './geocodingService/regions.json';
-import { capitalize } from '@/common/utils/string.utils';
+import { capitalize } from "@common";
 
 export interface CityData {
   ua: string;

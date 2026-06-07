@@ -1,5 +1,5 @@
 import { fetchWithAuth } from './base';
-import { ICollectionResponse } from '@/common/types/api';
+import { ICollectionResponse } from "@common";
 
 export interface IReview {
   id: number;

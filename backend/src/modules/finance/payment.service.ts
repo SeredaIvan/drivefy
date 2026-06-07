@@ -11,7 +11,7 @@ import {
   IsDateString,
   IsOptional,
 } from 'class-validator';
-import { PaymentEnum } from '../../enums/payment-enum.enum';
+import { PaymentEnum } from '@common/enums';
 
 export class CreatePaymentDto {
   @ApiProperty({ example: 1 })

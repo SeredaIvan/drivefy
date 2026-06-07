@@ -10,10 +10,9 @@ import {
 } from '../api/employees.api';
 import { useGetCompanyPickupPointsQuery } from '@/services/features/pickup-points.api';
 import { EmployeeService } from '../services/employee.service';
-import { IEmployee } from '@/common/types/users';
-import { IApiError, ICreateEmployeeRequest } from '@/common/types/api';
+import { IEmployee, formatApiError, ICreateEmployeeRequest } from "@common";
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from '@/common/types/workspace';
+import { WorkspaceEntityType } from "@common";
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -100,8 +99,7 @@ export const useEmployeesLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при збереженні');
+      message.error(formatApiError(err, 'Помилка при збереженні'));
     }
   };
 
@@ -112,8 +110,7 @@ export const useEmployeesLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при видаленні');
+      message.error(formatApiError(err, 'Помилка при видаленні'));
     }
   };
 

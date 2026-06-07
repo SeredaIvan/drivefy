@@ -1,4 +1,10 @@
-import { ApiPage, ApiLimit, ApiSortBy, ApiSortOrder, ApiSearch } from '../decorators/query.decorators';
+import {
+  ApiPage,
+  ApiLimit,
+  ApiSortBy,
+  ApiSortOrder,
+  ApiSearch,
+} from '../decorators/query.decorators';
 
 export class BaseQueryDto {
   @ApiPage()

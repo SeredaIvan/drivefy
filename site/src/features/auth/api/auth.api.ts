@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
-import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest, IApiResponse } from '@/common/types/api';
+import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest, IApiResponse } from "@common";
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IUser } from '@/common/types/users';
+import { IUser } from "@common";
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({

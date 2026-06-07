@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { PickupPointsManagement } from '@/features/locations/components/PickupPointsManagement';
-import { IPaginatedResponse } from '@/common/types/api';
+import { IPaginatedResponse } from "@common";
 import { IPickupPoint } from '@/services/features/pickup-points.api';
 
 interface PickupPointsClientProps {

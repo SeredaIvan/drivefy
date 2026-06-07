@@ -1,5 +1,5 @@
-import { ICity } from '@common/types';
-import { capitalize } from '@/common/utils/string.utils';
+import { ICity } from "@common";
+import { capitalize } from "@common";
 import { UkraineCitiesService } from './ukraine-cities.service';
 
 export const CitiesService = {

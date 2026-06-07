@@ -1,7 +1,7 @@
 import centersData from './centers.json';
 import citiesData from './cities.json';
 import regionsData from './regions.json';
-import { capitalize } from '@/common/utils/string.utils';
+import { capitalize } from "@common";
 
 export interface GeocodingResult {
   label: string;

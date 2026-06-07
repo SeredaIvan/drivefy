@@ -1,0 +1,41 @@
+export enum UserRole {
+  CLIENT = 'client',
+  EMPLOYEE = 'employee',
+  ADMIN = 'admin',
+  OWNER = 'owner',
+  GUEST = 'guest',
+}
+
+export enum CarStatus {
+  AVAILABLE = 'available',
+  RENTED = 'rented',
+  MAINTENANCE = 'maintenance',
+  UNAVAILABLE = 'unavailable',
+}
+
+export enum RentalStatus {
+  PENDING = 'pending',
+  ACTIVE = 'active',
+  COMPLETED = 'completed',
+  CANCELLED = 'cancelled',
+}
+
+export enum PaymentStatus {
+  PENDING = 'pending',
+  SUCCESS = 'success',
+  FAILURE = 'failure',
+  REVERSED = 'reversed',
+  REFUNDED = 'refunded',
+}
+
+export enum PaymentEnum {
+  CARD = 'card',
+  CASH = 'cash',
+  TRANSFER = 'transfer',
+}
+
+export enum PaymentType {
+  RENT = 'rent',
+  FINE = 'fine',
+  DAMAGE = 'damage',
+}

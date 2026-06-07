@@ -1,5 +1,5 @@
-import { IEmployee } from '@/common/types/users';
-import { UserRole } from '@/common/constants/roles';
+import { IEmployee } from "@common";
+import { UserRole } from "@common";
 
 export class EmployeeService {
   /**

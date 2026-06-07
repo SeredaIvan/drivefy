@@ -1,3 +1,4 @@
+import { UserRole } from '@common/enums';
 import {
   Controller,
   Get,
@@ -15,7 +16,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { UserRole } from '../../enums/user-role.enum';
+
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { UserQueryDto } from './dto/user-query.dto';
@@ -32,7 +33,7 @@ export class UsersController {
   async getCompanyEmployees(@Request() req, @Query() query: UserQueryDto) {
     let companyId = req.user.companyId;
 
-    // Fallback: If JWT doesn't have companyId (e.g. session was created before company), 
+    // Fallback: If JWT doesn't have companyId (e.g. session was created before company),
     // fetch fresh data from DB
     if (!companyId) {
       const user = await this.usersService.findOne(req.user.id);
@@ -55,7 +56,7 @@ export class UsersController {
       const user = await this.usersService.findOne(req.user.id);
       companyId = user?.companyId;
     }
-    
+
     // Only OWNER and ADMIN can create staff
     if (creatorRole !== UserRole.OWNER && creatorRole !== UserRole.ADMIN) {
       throw new ForbiddenException('You do not have permission to create staff');
@@ -91,14 +92,17 @@ export class UsersController {
     if (creatorRole !== UserRole.OWNER && creatorRole !== UserRole.ADMIN) {
       throw new ForbiddenException('You do not have permission to update staff');
     }
-    
+
     const targetUser = await this.usersService.findOne(id);
     if (!targetUser || targetUser.companyId !== companyId) {
       throw new ForbiddenException('User not found or belongs to another company');
     }
 
     // ADMIN cannot update another ADMIN or the OWNER
-    if (creatorRole === UserRole.ADMIN && (targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.OWNER)) {
+    if (
+      creatorRole === UserRole.ADMIN &&
+      (targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.OWNER)
+    ) {
       throw new ForbiddenException('Administrators cannot update other administrators or owners');
     }
 
@@ -131,7 +135,10 @@ export class UsersController {
     }
 
     // ADMIN cannot delete another ADMIN or the OWNER
-    if (creatorRole === UserRole.ADMIN && (targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.OWNER)) {
+    if (
+      creatorRole === UserRole.ADMIN &&
+      (targetUser.role === UserRole.ADMIN || targetUser.role === UserRole.OWNER)
+    ) {
       throw new ForbiddenException('Administrators cannot delete other administrators or owners');
     }
 

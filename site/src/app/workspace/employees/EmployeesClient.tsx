@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { EmployeesManagement } from '@/features/employees/components/EmployeesManagement';
-import { IPaginatedResponse } from '@/common/types/api';
-import { IEmployee } from '@/common/types/users';
+import { IPaginatedResponse } from "@common";
+import { IEmployee } from "@common";
 
 interface EmployeesClientProps {
   initialData: IPaginatedResponse<IEmployee>;

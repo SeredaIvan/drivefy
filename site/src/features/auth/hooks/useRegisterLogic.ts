@@ -2,7 +2,7 @@ import { message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useRegisterMutation, useRegisterBusinessMutation } from '../api/auth.api';
 import { useCreateCompanyMutation } from '../api/companies.api';
-import { IRegisterRequest, IRegisterBusinessRequest, ICreateCompanyRequest, IApiError } from '@/common/types/api';
+import { IRegisterRequest, IRegisterBusinessRequest, ICreateCompanyRequest, formatApiError } from "@common";
 
 export const useRegisterLogic = () => {
   const router = useRouter();
@@ -16,8 +16,7 @@ export const useRegisterLogic = () => {
       message.success('Реєстрація успішна! Тепер ви можете увійти.');
       router.push('/login');
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при реєстрації.');
+      message.error(formatApiError(err, 'Помилка при реєстрації.'));
     }
   };
 
@@ -27,8 +26,7 @@ export const useRegisterLogic = () => {
       message.success('Реєстрація бізнесу успішна! Тепер ви можете увійти.');
       router.push('/login');
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при реєстрації бізнесу.');
+      message.error(formatApiError(err, 'Помилка при реєстрації бізнесу.'));
     }
   };
 
@@ -36,10 +34,9 @@ export const useRegisterLogic = () => {
     try {
       await createCompany(values).unwrap();
       message.success('Компанію успішно створено!');
-      router.push('/profile');
+      router.push('/workspace');
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при створенні компанії.');
+      message.error(formatApiError(err, 'Помилка при створенні компанії.'));
     }
   };
 

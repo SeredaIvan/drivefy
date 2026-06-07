@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { IUser } from '@/common/types/users';
+import { IUser } from "@common";
 import { Button } from '@/components/ui/Button';
 
 interface ProfileInfoProps {

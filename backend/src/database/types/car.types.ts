@@ -1,5 +1,6 @@
+import { CarStatus } from '@common/enums';
 import { Optional } from 'sequelize';
-import { CarStatus } from '@common/types';
+
 import { FuelTypeAttributes } from './fuel-type.types';
 import { TransmissionTypeAttributes } from './transmission-type.types';
 
@@ -28,6 +29,7 @@ export interface CarAttributes {
   insuranceCompanyName?: string;
   insurancePolicyNumber?: string;
   insuranceExpiryDate?: Date;
+  imageUrl?: string;
   createdAt?: Date;
   updatedAt?: Date;
 

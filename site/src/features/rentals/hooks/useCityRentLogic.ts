@@ -1,8 +1,8 @@
 import { useGetCitiesQuery } from '@/features/locations/api/locations.api';
 import { useGetPopularCarsByCityQuery } from '@/features/fleet/api/cars.api';
 import { LocationService } from '@/features/locations/services/location.service';
-import { ICity } from '@/common/types/cities';
-import { ICar } from '@/common/types/cars';
+import { ICity } from "@common";
+import { ICar } from "@common";
 
 interface UseCityRentLogicProps {
   cityParam: string;

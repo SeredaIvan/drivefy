@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { FleetManagement } from '@/features/fleet/components/FleetManagement';
-import { IPaginatedResponse } from '@/common/types/api';
-import { ICar } from '@/common/types/cars';
+import { IPaginatedResponse } from "@common";
+import { ICar } from "@common";
 
 interface CarsClientProps {
   initialData: IPaginatedResponse<ICar>;

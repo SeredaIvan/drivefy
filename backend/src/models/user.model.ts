@@ -1,3 +1,4 @@
+import { UserRole } from '@common/enums';
 import {
   Table,
   Column,
@@ -10,7 +11,7 @@ import {
 import { UserAttributes, UserCreationAttributes } from '../database/types/user.types';
 import { PickupPoint } from './pickup-point.model';
 import { Company } from './company.model';
-import { UserRole } from '../enums/user-role.enum';
+
 import { Rental } from './rental.model';
 import { Review } from './review.model';
 

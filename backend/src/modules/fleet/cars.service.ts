@@ -1,3 +1,4 @@
+import { RentalStatus, CarStatus } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, WhereOptions, Includeable, Order } from 'sequelize';
@@ -10,10 +11,12 @@ import { City } from '../../models/city.model';
 import { Insurance } from '../../models/insurance.model';
 import { FuelType } from '../../models/fuel-type.model';
 import { TransmissionType } from '../../models/transmission-type.model';
+import { Rental } from '../../models/rental.model';
+import { MaintenanceRecord } from '../../models/maintenance-record.model';
+
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
-import { CarStatus } from '@common/types';
 
 @Injectable()
 export class CarsService {
@@ -25,7 +28,7 @@ export class CarsService {
   private validateInsurance(status: CarStatus, data: any) {
     if (status === CarStatus.AVAILABLE) {
       const { insuranceCompanyName, insurancePolicyNumber, insuranceExpiryDate } = data;
-      
+
       if (!insuranceCompanyName || !insurancePolicyNumber || !insuranceExpiryDate) {
         throw new BadRequestException(
           'Available cars must have insurance information (Company, Policy Number, and Expiry Date)',
@@ -43,7 +46,13 @@ export class CarsService {
   }
 
   async findAll(
-    query: FindCarsQueryDto & { brandId?: any; modelId?: any; fuelTypeId?: any; transmissionTypeId?: any; typeId?: any },
+    query: FindCarsQueryDto & {
+      brandId?: any;
+      modelId?: any;
+      fuelTypeId?: any;
+      transmissionTypeId?: any;
+      typeId?: any;
+    },
   ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
     const {
       page = 1,
@@ -75,17 +84,17 @@ export class CarsService {
     const offset = (page - 1) * limit;
 
     const where: any = {};
-    
+
     // Helper to combine singular and plural ID filters
     const getFilterIds = (plural?: any[], singular?: any): number[] | undefined => {
       const ids: number[] = [];
       if (Array.isArray(plural)) ids.push(...plural);
       else if (plural) ids.push(Number(plural));
-      
+
       if (Array.isArray(singular)) ids.push(...singular);
       else if (singular) ids.push(Number(singular));
-      
-      const uniqueIds = [...new Set(ids)].filter(id => !isNaN(id));
+
+      const uniqueIds = [...new Set(ids)].filter((id) => !isNaN(id));
       return uniqueIds.length > 0 ? uniqueIds : undefined;
     };
 
@@ -130,12 +139,12 @@ export class CarsService {
       { model: CarBrand, as: 'carBrand' },
       { model: CarModel, as: 'carModel' },
       { model: CarType, as: 'type' },
-      { 
-        model: PickupPoint, 
+      {
+        model: PickupPoint,
         as: 'pickupPoint',
         where: cityId ? { cityId } : undefined,
         required: !!cityId,
-        include: [{ model: City, as: 'city' }]
+        include: [{ model: City, as: 'city' }],
       },
       { model: Insurance, as: 'insurance' },
       { model: FuelType, as: 'fuelType' },
@@ -151,7 +160,7 @@ export class CarsService {
     }
 
     const order: any[] = [];
-    
+
     // Add primary popularity sort if requested
     if (popularSort !== undefined) {
       const popField = popularSort === 'ordersCount' ? 'ordersCount' : 'viewsCount';
@@ -176,7 +185,7 @@ export class CarsService {
           assocModel = PickupPoint;
           as = 'pickupPoint';
         }
-        
+
         if (assocModel) {
           order.push([{ model: assocModel, as }, parts[1], sortOrder]);
         } else {
@@ -212,10 +221,10 @@ export class CarsService {
         { model: CarBrand, as: 'carBrand' },
         { model: CarModel, as: 'carModel' },
         { model: CarType, as: 'type' },
-        { 
-          model: PickupPoint, 
+        {
+          model: PickupPoint,
           as: 'pickupPoint',
-          include: [{ model: City, as: 'city' }] 
+          include: [{ model: City, as: 'city' }],
         },
         { model: Insurance, as: 'insurance' },
         { model: FuelType, as: 'fuelType' },
@@ -235,15 +244,15 @@ export class CarsService {
 
   async update(id: string, updateCarDto: UpdateCarDto): Promise<Car> {
     const car = await this.findOne(id);
-    
+
     const newStatus = updateCarDto.status || car.status;
     const mergedData = {
       ...car.get({ plain: true }),
       ...updateCarDto,
     };
-    
+
     this.validateInsurance(newStatus, mergedData);
-    
+
     return car.update(updateCarDto);
   }
 
@@ -280,5 +289,51 @@ export class CarsService {
       ],
       limit,
     });
+  }
+
+  async getDisabledRanges(id: string): Promise<{ dateFrom: string; dateTo: string }[]> {
+    const car = await this.carModel.findByPk(id, {
+      include: [
+        {
+          model: Rental,
+          as: 'rentals',
+          where: {
+            status: { [Op.ne]: RentalStatus.CANCELLED },
+          },
+          required: false,
+        },
+        {
+          model: MaintenanceRecord,
+          as: 'maintenanceRecords',
+          required: false,
+        },
+      ],
+    });
+
+    if (!car) {
+      throw new NotFoundException(`Car with ID ${id} not found`);
+    }
+
+    const disabledRanges: { dateFrom: string; dateTo: string }[] = [];
+
+    if (car.rentals) {
+      car.rentals.forEach((rental) => {
+        disabledRanges.push({
+          dateFrom: rental.start_date.toString(),
+          dateTo: rental.end_date.toString(),
+        });
+      });
+    }
+
+    if (car.maintenanceRecords) {
+      car.maintenanceRecords.forEach((record) => {
+        disabledRanges.push({
+          dateFrom: record.dateStart.toString(),
+          dateTo: record.dateEnd.toString(),
+        });
+      });
+    }
+
+    return disabledRanges;
   }
 }

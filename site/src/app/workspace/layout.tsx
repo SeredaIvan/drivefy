@@ -10,7 +10,7 @@ import { ConfigProvider, App } from 'antd';
 import { NavLink } from '@/components/ui/NavLink';
 import { useSelector } from 'react-redux';
 import { selectIsOwner, selectIsAdmin } from '@/store/auth.slice';
-import { ROLES } from '@/common/constants/roles';
+import { ROLES } from "@common";
 
 export default function WorkspaceLayout({
   children,
@@ -129,7 +129,7 @@ export default function WorkspaceLayout({
                   
                   <div className="mt-auto pt-6 border-t border-white/5">
                     <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
-                       повернутися на сайт
+                       Повернутися на сайт
                     </Link>
                     <NavLink 
                       href="/profile" 

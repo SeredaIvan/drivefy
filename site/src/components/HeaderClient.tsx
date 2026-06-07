@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsStaff } from '@/store/auth.slice';
 import { useProfileLogic } from '@/features/users/hooks/useProfileLogic';
 import { MobileNavDrawer } from './MobileNavDrawer';
-import { ICity } from '@/common/types';
+import { ICity } from "@common";
 
 interface HeaderClientProps {
   cityOptions: { label: string; href: string }[];

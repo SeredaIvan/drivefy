@@ -1,5 +1,5 @@
-import { UserRole } from '@/common/constants/roles';
-import { IUser } from '@/common/types/users';
+import { UserRole } from "@common";
+import { IUser } from "@common";
 
 export class AuthService {
   /**

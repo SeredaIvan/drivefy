@@ -13,8 +13,7 @@ import {
   ICreatePickupPointRequest,
 } from '../api/locations.api';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from '@/common/types/workspace';
-import { IApiError } from '@/common/types/api';
+import { WorkspaceEntityType, formatApiError } from "@common";
 import debounce from 'lodash.debounce';
 import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
 import { UkraineCitiesService } from '@/services/ukraine-cities.service';
@@ -173,8 +172,7 @@ export const usePickupPointsLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при збереженні');
+      message.error(formatApiError(err, 'Помилка при збереженні'));
     }
   };
 

@@ -12,13 +12,14 @@ import {
   useGetCarTypesQuery,
   useGetFuelTypesQuery,
   useGetTransmissionTypesQuery,
+  useCreateMaintenanceRecordMutation,
 } from '../api/cars.api';
 import { useGetCompanyPickupPointsQuery } from '@/services/features/pickup-points.api';
 import { CarService } from '../services/car.service';
-import { ICar, CarStatus } from '@/common/types/cars';
-import { IApiError } from '@/common/types/api';
+import { ICar, CarStatus } from "@common";
+import { formatApiError } from "@common";
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from '@/common/types/workspace';
+import { WorkspaceEntityType } from "@common";
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -34,6 +35,7 @@ export const useCarsLogic = () => {
   const [createCar, { isLoading: isCreating }] = useCreateCarMutation();
   const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
   const [deleteCar] = useDeleteCarMutation();
+  const [createMaintenance, { isLoading: isCreatingMaintenance }] = useCreateMaintenanceRecordMutation();
 
   // Reference data queries
   const { data: brandsData } = useGetCarBrandsQuery();
@@ -54,9 +56,12 @@ export const useCarsLogic = () => {
   // Local UI state
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isInsuranceModalVisible, setIsInsuranceModalVisible] = useState(false);
+  const [isDetailsModalVisible, setIsDetailsModalVisible] = useState(false);
+  const [isMaintenanceModalVisible, setIsMaintenanceModalVisible] = useState(false);
   const [editingCar, setEditingCar] = useState<ICar | null>(null);
   const [form] = Form.useForm();
   const [insuranceForm] = Form.useForm();
+  const [maintenanceForm] = Form.useForm();
   
   const selectedBrandId = Form.useWatch('brandId', form);
   const selectedStatus = Form.useWatch('status', form);
@@ -132,12 +137,26 @@ export const useCarsLogic = () => {
     setIsInsuranceModalVisible(true);
   };
 
+  const showDetailsModal = (car: ICar) => {
+    setEditingCar(car);
+    setIsDetailsModalVisible(true);
+  };
+
+  const showMaintenanceModal = (car: ICar) => {
+    setEditingCar(car);
+    maintenanceForm.resetFields();
+    setIsMaintenanceModalVisible(true);
+  };
+
   const handleCancel = () => {
     setIsModalVisible(false);
     setIsInsuranceModalVisible(false);
+    setIsDetailsModalVisible(false);
+    setIsMaintenanceModalVisible(false);
     setEditingCar(null);
     form.resetFields();
     insuranceForm.resetFields();
+    maintenanceForm.resetFields();
   };
 
   const onFinish = async (values: any) => {
@@ -155,8 +174,7 @@ export const useCarsLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при збереженні');
+      message.error(formatApiError(err, 'Помилка при збереженні'));
     }
   };
 
@@ -170,8 +188,33 @@ export const useCarsLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при збереженні страховки');
+      message.error(formatApiError(err, 'Помилка при збереженні страховки'));
+    }
+  };
+
+  const onMaintenanceFinish = async (values: any) => {
+    if (!editingCar) return;
+    try {
+      const [start, end] = values.dates || [];
+      if (!start || !end) {
+        message.error('Оберіть дати ТО');
+        return;
+      }
+      
+      await createMaintenance({
+        carId: editingCar.id,
+        dateStart: start.toISOString(),
+        dateEnd: end.toISOString(),
+        description: values.description,
+        cost: values.cost.toString(),
+      }).unwrap();
+      
+      message.success('Запис ТО успішно створено');
+      handleCancel();
+      await triggerRevalidation();
+      router.refresh();
+    } catch (err: unknown) {
+      message.error(formatApiError(err, 'Помилка при створенні ТО'));
     }
   };
 
@@ -182,7 +225,7 @@ export const useCarsLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      message.error('Помилка при видаленні');
+      message.error(formatApiError(err, 'Помилка при видаленні'));
     }
   };
 
@@ -190,8 +233,11 @@ export const useCarsLogic = () => {
     state: {
       isModalVisible,
       isInsuranceModalVisible,
+      isDetailsModalVisible,
+      isMaintenanceModalVisible,
       isCreating,
       isUpdating,
+      isCreatingMaintenance,
       editingCar,
       isInsuranceRequired,
       selectedBrandId,
@@ -210,13 +256,17 @@ export const useCarsLogic = () => {
     forms: {
       form,
       insuranceForm,
+      maintenanceForm,
     },
     handlers: {
       showModal,
       showInsuranceModal,
+      showDetailsModal,
+      showMaintenanceModal,
       handleCancel,
       onFinish,
       onInsuranceFinish,
+      onMaintenanceFinish,
       handleDelete,
       handleSearch,
       handleFilterChange,

@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { IPickupPoint } from '@/services/features/pickup-points.api';
-import { ICollectionResponse } from '@/common/types/api';
+import { ICollectionResponse } from "@common";
 
 // Fix for default marker icons in Leaflet + Next.js
 const salonIcon = L.divIcon({

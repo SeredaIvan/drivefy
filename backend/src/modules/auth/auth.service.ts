@@ -1,8 +1,9 @@
+import { UserRole } from '@common/enums';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { CompanyService } from '../company/company.service';
-import { UserRole } from '../../enums/user-role.enum';
+
 import * as bcrypt from 'bcrypt';
 import { User } from '../../models/user.model';
 
@@ -24,14 +25,14 @@ export class AuthService {
   }
 
   async login(user: any) {
-    const payload = { 
-      email: user.email, 
-      sub: user.id, 
+    const payload = {
+      email: user.email,
+      sub: user.id,
       role: user.role,
       name: user.name,
       surname: user.surname,
       phone: user.phone,
-      companyId: user.companyId
+      companyId: user.companyId,
     };
     return {
       access_token: this.jwtService.sign(payload),
@@ -54,7 +55,9 @@ export class AuthService {
     // Check if user already exists
     const existingUser = await this.usersService.findByEmail(userData.email);
     if (existingUser) {
-      throw new UnauthorizedException('Користувач з таким email вже існує. Будь ласка, увійдіть в акаунт.');
+      throw new UnauthorizedException(
+        'Користувач з таким email вже існує. Будь ласка, увійдіть в акаунт.',
+      );
     }
 
     // 1. Create User

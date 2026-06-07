@@ -1,3 +1,4 @@
+import { RentalStatus } from '@common/enums';
 import {
   Table,
   Column,
@@ -9,7 +10,7 @@ import {
 } from 'sequelize-typescript';
 import { User } from './user.model';
 import { Car } from './car.model';
-import { RentStatus } from '../enums/rent-status.enum';
+
 import { Fine } from './fine.model';
 import { Payment } from './payment.model';
 import { Review } from './review.model';
@@ -76,10 +77,10 @@ export class Rental
   total_amount: string;
 
   @Column({
-    type: DataType.ENUM(...Object.values(RentStatus)),
+    type: DataType.ENUM(...Object.values(RentalStatus)),
     allowNull: false,
   })
-  status: RentStatus;
+  status: RentalStatus;
 
   @Column({
     type: DataType.BOOLEAN,

@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IRental, RentalStatus } from '@common/types';
-import { IPaginatedResponse, IApiResponse, ISearchQuery } from '@/common/types/api';
+import { IRental, RentalStatus } from "@common";
+import { IPaginatedResponse, IApiResponse, ISearchQuery } from "@common";
 
 export interface ICreateRentalRequest {
   clientId: number;

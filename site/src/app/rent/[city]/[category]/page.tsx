@@ -2,11 +2,11 @@ import React from 'react';
 import { getAllCities } from '@/services/server/cities';
 import { getCars } from '@/services/server/cars';
 import CityRentPageClient from '../CityRentPageClient';
-import { ICity } from '@/common/types/cities';
+import { ICity } from "@common";
 import { CitiesService } from '@/services/cities.service';
-import { ICar } from "@common/types";
-import { RENT_CAR_CATEGORIES, RentCarCategory } from '@/common/constants/rent-categories';
-import { CarStatus } from '@/common/types';
+import { ICar } from "@common";
+import { RENT_CAR_CATEGORIES, RentCarCategory } from "@common";
+import { CarStatus } from "@common";
 
 interface PageProps {
   params: Promise<{ city: string; category: string }>;

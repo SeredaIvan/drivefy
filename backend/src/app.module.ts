@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -11,6 +13,7 @@ import { CompanyModule } from './modules/company/company.module';
 import { LocationModule } from './modules/location/location.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
+import { FilesModule } from './modules/files/files.module';
 
 import { User } from './models/user.model';
 import { CarType } from './models/car-type.model';
@@ -66,6 +69,10 @@ import { TransmissionType } from './models/transmission-type.model';
         synchronize: false,
       }),
     }),
+    ServeStaticModule.forRoot({
+      rootPath: path.join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     AuthModule,
     UsersModule,
     FleetModule,
@@ -74,6 +81,7 @@ import { TransmissionType } from './models/transmission-type.model';
     LocationModule,
     FinanceModule,
     MaintenanceModule,
+    FilesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

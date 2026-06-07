@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ILoginResponse } from '@/common/types/api';
-import { IUser } from '@/common/types/users';
+import { ILoginResponse } from "@common";
+import { IUser } from "@common";
 
 interface AuthState {
   token: string | null;

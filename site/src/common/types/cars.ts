@@ -1,11 +1,6 @@
+import { CarStatus } from '@common/enums';
 import { IPickupPoint } from './locations';
 
-export enum CarStatus {
-  AVAILABLE = 'available',
-  RENTED = 'rented',
-  MAINTENANCE = 'maintenance',
-  UNAVAILABLE = 'unavailable',
-}
 
 export interface IFuelType {
   id: number;
@@ -16,7 +11,6 @@ export interface ITransmissionType {
   id: number;
   name: string;
   parentId?: number | null;
-  children?: ITransmissionType[];
 }
 
 export interface ICarBrand {
@@ -34,6 +28,17 @@ export interface ICarModel {
 export interface ICarType {
   id: number;
   name: string;
+}
+
+export interface IMaintenanceRecord {
+  id: number;
+  carId: string;
+  dateStart: string;
+  dateEnd: string;
+  description: string;
+  cost: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ICar {
@@ -69,6 +74,7 @@ export interface ICar {
   pickupPoint?: IPickupPoint;
   fuelType?: IFuelType;
   transmissionType?: ITransmissionType;
+  maintenanceRecords?: IMaintenanceRecord[];
   
   imageUrl?: string;
   createdAt: string;

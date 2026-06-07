@@ -31,14 +31,16 @@ export class PickupPointService {
     } = query;
 
     const offset = (page - 1) * limit;
-    const where: WhereOptions = { 
+    const where: WhereOptions = {
       companyId,
-      ...(search ? {
-        [Op.or]: [
-          { name: { [Op.iLike]: `%${search}%` } },
-          { address: { [Op.iLike]: `%${search}%` } },
-        ]
-      } : {}),
+      ...(search
+        ? {
+            [Op.or]: [
+              { name: { [Op.iLike]: `%${search}%` } },
+              { address: { [Op.iLike]: `%${search}%` } },
+            ],
+          }
+        : {}),
       ...(isSalon !== undefined ? { isSalon } : {}),
     };
 
@@ -62,7 +64,7 @@ export class PickupPointService {
     });
 
     return {
-      items: rows.map(point => point.get({ plain: true })),
+      items: rows.map((point) => point.get({ plain: true })),
       total: count,
       page,
       limit,
@@ -78,8 +80,8 @@ export class PickupPointService {
   }
 
   async findOne(id: number): Promise<PickupPoint> {
-    const point = await this.pickupPointModel.findByPk(id, { 
-      include: [{ model: City, as: 'city', attributes: ['name'] }] 
+    const point = await this.pickupPointModel.findByPk(id, {
+      include: [{ model: City, as: 'city', attributes: ['name'] }],
     });
     if (!point) {
       throw new NotFoundException(`PickupPoint with ID ${id} not found`);
@@ -109,7 +111,7 @@ export class PickupPointService {
 
   async update(id: number, dto: UpdatePickupPointDto): Promise<PickupPoint> {
     const point = await this.findOne(id);
-    
+
     let cityId = dto.cityId;
 
     if (!cityId && dto.cityName) {
@@ -121,7 +123,7 @@ export class PickupPointService {
     }
 
     const { cityName, ...data } = dto;
-    
+
     return point.update({
       ...data,
       cityId: cityId !== undefined ? cityId : point.cityId,

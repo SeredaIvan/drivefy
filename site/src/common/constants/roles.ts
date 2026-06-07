@@ -1,20 +1,11 @@
-/**
- * Centralized User Roles
- */
-export enum UserRole {
-  OWNER = 'owner',
-  ADMIN = 'admin',
-  EMPLOYEE = 'employee',
-  CLIENT = 'client',
-  GUEST = 'guest', // Virtual role for unauthenticated users
-}
+import { UserRole } from '../enums';
 
 /**
  * Role Groups for easier access management
  */
 export const ROLES = {
   // Everyone including non-logged in users
-  PUBLIC: [UserRole.GUEST, UserRole.CLIENT, UserRole.OWNER, UserRole.ADMIN, UserRole.EMPLOYEE],
+  PUBLIC: ['guest', UserRole.CLIENT, UserRole.OWNER, UserRole.ADMIN, UserRole.EMPLOYEE],
   
   // Only authenticated users
   AUTH_ONLY: [UserRole.CLIENT, UserRole.OWNER, UserRole.ADMIN, UserRole.EMPLOYEE],

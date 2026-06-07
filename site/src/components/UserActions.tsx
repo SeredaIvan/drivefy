@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useSelector } from 'react-redux';
 import { selectIsAuthenticated, selectCurrentUser, selectIsAuthInitialized } from '@/store/auth.slice';
 import { Button } from './ui/Button';
-import { IUser } from '@/common/types/users';
+import { IUser } from "@common";
 import { NavLink } from './ui/NavLink';
 
 interface Props {

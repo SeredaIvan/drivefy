@@ -1,3 +1,4 @@
+import { CarStatus } from '@common/enums';
 import {
   Table,
   Column,
@@ -7,13 +8,13 @@ import {
   BelongsTo,
   HasMany,
 } from 'sequelize-typescript';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CarBrand } from './car-brand.model';
 import { CarModel } from './car-model.model';
 import { Company } from './company.model';
 import { CarType } from './car-type.model';
 import { PickupPoint } from './pickup-point.model';
-import { CarStatus } from '@common/types';
+
 import { Rental } from './rental.model';
 import { Insurance } from './insurance.model';
 import { MaintenanceRecord } from './maintenance-record.model';
@@ -78,6 +79,13 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
     allowNull: false,
   })
   licensePlate: string;
+
+  @ApiPropertyOptional({ example: '/uploads/cars/2026/06/file.webp' })
+  @Column({
+    type: DataType.STRING,
+    allowNull: true,
+  })
+  imageUrl: string;
 
   @ApiProperty({ example: 1 })
   @ForeignKey(() => CarType)

@@ -1,7 +1,7 @@
 import { fetchWithAuth } from './base';
-import { ICar } from '@/common/types/cars';
-import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { ICar } from "@common";
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 import { getServerSession } from './auth';
 
 export async function getPopularCarsByCity(cityId: number) {

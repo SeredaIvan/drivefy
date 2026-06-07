@@ -6,11 +6,11 @@ import {
   CarOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { ICar, CarStatus } from '@/common/types/cars';
+import { ICar, CarStatus } from "@common";
 import { CarService } from '../services/car.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from '@/common/utils/table.utils';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { getSortOrder } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 import type { ColumnsType } from 'antd/es/table/interface';
 
 interface FleetTableProps {

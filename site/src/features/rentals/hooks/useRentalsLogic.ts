@@ -9,10 +9,9 @@ import {
   useCancelRentalMutation,
   useCompleteRentalMutation 
 } from '../api/rentals.api';
-import { IRental, RentalStatus } from '@/common/types/rentals';
-import { IApiError } from '@/common/types/api';
+import { IRental, RentalStatus, formatApiError } from "@common";
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from '@/common/types/workspace';
+import { WorkspaceEntityType } from "@common";
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -92,8 +91,7 @@ export const useRentalsLogic = () => {
       await triggerRevalidation();
       router.refresh();
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      message.error(apiError?.data?.message || 'Помилка при виконанні дії');
+      message.error(formatApiError(err, 'Помилка при виконанні дії'));
     }
   };
 

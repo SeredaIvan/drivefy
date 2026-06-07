@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { getServerSession, JWTPayload } from './auth';
-import { UserRole } from '@/common/constants/roles';
+import { UserRole } from "@common";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { IUser } from '@/common/types/users';
+import { IUser } from "@common";
 import { Button } from './ui/Button';
 
 interface MobileNavDrawerProps {

@@ -1,29 +1,9 @@
+import { UserRole } from '@common/enums';
 import { IUser } from './users';
-import { UserRole } from '../constants/roles';
 
 export interface IApiResponse<T> {
   data: T;
-}
-
-export interface ICollectionResponse<T> {
-  items: T[];
-  total: number;
-}
-
-export interface IPaginatedResponse<T> extends ICollectionResponse<T> {
-  page: number;
-  limit: number;
-}
-
-export interface IPaginatedQuery {
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
-}
-
-export interface ISearchQuery extends IPaginatedQuery {
-  search?: string;
+  message?: string;
 }
 
 export interface ILoginRequest {
@@ -36,10 +16,6 @@ export interface ILoginResponse {
   access_token?: string;
 }
 
-export interface IRegisterBusinessRequest extends IRegisterRequest {
-  company: ICreateCompanyRequest;
-}
-
 export interface IRegisterRequest {
   name: string;
   surname: string;
@@ -50,31 +26,53 @@ export interface IRegisterRequest {
   companyId?: number;
 }
 
-export interface ICreateEmployeeRequest {
+export interface ICreateCompanyRequest {
+  name: string;
+  description?: string;
+  website?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+}
+
+export interface IRegisterBusinessRequest {
   name: string;
   surname: string;
   email: string;
   phone: string;
-  password?: string;
-  role?: UserRole;
+  password: string;
+  company: ICreateCompanyRequest;
 }
 
-export interface IUpdateEmployeeRequest extends Partial<ICreateEmployeeRequest> {
-  id: number;
+export interface ICreateEmployeeRequest extends IRegisterRequest {
+  pickupPointId?: number;
 }
 
-export interface ICreateCompanyRequest {
-  name: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  logoUrl?: string;
+export interface ICollectionResponse<T> {
+  items: T[];
+  total: number;
+}
+
+export interface IPaginatedResponse<T> extends ICollectionResponse<T> {
+  page: number;
+  limit: number;
 }
 
 export interface IApiError {
   data?: {
-    message: string;
+    message: string | string[];
     statusCode: number;
   };
   status: number;
+}
+
+export interface IPaginatedQuery {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
+export interface ISearchQuery extends IPaginatedQuery {
+  search?: string;
 }

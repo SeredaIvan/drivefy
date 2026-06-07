@@ -1,5 +1,6 @@
+import { UserRole } from '@common/enums';
 import { IsOptional, IsEnum } from 'class-validator';
-import { UserRole } from '../../../enums/user-role.enum';
+
 import { BaseQueryDto } from '../../../common/dto/base-query.dto';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 

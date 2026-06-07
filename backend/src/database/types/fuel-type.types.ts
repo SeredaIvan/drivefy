@@ -7,4 +7,7 @@ export interface FuelTypeAttributes {
   updatedAt?: Date;
 }
 
-export interface FuelTypeCreationAttributes extends Optional<FuelTypeAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface FuelTypeCreationAttributes extends Optional<
+  FuelTypeAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}

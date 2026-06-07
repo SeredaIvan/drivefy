@@ -1,0 +1,144 @@
+'use client';
+
+import React from 'react';
+import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge } from 'antd';
+import { EditOutlined, SafetyCertificateOutlined, ToolOutlined } from '@ant-design/icons';
+import { ICar } from '@common';
+
+import { useGetCarDisabledRangesQuery } from '../api/cars.api';
+import dayjs from 'dayjs';
+import isBetween from 'dayjs/plugin/isBetween';
+import { CarService } from '../services/car.service';
+
+dayjs.extend(isBetween);
+
+interface CarDetailsModalProps {
+  car: ICar | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onEdit: (car: ICar) => void;
+  onInsuranceEdit: (car: ICar) => void;
+  onAddMaintenance: (car: ICar) => void;
+  isOwner: boolean;
+}
+
+export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
+  car,
+  isOpen,
+  onClose,
+  onEdit,
+  onInsuranceEdit,
+  onAddMaintenance,
+  isOwner,
+}) => {
+  const { data: disabledRanges, isLoading } = useGetCarDisabledRangesQuery(car?.id as string, {
+    skip: !car?.id || !isOpen,
+  });
+
+  if (!car) return null;
+
+  const insuranceStatus = CarService.getInsuranceStatus(car);
+
+  const cellRender = (current: dayjs.Dayjs, info: any) => {
+    if (info.type === 'date') {
+      const isBusy = disabledRanges?.find(range => {
+        const start = dayjs(range.dateFrom).startOf('day');
+        const end = dayjs(range.dateTo).endOf('day');
+        return current.isBetween(start, end, 'day', '[]');
+      });
+
+      if (isBusy) {
+        return (
+          <Tooltip title={`Зайнято (з ${dayjs(isBusy.dateFrom).format('DD.MM')} до ${dayjs(isBusy.dateTo).format('DD.MM')})`}>
+            <div className="w-full h-full bg-red-100 flex items-center justify-center rounded-sm text-red-600 border border-red-200">
+              {current.date()}
+            </div>
+          </Tooltip>
+        );
+      }
+    }
+    return info.originNode;
+  };
+
+  return (
+    <Modal
+      title={
+        <span className="text-lg font-bold">
+          {car.carBrand?.name} {car.carModel?.name} ({car.year})
+        </span>
+      }
+      open={isOpen}
+      onCancel={onClose}
+      footer={null}
+      width={800}
+      centered
+    >
+      <div className="flex flex-col gap-6 pt-4">
+        {/* Actions */}
+        {isOwner && (
+          <Space>
+            <Button icon={<EditOutlined />} onClick={() => { onClose(); onEdit(car); }}>
+              Редагувати
+            </Button>
+            <Button icon={<SafetyCertificateOutlined />} onClick={() => { onClose(); onInsuranceEdit(car); }}>
+              Страховка
+            </Button>
+            <Button icon={<ToolOutlined />} onClick={() => { onClose(); onAddMaintenance(car); }}>
+              Додати ТО
+            </Button>
+          </Space>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Info */}
+          <div>
+            <Descriptions column={1} size="small" bordered>
+              <Descriptions.Item label="Держ. номер">{car.licensePlate}</Descriptions.Item>
+              <Descriptions.Item label="Статус">
+                <Tag color={CarService.getStatusColor(car.status)}>
+                  {car.status.toUpperCase()}
+                </Tag>
+              </Descriptions.Item>
+              <Descriptions.Item label="Клас">{car.type?.name}</Descriptions.Item>
+              <Descriptions.Item label="Локація">{car.pickupPoint?.address}</Descriptions.Item>
+              <Descriptions.Item label="Ціна/день">${car.dailyPrice}</Descriptions.Item>
+              <Descriptions.Item label="Пробіг">{car.mileage || 0} км</Descriptions.Item>
+              <Descriptions.Item label="Наступне ТО">
+                {car.nextMaintenanceMileage ? `${car.nextMaintenanceMileage} км ` : ''}
+                {car.nextMaintenanceDate ? `(${dayjs(car.nextMaintenanceDate).format('DD.MM.YYYY')})` : ''}
+              </Descriptions.Item>
+              <Descriptions.Item label="Страховка">
+                <span style={{ color: insuranceStatus.color }}>
+                  {insuranceStatus.text}
+                </span>
+              </Descriptions.Item>
+            </Descriptions>
+          </div>
+
+          {/* Calendar */}
+          <div className="flex flex-col gap-2">
+            <h4 className="font-semibold text-gray-700">Календар доступності</h4>
+            <div className="border border-gray-200 rounded-lg p-2 overflow-hidden bg-gray-50">
+              {isLoading ? (
+                <div className="flex justify-center items-center h-[300px]">
+                  <Spin />
+                </div>
+              ) : (
+                <Calendar 
+                  fullscreen={false} 
+                  fullCellRender={cellRender}
+                />
+              )}
+            </div>
+            <div className="flex gap-4 mt-2 text-xs text-gray-500">
+              <span className="flex items-center gap-1">
+                <div className="w-3 h-3 bg-red-100 border border-red-200 rounded-sm"></div>
+                Зайнято (Оренда / ТО)
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};

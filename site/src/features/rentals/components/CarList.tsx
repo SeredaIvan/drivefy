@@ -1,5 +1,5 @@
 import React from 'react';
-import { ICar } from '@/common/types/cars';
+import { ICar } from "@common";
 import { CarCard } from '@/components/CarCard';
 
 interface CarListProps {

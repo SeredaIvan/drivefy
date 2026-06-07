@@ -1,11 +1,11 @@
 import React from 'react';
 import { Space, Button, Tag } from 'antd';
 import { EyeOutlined } from '@ant-design/icons';
-import { IRental, RentalStatus } from '@/common/types/rentals';
+import { IRental, RentalStatus } from "@common";
 import { RentalService } from '../services/rental.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from '@/common/utils/table.utils';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { getSortOrder } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 import dayjs from 'dayjs';
 import type { ColumnsType } from 'antd/es/table/interface';
 

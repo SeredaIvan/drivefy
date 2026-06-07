@@ -1,6 +1,6 @@
 import React from 'react';
 import { Space, Input, Select } from 'antd';
-import { CarStatus } from '@/common/types/cars';
+import { CarStatus } from "@common";
 
 const { Option } = Select;
 

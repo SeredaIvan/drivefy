@@ -7,8 +7,8 @@ import { useEmployeesLogic } from '../hooks/useEmployeesLogic';
 import { EmployeesTable } from './EmployeesTable';
 import { EmployeesFilterPanel } from './EmployeesFilterPanel';
 import { EmployeeModal } from './EmployeeModal';
-import { IPaginatedResponse } from '@/common/types/api';
-import { IEmployee } from '@/common/types/users';
+import { IPaginatedResponse } from "@common";
+import { IEmployee } from "@common";
 
 const { Title } = Typography;
 

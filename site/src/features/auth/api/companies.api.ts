@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { ICollectionResponse, IApiResponse } from '@/common/types/api';
+import { ICollectionResponse, IApiResponse } from "@common";
 
 export interface ICompany {
   id: number;

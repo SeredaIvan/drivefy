@@ -1,6 +1,6 @@
+import { UserRole } from '@common/enums';
 import { IsEmail, IsNotEmpty, IsString, MinLength, IsOptional, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { UserRole } from '../../../enums/user-role.enum';
 
 export class RegisterDto {
   @ApiProperty({ example: 'John' })

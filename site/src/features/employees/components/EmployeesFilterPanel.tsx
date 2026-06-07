@@ -1,6 +1,6 @@
 import React from 'react';
 import { Space, Input, Select } from 'antd';
-import { UserRole } from '@/common/constants/roles';
+import { UserRole } from "@common";
 
 const { Option } = Select;
 

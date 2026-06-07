@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './base';
 import { IPickupPoint, IGetPickupPointsQuery } from '../features/pickup-points.api';
-import { IPaginatedResponse, ICollectionResponse } from '@/common/types/api';
+import { IPaginatedResponse, ICollectionResponse } from "@common";
 import { getServerSession } from './auth';
 
 export async function getCompanyPickupPoints(query: IGetPickupPointsQuery): Promise<IPaginatedResponse<IPickupPoint>> {

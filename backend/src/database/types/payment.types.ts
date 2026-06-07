@@ -1,6 +1,6 @@
+import { PaymentStatus, PaymentEnum } from '@common/enums';
 import { Optional } from 'sequelize';
-import { PaymentEnum } from '../../enums/payment-enum.enum';
-import { PaymentStatus } from '../../enums/payment-status.enum';
+
 import { IPaymentDetails } from '@common/types';
 
 export interface PaymentAttributes {

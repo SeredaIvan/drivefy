@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { RentalsManagement } from '@/features/rentals/components/RentalsManagement';
-import { IPaginatedResponse } from '@/common/types/api';
-import { IRental } from '@/common/types/rentals';
+import { IPaginatedResponse } from "@common";
+import { IRental } from "@common";
 
 interface RentalsClientProps {
   initialData: IPaginatedResponse<IRental>;

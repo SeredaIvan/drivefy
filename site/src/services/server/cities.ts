@@ -1,5 +1,5 @@
 import { fetchWithAuth } from './base';
-import { ICollectionResponse } from '@/common/types/api';
+import { ICollectionResponse } from "@common";
 
 export async function getPopularCities(limit = 5) {
   const data = await fetchWithAuth<ICollectionResponse<any>>('/cities/popular', {

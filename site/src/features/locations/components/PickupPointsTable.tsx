@@ -8,8 +8,8 @@ import {
 } from '@ant-design/icons';
 import { IPickupPoint } from '../api/locations.api';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from '@/common/utils/table.utils';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { getSortOrder } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 import { ContactButton } from '@/components/ui/ContactButton';
 import type { ColumnsType } from 'antd/es/table/interface';
 

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { RENT_CAR_CATEGORIES, RentCarCategory } from '@/common/constants/rent-categories';
+import { RENT_CAR_CATEGORIES, RentCarCategory } from "@common";
 import { Select } from '@/components/ui/Select';
 
 interface CategorySelectorProps {

@@ -1,6 +1,6 @@
 import { IUserQuery } from '../features/users.api';
-import { IPaginatedResponse } from '@/common/types/api';
-import { IEmployee } from '@/common/types/users';
+import { IPaginatedResponse } from "@common";
+import { IEmployee } from "@common";
 import { fetchWithAuth } from './base';
 
 export async function getCompanyEmployees(query: IUserQuery): Promise<IPaginatedResponse<IEmployee>> {

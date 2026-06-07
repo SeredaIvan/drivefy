@@ -1,3 +1,4 @@
+import { CarStatus, RentalStatus } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { WhereOptions } from 'sequelize';
@@ -11,8 +12,6 @@ import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
 import { CarsService } from '../fleet/cars.service';
-import { CarStatus } from '@common/types';
-import { RentStatus } from '../../enums/rent-status.enum';
 
 @Injectable()
 export class RentalsService {
@@ -60,7 +59,7 @@ export class RentalsService {
     });
 
     return {
-      items: rows.map(rental => rental.get({ plain: true })),
+      items: rows.map((rental) => rental.get({ plain: true })),
       total: count,
       page,
       limit,
@@ -113,11 +112,11 @@ export class RentalsService {
     const rental = await this.findOne(id);
 
     // Check if it's already cancelled or completed
-    if (rental.status === RentStatus.CANCELED || rental.status === RentStatus.COMPLETED) {
+    if (rental.status === RentalStatus.CANCELLED || rental.status === RentalStatus.COMPLETED) {
       throw new BadRequestException(`Cannot cancel rent with status ${rental.status}`);
     }
 
-    await rental.update({ status: RentStatus.CANCELED });
+    await rental.update({ status: RentalStatus.CANCELLED });
 
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);
@@ -128,11 +127,11 @@ export class RentalsService {
   async complete(id: number): Promise<Rental> {
     const rental = await this.findOne(id);
 
-    if (rental.status !== RentStatus.ACTIVE) {
+    if (rental.status !== RentalStatus.ACTIVE) {
       throw new BadRequestException(`Cannot complete rent with status ${rental.status}`);
     }
 
-    await rental.update({ status: RentStatus.COMPLETED });
+    await rental.update({ status: RentalStatus.COMPLETED });
 
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);

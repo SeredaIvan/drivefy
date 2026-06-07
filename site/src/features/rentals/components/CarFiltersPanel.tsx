@@ -1,6 +1,6 @@
 import React from 'react';
 import { FilterState } from '../hooks/useCarFilters';
-import { ICity, ICarBrand, IFuelType, ITransmissionType, ICarType } from '@/common/types';
+import { ICity, ICarBrand, IFuelType, ITransmissionType, ICarType } from "@common";
 import { PriceRangeInput } from '@/components/ui/PriceRangeInput';
 import { Select } from '@/components/ui/Select';
 

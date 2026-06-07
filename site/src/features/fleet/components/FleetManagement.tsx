@@ -6,9 +6,9 @@ import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined } fr
 import { useCarsLogic } from '../hooks/useCarsLogic';
 import { FleetTable } from './FleetTable';
 import { FleetFilterPanel } from './FleetFilterPanel';
-import { CarStatus } from '@/common/types/cars';
-import { IPaginatedResponse } from '@/common/types/api';
-import { ICar } from '@/common/types/cars';
+import { CarStatus } from "@common";
+import { IPaginatedResponse } from "@common";
+import { ICar } from "@common";
 
 const { Title } = Typography;
 const { Option } = Select;

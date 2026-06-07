@@ -7,4 +7,7 @@ export interface TransmissionTypeAttributes {
   updatedAt?: Date;
 }
 
-export interface TransmissionTypeCreationAttributes extends Optional<TransmissionTypeAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface TransmissionTypeCreationAttributes extends Optional<
+  TransmissionTypeAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}

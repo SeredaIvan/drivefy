@@ -8,7 +8,7 @@ import { usePickupPointsLogic } from '../hooks/usePickupPointsLogic';
 import { PickupPointsTable } from './PickupPointsTable';
 import { PickupPointsFilterPanel } from './PickupPointsFilterPanel';
 import { PickupPointModal } from './PickupPointModal';
-import { IPaginatedResponse } from '@/common/types/api';
+import { IPaginatedResponse } from "@common";
 import { IPickupPoint } from '../api/locations.api';
 
 const PickupPointsMap = dynamic(() => import('@/components/ui/PickupPointsMap'), {

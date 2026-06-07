@@ -14,7 +14,7 @@ import {
   LocationSection
 } from '@/features/fleet/components/CarPageLayoutParts';
 import { CompanySection, ReviewsSection, SectionSkeleton } from '@/features/fleet/components/LazyCarDetailComponents';
-import { CarStatus } from '@/common/types/cars';
+import { CarStatus } from "@common";
 import dayjs from 'dayjs';
 
 interface PageProps {
@@ -61,6 +61,9 @@ export default async function CarDetailPage({ params }: PageProps) {
         <div className="flex-1 flex flex-col gap-10 min-w-0">
           
           {/* Breadcrumbs (Desktop only) */}
+          {
+            //TODO fix Breadcrumbs
+          }
           <div className="hidden lg:flex items-center gap-2 text-sm text-gray-400 font-medium">
             <span>Головна</span> <span>/</span> <span>Оренда</span> <span>/</span> <span>{car.pickupPoint?.city?.name || 'Україна'}</span> <span>/</span> <span className="text-brand-navy">{car.carBrand?.name} {car.carModel?.name}</span>
           </div>

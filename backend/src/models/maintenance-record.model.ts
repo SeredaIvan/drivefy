@@ -31,7 +31,13 @@ export class MaintenanceRecord
     type: DataType.DATE,
     allowNull: false,
   })
-  date: Date;
+  dateStart: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: false,
+  })
+  dateEnd: Date;
 
   @Column({
     type: DataType.TEXT,

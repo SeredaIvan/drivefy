@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useRegisterLogic } from '../hooks/useRegisterLogic';
-import { UserRole } from '@/common/constants/roles';
+import { UserRole } from "@common";
 
 export const RegisterForm: React.FC = () => {
   const [formData, setFormData] = useState({

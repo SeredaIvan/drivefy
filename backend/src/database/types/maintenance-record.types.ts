@@ -3,7 +3,8 @@ import { Optional } from 'sequelize';
 export interface MaintenanceRecordAttributes {
   id: number;
   carId: string;
-  date: Date;
+  dateStart: Date;
+  dateEnd: Date;
   description: string;
   cost: string;
   createdAt?: Date;

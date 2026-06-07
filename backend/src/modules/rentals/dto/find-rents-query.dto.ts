@@ -1,7 +1,7 @@
+import { RentalStatus } from '@common/enums';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsInt, IsEnum, Min, IsUUID } from 'class-validator';
 import { Type } from 'class-transformer';
-import { RentStatus } from '../../../enums/rent-status.enum';
 
 export class FindRentsQueryDto {
   @ApiPropertyOptional({ default: 1, description: 'Page number' })
@@ -29,10 +29,10 @@ export class FindRentsQueryDto {
   @IsUUID()
   carId?: string;
 
-  @ApiPropertyOptional({ enum: RentStatus, description: 'Filter by status' })
+  @ApiPropertyOptional({ enum: RentalStatus, description: 'Filter by status' })
   @IsOptional()
-  @IsEnum(RentStatus)
-  status?: RentStatus;
+  @IsEnum(RentalStatus)
+  status?: RentalStatus;
 
   @ApiPropertyOptional({ description: 'Filter by payment status' })
   @IsOptional()

@@ -1,3 +1,4 @@
+import { UserRole } from '@common/enums';
 import {
   Controller,
   Get,
@@ -19,7 +20,7 @@ import { CreatePickupPointDto } from './dto/create-pickup-point.dto';
 import { UpdatePickupPointDto } from './dto/update-pickup-point.dto';
 import { FindPickupPointsQueryDto } from './dto/find-pickup-points-query.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { UserRole } from '../../enums/user-role.enum';
+
 import { UsersService } from '../users/users.service';
 
 @ApiTags('PickupPoints')
@@ -78,11 +79,11 @@ export class PickupPointController {
   async findOne(@Request() req, @Param('id', ParseIntPipe) id: number) {
     const companyId = await this.getCompanyId(req);
     const point = await this.pickupPointService.findOne(id);
-    
+
     if (point.companyId !== companyId) {
       throw new ForbiddenException('You do not have access to this pickup point');
     }
-    
+
     return point;
   }
 
@@ -96,7 +97,7 @@ export class PickupPointController {
     if (req.user.role !== UserRole.OWNER) {
       throw new ForbiddenException('Only owners can update pickup points');
     }
-    
+
     const companyId = await this.getCompanyId(req);
     const point = await this.pickupPointService.findOne(id);
 

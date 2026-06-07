@@ -18,7 +18,11 @@ export class AuthController {
   @ApiOperation({ summary: 'User login' })
   @ApiResponse({ status: 201, description: 'Return JWT access token' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async login(@Request() req, @Body() loginDto: LoginDto, @Res({ passthrough: true }) res: express.Response) {
+  async login(
+    @Request() req,
+    @Body() loginDto: LoginDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ) {
     const result = await this.authService.login(req.user);
     res.cookie('token', result.access_token, {
       httpOnly: true,

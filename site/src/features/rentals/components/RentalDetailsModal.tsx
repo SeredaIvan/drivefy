@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Button, Descriptions, Tag, Space, Divider } from 'antd';
-import { IRental, RentalStatus } from '@/common/types/rentals';
+import { IRental, RentalStatus } from "@common";
 import { RentalService } from '../services/rental.service';
 import dayjs from 'dayjs';
 

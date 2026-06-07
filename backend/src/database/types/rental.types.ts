@@ -1,5 +1,5 @@
+import { RentalStatus } from '@common/enums';
 import { Optional } from 'sequelize';
-import { RentStatus } from '../../enums/rent-status.enum';
 
 export interface RentalAttributes {
   id: number;
@@ -9,7 +9,7 @@ export interface RentalAttributes {
   start_date: Date | string;
   end_date: Date | string;
   total_amount: string;
-  status: RentStatus;
+  status: RentalStatus;
   isPaid: boolean;
   createdAt?: Date;
   updatedAt?: Date;

@@ -1,7 +1,8 @@
+import { CarStatus } from '@common/enums';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsInt, IsEnum } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
-import { CarStatus } from '@common/types';
+
 import { BaseQueryDto } from '../../../common/dto/base-query.dto';
 import { ApiLimit, ApiIdsQuery } from '../../../common/decorators/query.decorators';
 
@@ -28,7 +29,7 @@ export class FindCarsQueryDto extends BaseQueryDto {
 
   @ApiPropertyOptional({ enum: CarStatus, description: 'Filter by status' })
   @IsOptional()
-  @Transform(({ value }) => typeof value === 'string' ? value.toLowerCase() : value)
+  @Transform(({ value }) => (typeof value === 'string' ? value.toLowerCase() : value))
   @IsEnum(CarStatus)
   status?: CarStatus;
 

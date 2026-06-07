@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from '@common/types';
-import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
+import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from "@common";
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
 
 export interface ICreateCarRequest {
   brandId: number;
@@ -113,6 +113,24 @@ export const fleetApi = api.injectEndpoints({
       query: () => '/transmission-types',
       providesTags: [{ type: ApiTagTypes.CAR, id: 'TRANSMISSION_TYPES' }],
     }),
+
+    getCarDisabledRanges: builder.query<{ dateFrom: string; dateTo: string }[], string>({
+      query: (id) => `/cars/${id}/disabled-ranges`,
+      providesTags: (result, error, id) => [{ type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${id}` }],
+    }),
+
+    createMaintenanceRecord: builder.mutation<IApiResponse<any>, any>({
+      query: (body) => ({
+        url: '/maintenance-records',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${arg.carId}` },
+        { type: ApiTagTypes.CAR, id: arg.carId },
+        { type: ApiTagTypes.CAR, id: 'LIST' }
+      ],
+    }),
   }),
   overrideExisting: false,
 });
@@ -128,4 +146,6 @@ export const {
   useGetCarTypesQuery,
   useGetFuelTypesQuery,
   useGetTransmissionTypesQuery,
+  useGetCarDisabledRangesQuery,
+  useCreateMaintenanceRecordMutation,
 } = fleetApi;

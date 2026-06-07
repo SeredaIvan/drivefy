@@ -1,12 +1,7 @@
+import { RentalStatus } from '@common/enums';
 import { IUser } from './users';
 import { ICar } from './cars';
 
-export enum RentalStatus {
-  PENDING = 'Pending',
-  ACTIVE = 'Active',
-  COMPLETED = 'Completed',
-  CANCELLED = 'Cancelled',
-}
 
 export interface IRental {
   id: number;

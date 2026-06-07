@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ICar } from '@/common/types/cars';
+import { ICar } from "@common";
 import { ContactButton } from '@/components/ui/ContactButton';
 import Image from 'next/image';
 import { 

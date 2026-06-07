@@ -1,5 +1,5 @@
+import { UserRole } from '@common/enums';
 import { Optional } from 'sequelize';
-import { UserRole } from '../../enums/user-role.enum';
 
 export interface UserAttributes {
   id: number;

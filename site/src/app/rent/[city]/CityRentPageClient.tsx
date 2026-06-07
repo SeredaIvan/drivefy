@@ -5,10 +5,10 @@ import { useCarFilters } from '@/features/rentals/hooks/useCarFilters';
 import { useCarsListLogic } from '@/features/rentals/hooks/useCarsListLogic';
 import { CarFiltersPanel } from '@/features/rentals/components/CarFiltersPanel';
 import { CarList } from '@/features/rentals/components/CarList';
-import { ICity } from '@/common/types/cities';
-import { ICar } from '@/common/types/cars';
+import { ICity } from "@common";
+import { ICar } from "@common";
 import { LocationService } from '@/features/locations/services/location.service';
-import { IRentCarCategoryInfo } from '@/common/constants/rent-categories';
+import { IRentCarCategoryInfo } from "@common";
 import { CategorySelector } from '@/features/rentals/components/CategorySelector';
 import { FloatingFilterButton } from '@/features/rentals/components/FloatingFilterButton';
 

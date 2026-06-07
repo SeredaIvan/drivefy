@@ -1,7 +1,7 @@
 import { fetchWithAuth } from './base';
-import { IRental } from '@/common/types/rentals';
-import { IPaginatedResponse } from '@/common/types/api';
-import { DEFAULT_PAGE_SIZE } from '@/common/constants/pagination';
+import { IRental } from "@common";
+import { IPaginatedResponse } from "@common";
+import { DEFAULT_PAGE_SIZE } from "@common";
 
 export async function getRentals(queryParams: Record<string, any> = {}) {
   const data = await fetchWithAuth<IPaginatedResponse<IRental>>('/rentals', {

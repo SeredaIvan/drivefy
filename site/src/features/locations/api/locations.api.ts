@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@/common/types/api';
-import { ICity } from '@common/types';
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
+import { ICity } from "@common";
 
 export interface IPickupPoint {
   id: number;

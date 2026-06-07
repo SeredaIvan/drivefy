@@ -1,7 +1,7 @@
 export enum WorkspaceEntityType {
-  CAR = 'cars',
-  PICKUP_POINT = 'pickup-points',
-  EMPLOYEE = 'employees',
-  RENTAL = 'rentals',
+  CAR = 'car',
+  RENTAL = 'rental',
+  EMPLOYEE = 'employee',
+  PICKUP_POINT = 'pickup-point',
   COMPANY = 'company',
 }

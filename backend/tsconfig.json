@@ -15,7 +15,7 @@
     "outDir": "./dist",
     "baseUrl": "./",
     "paths": {
-      "@common/*": ["../common/*"]
+      "@common/*": ["../site/src/common/*"]
     },
     "incremental": true,
     "skipLibCheck": true,

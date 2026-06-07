@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { ICar, CarStatus } from '@/common/types/cars';
+import { ICar, CarStatus } from "@common";
 import { Button } from '@/components/ui/Button';
 import { Tag } from 'antd';
 import { 

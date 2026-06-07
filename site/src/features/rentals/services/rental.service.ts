@@ -1,4 +1,4 @@
-import { RentalStatus, ICar } from '@/common/types';
+import { RentalStatus, ICar } from "@common";
 import dayjs from 'dayjs';
 
 export class RentalService {

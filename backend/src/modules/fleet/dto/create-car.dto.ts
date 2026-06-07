@@ -1,3 +1,4 @@
+import { CarStatus } from '@common/enums';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsNotEmpty,
@@ -11,7 +12,6 @@ import {
   IsDate,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CarStatus } from '@common/types';
 
 export class CreateCarDto {
   @ApiPropertyOptional({ example: 'Toyota' })
@@ -134,4 +134,9 @@ export class CreateCarDto {
   @IsDate()
   @IsOptional()
   insuranceExpiryDate?: Date;
+
+  @ApiPropertyOptional({ example: '/uploads/cars/2026/06/file.webp' })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string;
 }

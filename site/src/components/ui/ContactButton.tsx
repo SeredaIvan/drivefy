@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { makePhoneCall, sendEmail } from '@/common/utils/contact';
+import { makePhoneCall, sendEmail } from "@common";
 
 interface ContactButtonProps {
   type: 'phone' | 'email';

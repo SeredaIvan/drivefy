@@ -1,5 +1,5 @@
 import { IPickupPoint } from '@/services/features/pickup-points.api';
-import { ICity } from '@common/types';
+import { ICity } from "@common";
 
 export class LocationService {
   /**

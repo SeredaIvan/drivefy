@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Form, Input, Select, Button } from 'antd';
-import { IEmployee } from '@/common/types/users';
-import { ICreateEmployeeRequest } from '@/common/types/api';
+import { IEmployee, UserRole } from "@common";
+import { ICreateEmployeeRequest } from "@common";
 
 const { Option } = Select;
 
@@ -60,8 +60,8 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
         <div className="grid grid-cols-2 gap-4">
           <Form.Item name="role" label="Роль у системі" rules={[{ required: true, message: 'Оберіть роль' }]}>
             <Select placeholder="Оберіть роль">
-              <Option value="ADMIN">Адміністратор</Option>
-              <Option value="EMPLOYEE">Менеджер</Option>
+              <Option value={UserRole.ADMIN}>Адміністратор</Option>
+              <Option value={UserRole.EMPLOYEE}>Менеджер</Option>
             </Select>
           </Form.Item>
           <Form.Item name="pickupPointId" label="Локація (Точка видачі)" rules={[{ required: true, message: 'Оберіть локацію' }]}>

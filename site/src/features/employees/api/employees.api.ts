@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IPaginatedResponse, ICreateEmployeeRequest, IApiResponse, ISearchQuery } from '@/common/types/api';
-import { IEmployee } from '@/common/types/users';
+import { IPaginatedResponse, ICreateEmployeeRequest, IApiResponse, ISearchQuery } from "@common";
+import { IEmployee } from "@common";
 
 export interface IUserQuery extends ISearchQuery {
   role?: string;

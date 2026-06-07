@@ -1,5 +1,8 @@
 import { Table, Column, Model, DataType, HasMany } from 'sequelize-typescript';
-import { TransmissionTypeAttributes, TransmissionTypeCreationAttributes } from '../database/types/transmission-type.types';
+import {
+  TransmissionTypeAttributes,
+  TransmissionTypeCreationAttributes,
+} from '../database/types/transmission-type.types';
 import { Car } from './car.model';
 
 @Table({ tableName: 'transmission_types' })

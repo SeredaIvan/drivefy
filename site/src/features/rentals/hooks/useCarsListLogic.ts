@@ -2,7 +2,7 @@ import { useGetFleetQuery } from '@/features/fleet/api/cars.api';
 import { FilterState } from './useCarFilters';
 import { useGetCitiesQuery } from '@/features/locations/api/locations.api';
 import { useGetCarBrandsQuery, useGetCarModelsQuery, useGetCarTypesQuery, useGetFuelTypesQuery, useGetTransmissionTypesQuery } from '@/features/fleet/api/cars.api';
-import { CarStatus } from '@/common/types';
+import { CarStatus } from "@common";
 
 interface UseCarsListLogicProps {
   filters: FilterState;

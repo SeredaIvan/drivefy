@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
-import { IRental } from '@/common/types';
+import { IRental } from "@common";
 
 export const useBookingLogic = (dailyPrice: string | number) => {
   const [startDate, setStartDate] = useState<string>(dayjs().add(1, 'day').format('YYYY-MM-DD'));

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '@/store/auth.slice';
-import { IApiError } from '@/common/types/api';
+import { formatApiError } from "@common";
 
 export default function CreateCompanyPage() {
   const [formData, setFormData] = useState({
@@ -16,7 +16,7 @@ export default function CreateCompanyPage() {
     phone: '',
     address: '',
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | React.ReactNode>('');
   
   const router = useRouter();
   const user = useSelector(selectCurrentUser);
@@ -37,8 +37,7 @@ export default function CreateCompanyPage() {
       // and show the user as OWNER with companyId.
       router.push('/');
     } catch (err: unknown) {
-      const apiError = err as IApiError;
-      setError(apiError?.data?.message || 'Помилка при створенні компанії');
+      setError(formatApiError(err, 'Помилка при створенні компанії'));
     }
   };
 

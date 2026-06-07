@@ -1,3 +1,4 @@
+import { CarStatus } from '@common/enums';
 import {
   Controller,
   Get,
@@ -16,7 +17,6 @@ import { CarsService } from './cars.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
-import { CarStatus } from '@common/types';
 
 @ApiTags('Cars')
 @Controller('cars')
@@ -109,5 +109,21 @@ export class CarsController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
   updateStatus(@Param('id') id: string, @Body('status') status: CarStatus) {
     return this.carsService.updateStatus(id, status);
+  }
+
+  @Get(':id/disabled-ranges')
+  @ApiOperation({
+    summary: 'Get disabled date ranges for a car',
+    description:
+      'Returns an array of date ranges (rentals and maintenance) when the car is unavailable.',
+  })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Array of disabled date ranges.',
+  })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
+  getDisabledRanges(@Param('id') id: string) {
+    return this.carsService.getDisabledRanges(id);
   }
 }

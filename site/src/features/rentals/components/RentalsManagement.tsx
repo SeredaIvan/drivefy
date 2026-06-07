@@ -6,8 +6,8 @@ import { useRentalsLogic } from '../hooks/useRentalsLogic';
 import { RentalsTable } from './RentalsTable';
 import { RentalsFilterPanel } from './RentalsFilterPanel';
 import { RentalDetailsModal } from './RentalDetailsModal';
-import { IPaginatedResponse } from '@/common/types/api';
-import { IRental } from '@/common/types/rentals';
+import { IPaginatedResponse } from "@common";
+import { IRental } from "@common";
 
 const { Title } = Typography;
 
