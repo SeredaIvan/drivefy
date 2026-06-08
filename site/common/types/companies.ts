@@ -1,6 +1,12 @@
+import { IPickupPoint } from './locations';
+
 export interface ICompany {
   id: number;
   name: string;
-  address: string;
-  phone: string;
+  logoUrl?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  carsCount?: number;
+  pickupPoints?: IPickupPoint[];
 }

@@ -1,15 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
 import { ICollectionResponse, IApiResponse } from "@common";
-
-export interface ICompany {
-  id: number;
-  name: string;
-  logoUrl?: string;
-  address?: string;
-  email?: string;
-  phone?: string;
-}
+import { ICompany } from '@/common/types/companies';
 
 export interface ICreateCompanyRequest {
   name: string;

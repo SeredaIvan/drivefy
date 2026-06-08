@@ -81,7 +81,10 @@ export class PickupPointService {
 
   async findOne(id: number): Promise<PickupPoint> {
     const point = await this.pickupPointModel.findByPk(id, {
-      include: [{ model: City, as: 'city', attributes: ['name'] }],
+      include: [
+        { model: City, as: 'city', attributes: ['name'] },
+        { model: Company, as: 'company', attributes: ['id', 'name', 'logoUrl'] },
+      ],
     });
     if (!point) {
       throw new NotFoundException(`PickupPoint with ID ${id} not found`);

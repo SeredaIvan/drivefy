@@ -7,6 +7,7 @@ export interface CompanyAttributes {
   address?: string;
   phone?: string;
   email?: string;
+  carsCount?: number;
   createdAt?: Date;
   updatedAt?: Date;
 }

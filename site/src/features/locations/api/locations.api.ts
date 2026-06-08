@@ -3,6 +3,8 @@ import { ApiTagTypes } from '@/services/tags.enum';
 import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
 import { ICity } from "@common";
 
+import { ICompany } from '@/common/types/companies';
+
 export interface IPickupPoint {
   id: number;
   name: string;
@@ -10,6 +12,7 @@ export interface IPickupPoint {
   phone: string;
   isSalon: boolean;
   companyId: number;
+  company?: ICompany;
   cityId?: number;
   city?: { name: string };
   mapLocation?: string;

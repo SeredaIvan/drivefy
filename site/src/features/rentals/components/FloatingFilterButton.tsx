@@ -49,7 +49,7 @@ export const FloatingFilterButton: React.FC<FloatingFilterButtonProps> = ({
 
   return (
     <div className={`
-      fixed bottom-10 left-4 right-4 md:left-auto md:right-8 md:w-[320px] z-[9999] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]
+      fixed bottom-10 left-4 right-4 md:left-auto md:right-8 md:w-[320px] z-[9999] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] lg:hidden
       ${shouldShow ? 'translate-y-0 opacity-100 scale-100 pointer-events-auto' : 'translate-y-20 opacity-0 scale-95 pointer-events-none'}
     `}>
       <button

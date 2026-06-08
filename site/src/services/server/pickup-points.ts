@@ -1,6 +1,6 @@
 import { fetchWithAuth } from './base';
 import { IPickupPoint, IGetPickupPointsQuery } from '../features/pickup-points.api';
-import { IPaginatedResponse, ICollectionResponse } from "@common";
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
 import { getServerSession } from './auth';
 
 export async function getCompanyPickupPoints(query: IGetPickupPointsQuery): Promise<IPaginatedResponse<IPickupPoint>> {
@@ -20,4 +20,13 @@ export async function getCompanyPickupPointsForMap(): Promise<ICollectionRespons
   });
 
   return data || { items: [], total: 0 };
+}
+
+export async function getPickupPointById(id: number): Promise<IPickupPoint | null> {
+  const response = await fetchWithAuth<IApiResponse<IPickupPoint>>(`/pickup-points/${id}`, {
+    revalidate: 60,
+    tags: ['pickup-points', `pickup-point-${id}`],
+  });
+
+  return response?.data || null;
 }

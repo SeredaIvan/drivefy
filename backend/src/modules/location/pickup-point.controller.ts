@@ -24,8 +24,6 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from '../users/users.service';
 
 @ApiTags('PickupPoints')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('pickup-points')
 export class PickupPointController {
   constructor(
@@ -45,6 +43,8 @@ export class PickupPointController {
     return companyId;
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post()
   @ApiOperation({ summary: 'Create a new pickup point' })
   @ApiResponse({
@@ -59,6 +59,8 @@ export class PickupPointController {
     return this.pickupPointService.create(dto, companyId);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get('company')
   @ApiOperation({ summary: 'Get all pickup points for the company with pagination and filters' })
   async findAllByCompany(@Request() req, @Query() query: FindPickupPointsQueryDto) {
@@ -67,6 +69,8 @@ export class PickupPointController {
     return this.pickupPointService.findAllByCompany(companyId, query);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Get('company/map')
   @ApiOperation({ summary: 'Get all pickup points for the company for map display' })
   async findAllByCompanyForMap(@Request() req) {
@@ -76,17 +80,12 @@ export class PickupPointController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a pickup point by id' })
-  async findOne(@Request() req, @Param('id', ParseIntPipe) id: number) {
-    const companyId = await this.getCompanyId(req);
-    const point = await this.pickupPointService.findOne(id);
-
-    if (point.companyId !== companyId) {
-      throw new ForbiddenException('You do not have access to this pickup point');
-    }
-
-    return point;
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.pickupPointService.findOne(id);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   @ApiOperation({ summary: 'Update a pickup point' })
   async update(
@@ -108,6 +107,8 @@ export class PickupPointController {
     return this.pickupPointService.update(id, dto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a pickup point' })
   async remove(@Request() req, @Param('id', ParseIntPipe) id: number) {

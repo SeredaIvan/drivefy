@@ -46,6 +46,9 @@ export class Company
   })
   email: string;
 
+  @Column(DataType.VIRTUAL)
+  carsCount: number;
+
   @HasMany(() => Car)
   cars: Car[];
 
