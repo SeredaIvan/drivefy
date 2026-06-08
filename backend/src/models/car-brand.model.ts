@@ -4,7 +4,10 @@ import { CarModel } from './car-model.model';
 import { Car } from './car.model';
 
 @Table({ tableName: 'car_brands' })
-export class CarBrand extends Model<CarBrandAttributes, CarBrandCreationAttributes> implements CarBrandAttributes {
+export class CarBrand
+  extends Model<CarBrandAttributes, CarBrandCreationAttributes>
+  implements CarBrandAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

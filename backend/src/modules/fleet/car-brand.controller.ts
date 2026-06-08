@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CarBrandService, CreateCarBrandDto } from './car-brand.service';
 
@@ -9,7 +19,10 @@ export class CarBrandController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new car brand' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The brand has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The brand has been successfully created.',
+  })
   create(@Body() createDto: CreateCarBrandDto) {
     return this.brandService.create(createDto);
   }

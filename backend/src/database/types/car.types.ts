@@ -1,12 +1,15 @@
+import { CarStatus } from '@common/enums';
 import { Optional } from 'sequelize';
-import { CarStatus } from '../../enums/car-status.enum';
+
+import { FuelTypeAttributes } from './fuel-type.types';
+import { TransmissionTypeAttributes } from './transmission-type.types';
 
 export interface CarAttributes {
   id: string;
   brandId: number;
   modelId: number;
   companyId: number;
-  insuranceId: number;
+  insuranceId?: number;
   year: number;
   licensePlate: string;
   typeId: number;
@@ -14,18 +17,31 @@ export interface CarAttributes {
   dailyPrice: string;
   status: CarStatus;
   engineCapacity: number;
+  fuelTypeId: number;
+  transmissionTypeId: number;
   viewsCount: number;
+  ordersCount: number;
+  seatsCount: number;
+  color?: string;
+  mileage?: number;
+  nextMaintenanceMileage?: number;
+  nextMaintenanceDate?: Date;
+  insuranceCompanyName?: string;
+  insurancePolicyNumber?: string;
+  insuranceExpiryDate?: Date;
+  imageUrl?: string;
+  images?: string[];
   createdAt?: Date;
   updatedAt?: Date;
+
+  // Associations
+  fuelType?: FuelTypeAttributes;
+  transmissionType?: TransmissionTypeAttributes;
 }
 
-export interface CarCreationAttributes
-  extends Optional<
-    CarAttributes,
-    | 'id'
-    | 'viewsCount'
-    | 'createdAt'
-    | 'updatedAt'
-  > {}
+export interface CarCreationAttributes extends Optional<
+  CarAttributes,
+  'id' | 'viewsCount' | 'ordersCount' | 'seatsCount' | 'createdAt' | 'updatedAt'
+> {}
 
 export type CarUpdateAttributes = Partial<CarCreationAttributes>;

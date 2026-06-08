@@ -1,10 +1,21 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  ForeignKey,
+  BelongsTo,
+  HasMany,
+} from 'sequelize-typescript';
 import { CarModelAttributes, CarModelCreationAttributes } from '../database/types/car-model.types';
 import { CarBrand } from './car-brand.model';
 import { Car } from './car.model';
 
 @Table({ tableName: 'car_models' })
-export class CarModel extends Model<CarModelAttributes, CarModelCreationAttributes> implements CarModelAttributes {
+export class CarModel
+  extends Model<CarModelAttributes, CarModelCreationAttributes>
+  implements CarModelAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

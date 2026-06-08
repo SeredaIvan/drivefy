@@ -1,5 +1,5 @@
+import { UserRole } from '@common/enums';
 import { Optional } from 'sequelize';
-import { UserRole } from '../../enums/user-role.enum';
 
 export interface UserAttributes {
   id: number;
@@ -9,25 +9,25 @@ export interface UserAttributes {
   phone: string;
   role: UserRole;
   salonId?: number;
+  companyId?: number;
   driverLicenceNumber?: string;
   createDate: Date;
   updatedDate: Date;
   password?: string;
 }
 
-export interface UserCreationAttributes
-  extends Optional<
-    UserAttributes,
-    | 'id'
-    | 'createDate'
-    | 'updatedDate'
-    | 'salonId'
-    | 'driverLicenceNumber'
-    | 'password'
-    | 'name'
-    | 'surname'
-    | 'phone'
-    | 'role'
-  > {}
+export interface UserCreationAttributes extends Optional<
+  UserAttributes,
+  | 'id'
+  | 'createDate'
+  | 'updatedDate'
+  | 'salonId'
+  | 'driverLicenceNumber'
+  | 'password'
+  | 'name'
+  | 'surname'
+  | 'phone'
+  | 'role'
+> {}
 
 export type UserUpdateAttributes = Partial<UserCreationAttributes>;

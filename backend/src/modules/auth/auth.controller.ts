@@ -1,9 +1,12 @@
-import { Controller, Request, Post, UseGuards, Body } from '@nestjs/common';
+import { Controller, Request, Post, UseGuards, Body, Res, Get } from '@nestjs/common';
+import * as express from 'express';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './local-auth.guard';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { RegisterOwnerWithCompanyDto } from './dto/register-owner-with-company.dto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -15,8 +18,20 @@ export class AuthController {
   @ApiOperation({ summary: 'User login' })
   @ApiResponse({ status: 201, description: 'Return JWT access token' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async login(@Request() req, @Body() loginDto: LoginDto) {
-    return this.authService.login(req.user);
+  async login(
+    @Request() req,
+    @Body() loginDto: LoginDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ) {
+    const result = await this.authService.login(req.user);
+    res.cookie('token', result.access_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+    });
+    return { user: req.user };
   }
 
   @Post('register')
@@ -24,5 +39,29 @@ export class AuthController {
   @ApiResponse({ status: 201, description: 'User successfully registered' })
   async register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
+  }
+
+  @Post('register-business')
+  @ApiOperation({ summary: 'Register owner and create company' })
+  @ApiResponse({ status: 201, description: 'User and company successfully created' })
+  async registerBusiness(@Body() dto: RegisterOwnerWithCompanyDto) {
+    return this.authService.registerOwnerWithCompany(dto);
+  }
+
+  @Post('logout')
+  @ApiOperation({ summary: 'User logout' })
+  async logout(@Res({ passthrough: true }) res: express.Response) {
+    res.clearCookie('token');
+    return { message: 'Success' };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current user profile' })
+  @ApiResponse({ status: 200, description: 'Returns current user data' })
+  async getMe(@Request() req) {
+    // req.user is populated by JwtStrategy
+    return req.user;
   }
 }

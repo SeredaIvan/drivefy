@@ -3,8 +3,12 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    const [[toyota]] = await queryInterface.sequelize.query("SELECT id FROM car_brands WHERE name = 'Toyota' LIMIT 1");
-    const [[bmw]] = await queryInterface.sequelize.query("SELECT id FROM car_brands WHERE name = 'BMW' LIMIT 1");
+    const [[toyota]] = await queryInterface.sequelize.query(
+      "SELECT id FROM car_brands WHERE name = 'Toyota' LIMIT 1",
+    );
+    const [[bmw]] = await queryInterface.sequelize.query(
+      "SELECT id FROM car_brands WHERE name = 'BMW' LIMIT 1",
+    );
 
     if (toyota) {
       await queryInterface.bulkInsert('car_models', [
@@ -23,5 +27,5 @@ module.exports = {
 
   async down(queryInterface, Sequelize) {
     await queryInterface.bulkDelete('car_models', null, {});
-  }
+  },
 };

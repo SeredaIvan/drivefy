@@ -1,12 +1,26 @@
-import { Table, Column, Model, DataType, HasMany, ForeignKey, BelongsTo } from 'sequelize-typescript';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  HasMany,
+  ForeignKey,
+  BelongsTo,
+} from 'sequelize-typescript';
 import { User } from './user.model';
 import { Car } from './car.model';
 import { City } from './city.model';
 import { Company } from './company.model';
-import { PickupPointAttributes, PickupPointCreationAttributes } from '../database/types/pickup-point.types';
+import {
+  PickupPointAttributes,
+  PickupPointCreationAttributes,
+} from '../database/types/pickup-point.types';
 
 @Table({ tableName: 'pickup_points', timestamps: false })
-export class PickupPoint extends Model<PickupPointAttributes, PickupPointCreationAttributes> implements PickupPointAttributes {
+export class PickupPoint
+  extends Model<PickupPointAttributes, PickupPointCreationAttributes>
+  implements PickupPointAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

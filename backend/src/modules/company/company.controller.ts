@@ -1,18 +1,36 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, ParseIntPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpStatus,
+  ParseIntPipe,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { CompanyService } from './company.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @ApiTags('Organization')
 @Controller('companies')
 export class CompanyController {
   constructor(private readonly companyService: CompanyService) {}
 
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @Post()
   @ApiOperation({ summary: 'Create a new company' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The company has been successfully created.' })
-  create(@Body() createDto: CreateCompanyDto) {
-    return this.companyService.create(createDto);
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The company has been successfully created.',
+  })
+  create(@Body() createDto: CreateCompanyDto, @Request() req) {
+    return this.companyService.createWithUser(createDto, req.user.id);
   }
 
   @Get()

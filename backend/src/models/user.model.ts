@@ -1,9 +1,22 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
+import { UserRole } from '@common/enums';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  ForeignKey,
+  BelongsTo,
+  HasMany,
+  BelongsToMany,
+} from 'sequelize-typescript';
 import { UserAttributes, UserCreationAttributes } from '../database/types/user.types';
 import { PickupPoint } from './pickup-point.model';
-import { UserRole } from '../enums/user-role.enum';
+import { Company } from './company.model';
+
 import { Rental } from './rental.model';
 import { Review } from './review.model';
+import { Car } from './car.model';
+import { Favorite } from './favorite.model';
 
 @Table({ tableName: 'users', timestamps: false })
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -56,6 +69,16 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   @BelongsTo(() => PickupPoint)
   salon: PickupPoint;
 
+  @ForeignKey(() => Company)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  companyId: number;
+
+  @BelongsTo(() => Company)
+  company: Company;
+
   @Column({
     type: DataType.STRING(100),
     field: 'driver_licence_number',
@@ -93,4 +116,7 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
 
   @HasMany(() => Review, 'createdBy')
   reviews: Review[];
+
+  @BelongsToMany(() => Car, () => Favorite)
+  favoritedCars: Car[];
 }

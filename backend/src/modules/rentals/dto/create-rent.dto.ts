@@ -1,6 +1,14 @@
+import { RentalStatus } from '@common/enums';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsInt, IsEnum, IsNumberString, IsDateString, IsUUID } from 'class-validator';
-import { RentStatus } from '../../../enums/rent-status.enum';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsInt,
+  IsEnum,
+  IsNumberString,
+  IsDateString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateRentDto {
   @ApiProperty({ example: 1 })
@@ -33,8 +41,12 @@ export class CreateRentDto {
   @IsNotEmpty()
   total_amount: string;
 
-  @ApiProperty({ enum: RentStatus, example: RentStatus.ACTIVE })
-  @IsEnum(RentStatus)
+  @ApiProperty({ enum: RentalStatus, example: RentalStatus.ACTIVE })
+  @IsEnum(RentalStatus)
   @IsNotEmpty()
-  status: RentStatus;
+  status: RentalStatus;
+
+  @ApiProperty({ example: false, required: false })
+  @IsOptional()
+  isPaid?: boolean;
 }

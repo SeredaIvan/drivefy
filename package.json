@@ -1,0 +1,13 @@
+{
+  "name": "drivefy-root",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,scss,json,md}\"",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix site",
+    "lint:fix": "npm run lint:fix --prefix backend && npm run lint:fix --prefix site",
+    "install:all": "npm install --prefix backend && npm install --prefix site"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  }
+}

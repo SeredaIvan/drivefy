@@ -24,23 +24,29 @@ module.exports = {
 
     // 3. Change 'role' to ENUM
     // Using raw SQL for Postgres to handle the cast correctly
-    await queryInterface.sequelize.query(`
+    await queryInterface.sequelize
+      .query(
+        `
       ALTER TABLE users 
       ALTER COLUMN role TYPE "enum_users_role" 
       USING role::"enum_users_role"
-    `).catch(async (err) => {
-      // If the enum doesn't exist, create it
-      if (err.message.includes('type "enum_users_role" does not exist')) {
-        await queryInterface.sequelize.query(`CREATE TYPE "enum_users_role" AS ENUM('owner', 'employee', 'client')`);
-        await queryInterface.sequelize.query(`
+    `,
+      )
+      .catch(async (err) => {
+        // If the enum doesn't exist, create it
+        if (err.message.includes('type "enum_users_role" does not exist')) {
+          await queryInterface.sequelize.query(
+            `CREATE TYPE "enum_users_role" AS ENUM('owner', 'employee', 'client')`,
+          );
+          await queryInterface.sequelize.query(`
           ALTER TABLE users 
           ALTER COLUMN role TYPE "enum_users_role" 
           USING role::"enum_users_role"
         `);
-      } else {
-        throw err;
-      }
-    });
+        } else {
+          throw err;
+        }
+      });
 
     // 4. Set the new default value
     await queryInterface.sequelize.query(`
@@ -53,7 +59,7 @@ module.exports = {
     await queryInterface.sequelize.query(`
       ALTER TABLE users ALTER COLUMN role DROP DEFAULT
     `);
-    
+
     await queryInterface.changeColumn('users', 'role', {
       type: Sequelize.STRING(50),
       allowNull: false,
@@ -69,5 +75,5 @@ module.exports = {
       allowNull: false,
       defaultValue: [],
     });
-  }
+  },
 };

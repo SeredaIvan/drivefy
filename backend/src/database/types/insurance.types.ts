@@ -9,7 +9,9 @@ export interface InsuranceAttributes {
   updatedAt?: Date;
 }
 
-export interface InsuranceCreationAttributes
-  extends Optional<InsuranceAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface InsuranceCreationAttributes extends Optional<
+  InsuranceAttributes,
+  'id' | 'createdAt' | 'updatedAt'
+> {}
 
 export type InsuranceUpdateAttributes = Partial<InsuranceCreationAttributes>;

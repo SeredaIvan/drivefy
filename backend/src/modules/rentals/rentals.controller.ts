@@ -22,17 +22,27 @@ export class RentalsController {
   constructor(private readonly rentalsService: RentalsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new rental', description: 'Creates a new rental record and updates car status to RENTED.' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The rental has been successfully created.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Car is not available for rent or invalid input.' })
+  @ApiOperation({
+    summary: 'Create a new rental',
+    description: 'Creates a new rental record and updates car status to RENTED.',
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The rental has been successfully created.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Car is not available for rent or invalid input.',
+  })
   create(@Body() createRentDto: CreateRentDto) {
     return this.rentalsService.create(createRentDto);
   }
 
   @Get()
-  @ApiOperation({ 
-    summary: 'Get all rentals with pagination and filtering', 
-    description: 'Returns a paginated list of rentals. Supports filtering by client ID, car UUID, and status.' 
+  @ApiOperation({
+    summary: 'Get all rentals with pagination and filtering',
+    description:
+      'Returns a paginated list of rentals. Supports filtering by client ID, car UUID, and status.',
   })
   @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of rentals.' })
   findAll(@Query() query: FindRentsQueryDto) {
@@ -40,7 +50,10 @@ export class RentalsController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a rental by id', description: 'Returns a single rental record by its ID.' })
+  @ApiOperation({
+    summary: 'Get a rental by id',
+    description: 'Returns a single rental record by its ID.',
+  })
   @ApiParam({ name: 'id', description: 'Rental ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'The found rental record.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Rental not found.' })
@@ -67,20 +80,38 @@ export class RentalsController {
   }
 
   @Patch(':id/cancel')
-  @ApiOperation({ summary: 'Cancel a rental', description: 'Cancels an active rental and returns the car to AVAILABLE status.' })
+  @ApiOperation({
+    summary: 'Cancel a rental',
+    description: 'Cancels an active rental and returns the car to AVAILABLE status.',
+  })
   @ApiParam({ name: 'id', description: 'Rental ID' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'The rental has been successfully cancelled.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Cannot cancel rental with current status.' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The rental has been successfully cancelled.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Cannot cancel rental with current status.',
+  })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Rental not found.' })
   cancel(@Param('id', ParseIntPipe) id: number) {
     return this.rentalsService.cancel(id);
   }
 
   @Patch(':id/complete')
-  @ApiOperation({ summary: 'Complete a rental', description: 'Completes an active rental and returns the car to AVAILABLE status.' })
+  @ApiOperation({
+    summary: 'Complete a rental',
+    description: 'Completes an active rental and returns the car to AVAILABLE status.',
+  })
   @ApiParam({ name: 'id', description: 'Rental ID' })
-  @ApiResponse({ status: HttpStatus.OK, description: 'The rental has been successfully completed.' })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Cannot complete rental with current status.' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The rental has been successfully completed.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Cannot complete rental with current status.',
+  })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Rental not found.' })
   complete(@Param('id', ParseIntPipe) id: number) {
     return this.rentalsService.complete(id);

@@ -14,5 +14,5 @@ module.exports = {
     if (tables.includes('rentals') && !tables.includes('rents')) {
       await queryInterface.renameTable('rentals', 'rents');
     }
-  }
+  },
 };

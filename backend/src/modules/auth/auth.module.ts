@@ -7,10 +7,12 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
+import { CompanyModule } from '../company/company.module';
 
 @Module({
   imports: [
     UsersModule,
+    CompanyModule,
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],

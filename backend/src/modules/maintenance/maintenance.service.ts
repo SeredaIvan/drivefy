@@ -13,7 +13,12 @@ export class CreateMaintenanceRecordDto {
   @ApiProperty({ example: '2023-04-07' })
   @IsDateString()
   @IsNotEmpty()
-  date: string;
+  dateStart: string;
+
+  @ApiProperty({ example: '2023-04-08' })
+  @IsDateString()
+  @IsNotEmpty()
+  dateEnd: string;
 
   @ApiProperty({ example: 'Oil change' })
   @IsString()

@@ -2,8 +2,16 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Payment } from '../../models/payment.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsInt, IsNumberString, IsEnum, IsDateString, IsOptional } from 'class-validator';
-import { PaymentEnum } from '../../enums/payment-enum.enum';
+import {
+  IsNotEmpty,
+  IsInt,
+  IsString,
+  IsNumberString,
+  IsEnum,
+  IsDateString,
+  IsOptional,
+} from 'class-validator';
+import { PaymentEnum } from '@common/enums';
 
 export class CreatePaymentDto {
   @ApiProperty({ example: 1 })
@@ -26,10 +34,35 @@ export class CreatePaymentDto {
   @IsNotEmpty()
   amount: string;
 
+  @ApiProperty({ example: 'UAH' })
+  @IsString()
+  @IsOptional()
+  currency?: string;
+
   @ApiProperty({ enum: PaymentEnum, example: PaymentEnum.CARD })
   @IsEnum(PaymentEnum)
   @IsNotEmpty()
   method: PaymentEnum;
+
+  @ApiProperty({ example: 'pending' })
+  @IsString()
+  @IsOptional()
+  status?: string;
+
+  @ApiProperty({ example: 'liqpay_12345' })
+  @IsString()
+  @IsOptional()
+  externalId?: string;
+
+  @ApiProperty({ example: 'order_123' })
+  @IsString()
+  @IsOptional()
+  orderId?: string;
+
+  @ApiProperty({ example: 'Rental payment' })
+  @IsString()
+  @IsOptional()
+  description?: string;
 }
 
 @Injectable()

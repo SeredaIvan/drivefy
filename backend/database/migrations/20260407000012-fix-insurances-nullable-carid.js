@@ -17,5 +17,5 @@ module.exports = {
       type: Sequelize.UUID,
       allowNull: false,
     });
-  }
+  },
 };

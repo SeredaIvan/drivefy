@@ -23,6 +23,13 @@ export class CityService {
     return this.cityModel.findAll({ include: { all: true } });
   }
 
+  async findPopular(limit = 10): Promise<City[]> {
+    return this.cityModel.findAll({
+      order: [['viewsCount', 'DESC']],
+      limit: limit,
+    });
+  }
+
   async findOne(id: number): Promise<City> {
     const city = await this.cityModel.findByPk(id, { include: { all: true } });
     if (!city) {

@@ -1,14 +1,26 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from 'sequelize-typescript';
+import { RentalStatus } from '@common/enums';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  ForeignKey,
+  BelongsTo,
+  HasMany,
+} from 'sequelize-typescript';
 import { User } from './user.model';
 import { Car } from './car.model';
-import { RentStatus } from '../enums/rent-status.enum';
+
 import { Fine } from './fine.model';
 import { Payment } from './payment.model';
 import { Review } from './review.model';
 import { RentalAttributes, RentalCreationAttributes } from '../database/types/rental.types';
 
 @Table({ tableName: 'rentals' })
-export class Rental extends Model<RentalAttributes, RentalCreationAttributes> implements RentalAttributes {
+export class Rental
+  extends Model<RentalAttributes, RentalCreationAttributes>
+  implements RentalAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,
@@ -65,10 +77,17 @@ export class Rental extends Model<RentalAttributes, RentalCreationAttributes> im
   total_amount: string;
 
   @Column({
-    type: DataType.ENUM(...Object.values(RentStatus)),
+    type: DataType.ENUM(...Object.values(RentalStatus)),
     allowNull: false,
   })
-  status: RentStatus;
+  status: RentalStatus;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+  })
+  isPaid: boolean;
 
   @HasMany(() => Fine)
   fines: Fine[];

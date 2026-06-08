@@ -4,7 +4,10 @@ import { Car } from './car.model';
 import { PickupPoint } from './pickup-point.model';
 
 @Table({ tableName: 'companies' })
-export class Company extends Model<CompanyAttributes, CompanyCreationAttributes> implements CompanyAttributes {
+export class Company
+  extends Model<CompanyAttributes, CompanyCreationAttributes>
+  implements CompanyAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,
@@ -42,6 +45,9 @@ export class Company extends Model<CompanyAttributes, CompanyCreationAttributes>
     allowNull: true,
   })
   email: string;
+
+  @Column(DataType.VIRTUAL)
+  carsCount: number;
 
   @HasMany(() => Car)
   cars: Car[];

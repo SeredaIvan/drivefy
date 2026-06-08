@@ -1,33 +1,80 @@
+import { UserRole } from '@common/enums';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Sequelize } from 'sequelize-typescript';
 import { Company } from '../../models/company.model';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength, IsOptional, IsEmail } from 'class-validator';
-import {CreateCompanyDto} from "./dto/create-company.dto";
+import { User } from '../../models/user.model';
+import { PickupPoint } from '../../models/pickup-point.model';
+import { City } from '../../models/city.model';
 
-
+import { CreateCompanyDto } from './dto/create-company.dto';
 
 @Injectable()
 export class CompanyService {
   constructor(
     @InjectModel(Company)
     private companyModel: typeof Company,
+    @InjectModel(User)
+    private userModel: typeof User,
+    private sequelize: Sequelize,
   ) {}
 
   async findAll(): Promise<Company[]> {
-    return this.companyModel.findAll({ include: { all: true } });
+    const companies = await this.companyModel.findAll({
+      include: [
+        {
+          model: PickupPoint,
+          include: [{ model: City, as: 'city' }],
+        },
+      ],
+    });
+
+    // Manually count cars for each company to avoid literal alias issues
+    for (const company of companies) {
+      const count = await this.companyModel.sequelize.model('Car').count({
+        where: { companyId: company.id },
+      });
+      company.setDataValue('carsCount', count);
+    }
+
+    return companies;
   }
 
   async findOne(id: number): Promise<Company> {
-    const company = await this.companyModel.findByPk(id, { include: { all: true } });
+    const company = await this.companyModel.findByPk(id, {
+      include: [
+        {
+          model: PickupPoint,
+          include: [{ model: City, as: 'city' }],
+        },
+      ],
+    });
     if (!company) {
       throw new NotFoundException(`Company with ID ${id} not found`);
     }
+
+    // Manually count cars
+    const count = await this.companyModel.sequelize.model('Car').count({
+      where: { companyId: id },
+    });
+    company.setDataValue('carsCount', count);
+
     return company;
   }
 
   async create(dto: CreateCompanyDto): Promise<Company> {
     return this.companyModel.create(dto as any);
+  }
+
+  async createWithUser(dto: CreateCompanyDto, userId: number): Promise<Company> {
+    const company = await this.companyModel.create(dto as any);
+
+    await this.userModel.update(
+      { companyId: company.id, role: UserRole.OWNER },
+      { where: { id: userId } },
+    );
+
+    return company;
   }
 
   async update(id: number, dto: Partial<CreateCompanyDto>): Promise<Company> {

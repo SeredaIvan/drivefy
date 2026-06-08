@@ -1,9 +1,15 @@
 import { Table, Column, Model, DataType, HasOne } from 'sequelize-typescript';
 import { Car } from './car.model';
-import { InsuranceAttributes, InsuranceCreationAttributes } from '../database/types/insurance.types';
+import {
+  InsuranceAttributes,
+  InsuranceCreationAttributes,
+} from '../database/types/insurance.types';
 
 @Table({ tableName: 'insurances' })
-export class Insurance extends Model<InsuranceAttributes, InsuranceCreationAttributes> implements InsuranceAttributes {
+export class Insurance
+  extends Model<InsuranceAttributes, InsuranceCreationAttributes>
+  implements InsuranceAttributes
+{
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,

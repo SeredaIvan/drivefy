@@ -1,3 +1,4 @@
+import { CarStatus, RentalStatus } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { WhereOptions } from 'sequelize';
@@ -11,8 +12,6 @@ import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
 import { CarsService } from '../fleet/cars.service';
-import { CarStatus } from '../../enums/car-status.enum';
-import { RentStatus } from '../../enums/rent-status.enum';
 
 @Injectable()
 export class RentalsService {
@@ -22,8 +21,10 @@ export class RentalsService {
     private fleetService: CarsService,
   ) {}
 
-  async findAll(query: FindRentsQueryDto): Promise<{ data: Rental[]; total: number; page: number; limit: number }> {
-    const { page = 1, limit = 30, clientId, carId, status } = query;
+  async findAll(
+    query: FindRentsQueryDto,
+  ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
+    const { page = 1, limit = 30, clientId, carId, status, isPaid } = query;
     const offset = (page - 1) * limit;
 
     const where: WhereOptions = {};
@@ -37,6 +38,9 @@ export class RentalsService {
     if (status) {
       where.status = status;
     }
+    if (isPaid !== undefined) {
+      where.isPaid = isPaid;
+    }
 
     const { rows, count } = await this.rentalModel.findAndCountAll({
       where,
@@ -48,14 +52,14 @@ export class RentalsService {
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
         { model: Payment, as: 'payments' },
-        { model: Review, as: 'reviews' }
+        { model: Review, as: 'reviews' },
       ],
       distinct: true,
       order: [['id', 'DESC']],
     });
 
     return {
-      data: rows,
+      items: rows.map((rental) => rental.get({ plain: true })),
       total: count,
       page,
       limit,
@@ -63,15 +67,15 @@ export class RentalsService {
   }
 
   async findOne(id: number): Promise<Rental> {
-    const rental = await this.rentalModel.findByPk(id, { 
+    const rental = await this.rentalModel.findByPk(id, {
       include: [
         { model: User, as: 'client' },
         { model: Car, as: 'car' },
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
         { model: Payment, as: 'payments' },
-        { model: Review, as: 'reviews' }
-      ] 
+        { model: Review, as: 'reviews' },
+      ],
     });
     if (!rental) {
       throw new NotFoundException(`Rental with ID ${id} not found`);
@@ -81,13 +85,13 @@ export class RentalsService {
 
   async create(createRentDto: CreateRentDto): Promise<Rental> {
     const car = await this.fleetService.findOne(createRentDto.carId);
-    
+
     if (car.status !== CarStatus.AVAILABLE) {
       throw new BadRequestException('Car is not available for rent');
     }
 
     const rental = await this.rentalModel.create(createRentDto as any);
-    
+
     // Update car status to RENTED
     await this.fleetService.updateStatus(car.id, CarStatus.RENTED);
 
@@ -106,14 +110,14 @@ export class RentalsService {
 
   async cancel(id: number): Promise<Rental> {
     const rental = await this.findOne(id);
-    
+
     // Check if it's already cancelled or completed
-    if (rental.status === RentStatus.CANCELED || rental.status === RentStatus.COMPLETED) {
-       throw new BadRequestException(`Cannot cancel rent with status ${rental.status}`);
+    if (rental.status === RentalStatus.CANCELLED || rental.status === RentalStatus.COMPLETED) {
+      throw new BadRequestException(`Cannot cancel rent with status ${rental.status}`);
     }
 
-    await rental.update({ status: RentStatus.CANCELED });
-    
+    await rental.update({ status: RentalStatus.CANCELLED });
+
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);
 
@@ -122,13 +126,13 @@ export class RentalsService {
 
   async complete(id: number): Promise<Rental> {
     const rental = await this.findOne(id);
-    
-    if (rental.status !== RentStatus.ACTIVE) {
+
+    if (rental.status !== RentalStatus.ACTIVE) {
       throw new BadRequestException(`Cannot complete rent with status ${rental.status}`);
     }
 
-    await rental.update({ status: RentStatus.COMPLETED });
-    
+    await rental.update({ status: RentalStatus.COMPLETED });
+
     // Return car to available status
     await this.fleetService.updateStatus(rental.carId, CarStatus.AVAILABLE);
 
