@@ -10,10 +10,21 @@ export interface ICreateCompanyRequest {
   phone?: string;
 }
 
+export interface IUpdateCompanyRequest {
+  name?: string;
+  address?: string;
+  phone?: string;
+  logoUrl?: string;
+}
+
 export const companiesApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getCompanies: builder.query<ICollectionResponse<ICompany>, void>({
       query: () => '/companies',
+      providesTags: [ApiTagTypes.COMPANY],
+    }),
+    getMyCompany: builder.query<IApiResponse<ICompany>, void>({
+      query: () => '/companies/my',
       providesTags: [ApiTagTypes.COMPANY],
     }),
     createCompany: builder.mutation<IApiResponse<ICompany>, ICreateCompanyRequest>({
@@ -24,8 +35,21 @@ export const companiesApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.COMPANY, ApiTagTypes.USER],
     }),
+    updateCompany: builder.mutation<IApiResponse<ICompany>, { id: number; data: IUpdateCompanyRequest }>({
+      query: ({ id, data }) => ({
+        url: `/companies/${id}`,
+        method: 'PATCH',
+        body: data,
+      }),
+      invalidatesTags: [ApiTagTypes.COMPANY],
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useGetCompaniesQuery, useCreateCompanyMutation } = companiesApi;
+export const {
+  useGetCompaniesQuery,
+  useGetMyCompanyQuery,
+  useCreateCompanyMutation,
+  useUpdateCompanyMutation,
+} = companiesApi;

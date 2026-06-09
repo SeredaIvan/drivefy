@@ -2,11 +2,12 @@ import React, { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { getPickupPointById } from '@/services/server/pickup-points';
 import { getCars } from '@/services/server/cars';
-import { getCompanyById } from '@/services/server/companies';
 import { CarCard } from '@/components/CarCard';
 import { CompanyMapSection } from '@/features/company/components/CompanyMapSection';
 import { PickupPointHeader } from '@/features/company/components/PickupPointHeader';
 import { PickupPointDetails } from '@/features/company/components/PickupPointDetails';
+import { getFullImageUrl } from '@/common/utils/image.utils';
+import Image from 'next/image';
 import Link from 'next/link';
 
 interface PageProps {
@@ -71,7 +72,7 @@ export default async function PickupPointPage({ params }: PageProps) {
                <div className="flex items-center gap-4">
                  <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center p-2 border border-gray-100">
                     {company?.logoUrl ? (
-                      <img src={company.logoUrl} alt={company.name} className="object-contain" />
+                      <Image src={getFullImageUrl(company.logoUrl)} alt={company.name} width={48} height={48} className="object-contain w-full h-full" unoptimized />
                     ) : (
                       <span className="text-xl font-bold text-brand-accent">{company?.name?.charAt(0)}</span>
                     )}

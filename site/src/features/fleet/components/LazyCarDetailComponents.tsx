@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ICompany } from '@/features/auth/api/companies.api';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 import { IReview } from '@/services/server/reviews';
 import { StarFilled, RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -29,7 +30,7 @@ export const CompanySection: React.FC<{ company: ICompany }> = ({ company }) => 
           <div className="flex items-center gap-3 md:contents">
             <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center overflow-hidden border border-gray-100 p-2 shrink-0 shadow-sm">
               {company.logoUrl ? (
-                  <Image src={company.logoUrl} alt={company.name} width={48} height={48} className="object-contain" />
+                  <Image src={getFullImageUrl(company.logoUrl!)} alt={company.name} width={48} height={48} className="object-contain" unoptimized />
               ) : (
                   <span className="text-xl font-bold text-brand-accent">{company.name.charAt(0)}</span>
               )}

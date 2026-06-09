@@ -116,8 +116,8 @@ export default function WorkspaceLayout({
                       <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Оренди</span>
                     )}
                   </NavLink>
-                  <NavLink 
-                    href="/workspace/analytics" 
+                  <NavLink
+                    href="/workspace/analytics"
                     className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
                     activeClassName="bg-white/10"
                     exact={false}
@@ -126,7 +126,20 @@ export default function WorkspaceLayout({
                       <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Аналітика</span>
                     )}
                   </NavLink>
-                  
+
+                  {isOwner && (
+                    <NavLink
+                      href="/workspace/settings"
+                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
+                      activeClassName="bg-white/10"
+                      exact={false}
+                    >
+                      {(isActive) => (
+                        <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Налаштування</span>
+                      )}
+                    </NavLink>
+                  )}
+
                   <div className="mt-auto pt-6 border-t border-white/5">
                     <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
                        Повернутися на сайт
