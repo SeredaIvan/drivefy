@@ -28,13 +28,4 @@ export class RegisterDto {
   @IsNotEmpty()
   @MinLength(6)
   password: string;
-
-  @ApiProperty({ enum: UserRole, default: UserRole.CLIENT })
-  @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole;
-
-  @ApiProperty({ example: 1, required: false })
-  @IsOptional()
-  companyId?: number;
 }

@@ -33,9 +33,9 @@ export const EmployeesFilterPanel: React.FC<EmployeesFilterPanelProps> = ({
             onChange={onRoleFilter}
             defaultValue={searchParams.role as string}
           >
-            <Option value="OWNER">Власник</Option>
-            <Option value="ADMIN">Адміністратор</Option>
-            <Option value="EMPLOYEE">Менеджер</Option>
+            <Option value={UserRole.OWNER}>Власник</Option>
+            <Option value={UserRole.ADMIN}>Адміністратор</Option>
+            <Option value={UserRole.EMPLOYEE}>Менеджер</Option>
           </Select>
         </Space>
       </div>

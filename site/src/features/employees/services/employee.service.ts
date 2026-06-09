@@ -7,11 +7,11 @@ export class EmployeeService {
    */
   static getRoleDisplay(role: string): { label: string; color: string } {
     switch (role?.toLowerCase()) {
-      case 'owner':
+      case UserRole.OWNER:
         return { label: 'Власник', color: 'red' };
-      case 'admin':
+      case UserRole.ADMIN:
         return { label: 'Адміністратор', color: 'purple' };
-      case 'employee':
+      case UserRole.EMPLOYEE:
         return { label: 'Менеджер', color: 'blue' };
       default:
         return { label: role || 'Клієнт', color: 'default' };
@@ -36,8 +36,8 @@ export class EmployeeService {
    * Checks if an employee can be managed (e.g. owners cannot delete other owners)
    */
   static canManage(currentUserRole: string, targetRole: string): boolean {
-    if (currentUserRole === 'OWNER') return true;
-    if (currentUserRole === 'ADMIN' && targetRole === 'EMPLOYEE') return true;
+    if (currentUserRole === UserRole.OWNER) return true;
+    if (currentUserRole === UserRole.ADMIN && targetRole === UserRole.EMPLOYEE) return true;
     return false;
   }
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
+import {UserRole} from "@common";
 
 // Define route patterns
 const WORKSPACE_PREFIX = '/workspace';
@@ -39,16 +40,16 @@ export async function proxy(request: NextRequest) {
     }
 
     const userRole = payload.role as string;
-    const staffRoles = ['owner', 'admin', 'employee'];
-    const managerRoles = ['owner', 'admin'];
+    const staffRoles = [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN];
+    const managerRoles = [UserRole.OWNER,UserRole.ADMIN];
 
     // Global check for /workspace
-    if (!staffRoles.includes(userRole)) {
+    if (!staffRoles.includes(userRole as UserRole)) {
       return NextResponse.redirect(new URL('/', request.url));
     }
 
     // Stricter check for /workspace/employees (Managers only)
-    if (pathname.startsWith(`${WORKSPACE_PREFIX}/employees`) && !managerRoles.includes(userRole)) {
+    if (pathname.startsWith(`${WORKSPACE_PREFIX}/employees`) && !managerRoles.includes(userRole as UserRole)) {
       return NextResponse.redirect(new URL(WORKSPACE_PREFIX, request.url));
     }
     
@@ -60,7 +61,7 @@ export async function proxy(request: NextRequest) {
     if (token) {
       const payload = await verify(token);
       if (payload) {
-        const isStaff = ['owner', 'admin', 'employee'].includes(payload.role as string);
+        const isStaff = [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN].includes(payload.role as UserRole);
         const redirectUrl = isStaff ? '/workspace' : '/';
         return NextResponse.redirect(new URL(redirectUrl, request.url));
       }

@@ -3,8 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 export const Footer = () => {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/workspace')) return null;
+
   const currentYear = new Date().getFullYear();
   const swaggerUrl = process.env.NEXT_PUBLIC_SWAGGER_URL || 'http://localhost:3000/api/docs';
 
