@@ -13,6 +13,7 @@ export interface IRental {
   total_amount: string;
   status: RentalStatus | string;
   isPaid: boolean;
+  qrCode?: string;
   createdAt: string;
   updatedAt: string;
   

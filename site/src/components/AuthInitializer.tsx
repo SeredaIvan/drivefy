@@ -38,9 +38,15 @@ export const AuthInitializer = ({
   useEffect(() => {
     if (!mounted || !isFavoritesRehydrated) return;
 
-    // If no token was found on server, just mark as initialized and stop
+    // If no token cookie was found on the server, the session is gone. Clear any
+    // stale persisted auth state (otherwise the UI shows "logged in" while every
+    // cookie-guarded request — e.g. payments/create-intent — returns 401).
     if (!initialHasToken) {
-      dispatch(setInitialized());
+      if (isAuthenticated) {
+        dispatch(logout());
+      } else {
+        dispatch(setInitialized());
+      }
       return;
     }
 

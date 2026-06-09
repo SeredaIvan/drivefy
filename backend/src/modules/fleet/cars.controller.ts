@@ -7,6 +7,7 @@ import {
   Patch,
   Param,
   Delete,
+  HttpCode,
   HttpStatus,
   Query,
   ParseIntPipe,
@@ -14,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CarsService } from './cars.service';
+import { PriceCalculatorService } from './price-calculator.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
@@ -21,7 +23,10 @@ import { FindCarsQueryDto } from './dto/find-cars-query.dto';
 @ApiTags('Cars')
 @Controller('cars')
 export class CarsController {
-  constructor(private readonly carsService: CarsService) {}
+  constructor(
+    private readonly carsService: CarsService,
+    private readonly priceCalculatorService: PriceCalculatorService,
+  ) {}
 
   @Post()
   @ApiOperation({
@@ -111,6 +116,33 @@ export class CarsController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
   updateStatus(@Param('id') id: string, @Body('status') status: CarStatus) {
     return this.carsService.updateStatus(id, status);
+  }
+
+  @Get(':id/price-preview')
+  @ApiOperation({
+    summary: 'Preview rental price for a car',
+    description:
+      'Returns the price breakdown (subtotal, commission, total) for renting the car for the given number of days.',
+  })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiQuery({ name: 'days', required: true, type: Number, description: 'Number of rental days' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Price breakdown.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid days value.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Car not found.' })
+  pricePreview(
+    @Param('id') id: string,
+    @Query('days', new DefaultValuePipe(1), ParseIntPipe) days: number,
+  ) {
+    return this.priceCalculatorService.calculateRentalPrice(id, days);
+  }
+
+  @Post(':id/view')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Increment car view count' })
+  @ApiParam({ name: 'id', description: 'Car UUID' })
+  @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'View count incremented.' })
+  trackView(@Param('id') id: string) {
+    return this.carsService.incrementViewCount(id);
   }
 
   @Get(':id/disabled-ranges')

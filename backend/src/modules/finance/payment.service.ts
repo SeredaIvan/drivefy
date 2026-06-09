@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Payment } from '../../models/payment.model';
+import { User } from '../../models/user.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsNotEmpty,
@@ -11,7 +12,17 @@ import {
   IsDateString,
   IsOptional,
 } from 'class-validator';
-import { PaymentEnum } from '@common/enums';
+import { PaymentEnum, PaymentStatus } from '@common/enums';
+import { IPriceBreakdown } from '@common/types';
+import { StripeService } from '../stripe/stripe.service';
+import { PriceCalculatorService } from '../fleet/price-calculator.service';
+import { CarsService } from '../fleet/cars.service';
+import { CreateIntentDto } from './dto/create-intent.dto';
+
+export interface ICreateIntentResult extends Omit<IPriceBreakdown, 'carId' | 'days' | 'dailyPrice'> {
+  clientSecret: string;
+  paymentId: number;
+}
 
 export class CreatePaymentDto {
   @ApiProperty({ example: 1 })
@@ -70,16 +81,135 @@ export class PaymentService {
   constructor(
     @InjectModel(Payment)
     private paymentModel: typeof Payment,
+    @InjectModel(User)
+    private userModel: typeof User,
+    private readonly stripeService: StripeService,
+    private readonly priceCalculator: PriceCalculatorService,
+    private readonly carsService: CarsService,
   ) {}
+
+  /** Inclusive day count, matching the frontend booking logic. */
+  private diffDays(startDate: string, endDate: string): number {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      throw new BadRequestException('Invalid start or end date');
+    }
+    const startDay = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+    const endDay = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+    const days = Math.floor((endDay - startDay) / 86_400_000) + 1;
+    if (days <= 0) {
+      throw new BadRequestException('End date must be on or after start date');
+    }
+    return days;
+  }
+
+  /** Reuses the user's Stripe customer or creates one, persisting the id on the user. */
+  async getOrCreateStripeCustomer(userId: number): Promise<string> {
+    const user = await this.userModel.findByPk(userId);
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+    if (user.stripeCustomerId) {
+      return user.stripeCustomerId;
+    }
+    const customer = await this.stripeService.createCustomer({
+      email: user.email,
+      name: `${user.name} ${user.surname}`.trim(),
+      metadata: { userId: String(user.id) },
+    });
+    await user.update({ stripeCustomerId: customer.id });
+    return customer.id;
+  }
+
+  /**
+   * Creates a Stripe PaymentIntent and a matching pending Payment row.
+   * The rental itself is NOT created here — it is created asynchronously by the
+   * webhook once Stripe confirms the payment succeeded.
+   */
+  async createIntent(userId: number, dto: CreateIntentDto): Promise<ICreateIntentResult> {
+    const days = this.diffDays(dto.startDate, dto.endDate);
+
+    // Availability is date-based, not status-based: a RENTED car can still be
+    // booked for free future dates.
+    await this.carsService.assertDatesBookable(dto.carId, dto.startDate, dto.endDate);
+
+    const breakdown = await this.priceCalculator.calculateRentalPrice(dto.carId, days);
+    const customerId = await this.getOrCreateStripeCustomer(userId);
+
+    const payment = await this.paymentModel.create({
+      userId,
+      pickupPointId: dto.pickupPointId,
+      payment_date: new Date(),
+      amount: breakdown.total.toFixed(2),
+      currency: breakdown.currency.toUpperCase(),
+      method: PaymentEnum.CARD,
+      status: PaymentStatus.PENDING,
+      subtotalAmount: breakdown.subtotal.toFixed(2),
+      commissionAmount: breakdown.commission.toFixed(2),
+      totalAmount: breakdown.total.toFixed(2),
+      description: `Rental payment for car ${dto.carId} (${days} day(s))`,
+    });
+
+    const intent = await this.stripeService.createPaymentIntent({
+      // Stripe expects the amount in the smallest currency unit (cents).
+      amount: Math.round(breakdown.total * 100),
+      currency: breakdown.currency,
+      customerId,
+      metadata: {
+        paymentId: String(payment.id),
+        carId: dto.carId,
+        userId: String(userId),
+        startDate: dto.startDate,
+        endDate: dto.endDate,
+        pickupPointId: dto.pickupPointId != null ? String(dto.pickupPointId) : '',
+      },
+    });
+
+    await payment.update({ stripePaymentIntentId: intent.id });
+
+    if (!intent.client_secret) {
+      throw new BadRequestException('Stripe did not return a client secret');
+    }
+
+    return {
+      clientSecret: intent.client_secret,
+      paymentId: payment.id,
+      subtotal: breakdown.subtotal,
+      commission: breakdown.commission,
+      total: breakdown.total,
+      currency: breakdown.currency,
+    };
+  }
 
   async findAll(): Promise<Payment[]> {
     return this.paymentModel.findAll({ include: { all: true } });
+  }
+
+  /** Transaction history for the given user, newest first. */
+  async findMy(userId: number): Promise<Payment[]> {
+    return this.paymentModel.findAll({
+      where: { userId },
+      include: { all: true },
+      order: [['id', 'DESC']],
+    });
   }
 
   async findOne(id: number): Promise<Payment> {
     const payment = await this.paymentModel.findByPk(id, { include: { all: true } });
     if (!payment) {
       throw new NotFoundException(`Payment with ID ${id} not found`);
+    }
+    return payment;
+  }
+
+  async findByIntent(intentId: string): Promise<Payment> {
+    const payment = await this.paymentModel.findOne({
+      where: { stripePaymentIntentId: intentId },
+      include: { all: true },
+    });
+    if (!payment) {
+      throw new NotFoundException(`Payment for intent ${intentId} not found`);
     }
     return payment;
   }

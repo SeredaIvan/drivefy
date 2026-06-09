@@ -1,0 +1,23 @@
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  role: string;
+  name?: string;
+  surname?: string;
+  phone?: string;
+  companyId?: number;
+}
+
+/**
+ * Extracts the authenticated user (populated by JwtStrategy.validate) from the request.
+ * Use together with `@UseGuards(JwtAuthGuard)`.
+ */
+export const CurrentUser = createParamDecorator(
+  (data: keyof AuthUser | undefined, ctx: ExecutionContext): AuthUser | AuthUser[keyof AuthUser] => {
+    const request = ctx.switchToHttp().getRequest();
+    const user: AuthUser = request.user;
+    return data ? user?.[data] : user;
+  },
+);

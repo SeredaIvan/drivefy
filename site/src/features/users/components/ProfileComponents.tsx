@@ -58,9 +58,18 @@ interface ProfileSidebarProps {
 export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ onLogout, isLoggingOut }) => {
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 flex flex-col gap-4">
+      <div className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 flex flex-col gap-3">
         <h3 className="font-bold text-brand-navy border-b pb-3">Керування</h3>
-        <Button 
+        <Button link="/account/bookings" className="w-full h-[52px]">
+          Мої бронювання
+        </Button>
+        <Button
+          link="/account/finances"
+          className="w-full h-[52px] bg-transparent border border-brand-navy/15 text-brand-navy hover:bg-brand-navy/5"
+        >
+          Фінанси
+        </Button>
+        <Button
           onClick={onLogout}
           isLoading={isLoggingOut}
           className="w-full bg-brand-warn hover:bg-red-600 h-[52px]"

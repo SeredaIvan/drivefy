@@ -29,6 +29,13 @@ export const rentalsApi = api.injectEndpoints({
       }),
       providesTags: [ApiTagTypes.RENTAL],
     }),
+    getMyRentals: builder.query<IPaginatedResponse<IRental>, IRentalQuery | void>({
+      query: (params) => ({
+        url: '/rentals/my',
+        params: params || {},
+      }),
+      providesTags: [ApiTagTypes.RENTAL],
+    }),
     getRentalById: builder.query<IApiResponse<IRental>, number>({
       query: (id) => `/rentals/${id}`,
       providesTags: (result, error, id) => [{ type: ApiTagTypes.RENTAL, id }],
@@ -79,6 +86,7 @@ export const rentalsApi = api.injectEndpoints({
 
 export const {
   useGetRentalsQuery,
+  useGetMyRentalsQuery,
   useGetRentalByIdQuery,
   useCreateRentalMutation,
   useUpdateRentalMutation,

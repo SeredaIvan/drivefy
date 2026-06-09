@@ -39,3 +39,8 @@ export enum PaymentType {
   FINE = 'fine',
   DAMAGE = 'damage',
 }
+
+export enum DisabledRangeType {
+  RENTAL = 'rental',
+  MAINTENANCE = 'maintenance',
+}

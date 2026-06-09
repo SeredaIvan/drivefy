@@ -15,8 +15,7 @@ import {
 } from '@/features/fleet/components/CarPageLayoutParts';
 import { CarGallery } from '@/features/fleet/components/CarGallery';
 import { CompanySection, ReviewsSection, SectionSkeleton } from '@/features/fleet/components/LazyCarDetailComponents';
-import { CarStatus } from "@common";
-import dayjs from 'dayjs';
+import { ViewTracker } from '@/features/fleet/components/ViewTracker';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -40,19 +39,11 @@ export default async function CarDetailPage({ params }: PageProps) {
 
   if (!car) notFound();
 
-  const isAvailable = car.status === CarStatus.AVAILABLE;
-  
-  const getDisabledMessage = () => {
-    switch (car.status) {
-      case CarStatus.RENTED: return 'Цей автомобіль вже орендовано іншим клієнтом';
-      case CarStatus.MAINTENANCE: return 'Автомобіль на технічному обслуговуванні';
-      case CarStatus.UNAVAILABLE: return 'Автомобіль тимчасово недоступний';
-      default: return 'Бронювання наразі недоступне';
-    }
-  };
-
+  // Car status (e.g. RENTED) is informational only and does not affect the
+  // customer UI — availability is enforced per-date in the booking calendar.
   return (
     <div className="min-h-screen bg-[#F8F9FB] pb-32 lg:pb-20">
+      <ViewTracker carId={car.id} />
       {/* 1. Sticky Mobile Header (Client Component) */}
       <MobileCarHeader car={car} />
 
@@ -70,7 +61,7 @@ export default async function CarDetailPage({ params }: PageProps) {
           </div>
 
           {/* 1. Gallery */}
-          <CarGallery car={car} isAvailable={isAvailable} />
+          <CarGallery car={car} isAvailable={true} />
 
           {/* 2. Header Info (Client Component) */}
           <div className="flex flex-col gap-4">
@@ -100,11 +91,10 @@ export default async function CarDetailPage({ params }: PageProps) {
         {/* RIGHT BLOCK: Booking (Desktop only) */}
         <aside className="hidden lg:block w-[380px] shrink-0" id="booking-card-desktop">
           <div className="sticky top-28">
-            <BookingCard 
+            <BookingCard
               carId={car.id}
-              dailyPrice={car.dailyPrice} 
-              disabled={!isAvailable} 
-              disabledMessage={getDisabledMessage()} 
+              dailyPrice={car.dailyPrice}
+              maxDate={car.insuranceExpiryDate}
             />
           </div>
         </aside>
@@ -112,7 +102,7 @@ export default async function CarDetailPage({ params }: PageProps) {
       </div>
 
       {/* Mobile Fixed Bottom Bar */}
-      <MobileBookingBar carId={car.id} dailyPrice={car.dailyPrice} disabled={!isAvailable} />
+      <MobileBookingBar carId={car.id} dailyPrice={car.dailyPrice} maxDate={car.insuranceExpiryDate} />
     </div>
   );
 }

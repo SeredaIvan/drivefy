@@ -6,7 +6,10 @@ import cookieParser from 'cookie-parser';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true preserves the unparsed request body on req.rawBody, which
+  // Stripe needs to verify webhook signatures (the parsed JSON cannot be re-serialised
+  // byte-for-byte). The global JSON body parser still runs for all other routes.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   app.use(cookieParser());
 

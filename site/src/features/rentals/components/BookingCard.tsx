@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useBookingLogic } from '../hooks/useBookingLogic';
 import { Button } from '@/components/ui/Button';
-import dayjs from 'dayjs';
 
 import { DateRangePicker } from '@/components/ui/DateRangePicker';
 import { useGetCarDisabledRangesQuery } from '@/features/fleet/api/cars.api';
+import { PricePreview } from '@/features/payments/components/PricePreview';
+import { CheckoutModal } from '@/features/payments/components/CheckoutModal';
 
 interface BookingCardProps {
   carId: string;
@@ -14,17 +15,21 @@ interface BookingCardProps {
   className?: string;
   disabled?: boolean;
   disabledMessage?: string;
+  /** Latest selectable date — typically the car's insurance expiry. */
+  maxDate?: string;
 }
 
-export const BookingCard: React.FC<BookingCardProps> = ({ 
+export const BookingCard: React.FC<BookingCardProps> = ({
   carId,
-  dailyPrice, 
-  className = '', 
+  dailyPrice,
+  className = '',
   disabled = false,
-  disabledMessage = 'Автомобіль наразі недоступний для бронювання'
+  disabledMessage = 'Автомобіль наразі недоступний для бронювання',
+  maxDate,
 }) => {
-  const { state, setStartDate, setEndDate, handleBooking } = useBookingLogic(dailyPrice);
-  
+  const { state, setStartDate, setEndDate } = useBookingLogic(dailyPrice);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
   const { data: disabledRanges = [] } = useGetCarDisabledRangesQuery(carId, {
     skip: !carId
   });
@@ -51,7 +56,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         </div>
 
         <div className="flex flex-col gap-6 mt-6">
-          <DateRangePicker 
+          <DateRangePicker
             startDate={state.startDate}
             endDate={state.endDate}
             onChange={(start, end) => {
@@ -59,39 +64,35 @@ export const BookingCard: React.FC<BookingCardProps> = ({
               setEndDate(end);
             }}
             disabledRanges={disabledRanges}
+            maxDate={maxDate}
           />
 
-          <div className="bg-brand-navy/5 p-4 rounded-2xl flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center text-sm font-medium">
-              <span className="text-gray-500">Оренда за {state.days} {state.days === 1 ? 'день' : 'дні'}</span>
-              <span className="text-brand-navy">${state.rentalTotal.toFixed(0)}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm font-medium text-gray-400 border-b border-brand-navy/10 pb-3">
-              <span>Сервісний збір</span>
-              <span>${state.serviceFee + state.insuranceFee}</span>
-            </div>
-            <div className="flex justify-between items-center pt-1">
-              <span className="text-lg font-bold text-brand-navy">Разом</span>
-              <span className="text-[24px] font-extrabold text-brand-accent">${state.totalAmount.toFixed(0)}</span>
-            </div>
-          </div>
+          <PricePreview carId={carId} days={state.days} className="mt-2" />
         </div>
 
         <div className="flex flex-col gap-3 mt-6">
-          <Button 
-            width="100%" 
-            height="64px" 
+          <Button
+            width="100%"
+            height="64px"
             className="text-xl font-bold rounded-2xl shadow-lg shadow-brand-accent/20"
-            onClick={handleBooking}
+            onClick={() => setCheckoutOpen(true)}
             disabled={!state.isValid || disabled}
           >
             Продовжити
           </Button>
           <p className="text-[12px] text-gray-400 text-center font-medium">
-            Гроші поки не знімаються
+            Безпечна оплата через Stripe
           </p>
         </div>
       </div>
+
+      <CheckoutModal
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        carId={carId}
+        startDate={state.startDate}
+        endDate={state.endDate}
+      />
     </div>
   );
 };

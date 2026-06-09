@@ -10,16 +10,31 @@ import {
   ParseIntPipe,
   Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
+import { UseGuards } from '@nestjs/common';
 import { RentalsService } from './rentals.service';
 import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CurrentUser, AuthUser } from '../../decorators/current-user.decorator';
 
 @ApiTags('Rentals')
 @Controller('rentals')
 export class RentalsController {
   constructor(private readonly rentalsService: RentalsService) {}
+
+  @Get('my')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get the current user rentals',
+    description: 'Returns the authenticated user own rentals (paginated, with car details).',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of the user rentals.' })
+  findMy(@CurrentUser() user: AuthUser, @Query() query: FindRentsQueryDto) {
+    return this.rentalsService.findMy(user.id, query);
+  }
 
   @Post()
   @ApiOperation({

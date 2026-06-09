@@ -4,7 +4,10 @@ import { IRental } from "@common";
 
 export const useBookingLogic = (dailyPrice: string | number) => {
   const [startDate, setStartDate] = useState<string>(dayjs().add(1, 'day').format('YYYY-MM-DD'));
-  const [endDate, setEndDate] = useState<string>(dayjs().add(3, 'day').format('YYYY-MM-DD'));
+  // No default end date: pre-filling a range can span across disabled (booked /
+  // maintenance) dates. The user must explicitly pick the end date, which the
+  // DateRangePicker validates against the disabled ranges.
+  const [endDate, setEndDate] = useState<string>('');
   
   const price = typeof dailyPrice === 'string' ? parseFloat(dailyPrice) : dailyPrice;
 

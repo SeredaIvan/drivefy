@@ -14,6 +14,7 @@ export interface UserAttributes {
   createDate: Date;
   updatedDate: Date;
   password?: string;
+  stripeCustomerId?: string;
 }
 
 export interface UserCreationAttributes extends Optional<
@@ -24,6 +25,7 @@ export interface UserCreationAttributes extends Optional<
   | 'salonId'
   | 'driverLicenceNumber'
   | 'password'
+  | 'stripeCustomerId'
   | 'name'
   | 'surname'
   | 'phone'

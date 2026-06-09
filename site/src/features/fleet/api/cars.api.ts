@@ -2,6 +2,13 @@ import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
 import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from "@common";
 import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
+import { DisabledRangeType } from "@common/enums";
+
+export interface ICarDisabledRange {
+  dateFrom: string;
+  dateTo: string;
+  type: DisabledRangeType;
+}
 
 export interface ICreateCarRequest {
   brandId: number;
@@ -115,10 +122,17 @@ export const fleetApi = api.injectEndpoints({
       providesTags: [{ type: ApiTagTypes.CAR, id: 'TRANSMISSION_TYPES' }],
     }),
 
-    getCarDisabledRanges: builder.query<{ dateFrom: string; dateTo: string }[], string>({
+    getCarDisabledRanges: builder.query<ICarDisabledRange[], string>({
       query: (id) => `/cars/${id}/disabled-ranges`,
-      transformResponse: (response: ICollectionResponse<{ dateFrom: string; dateTo: string }>) => response.items,
+      transformResponse: (response: ICollectionResponse<ICarDisabledRange>) => response.items,
       providesTags: (result, error, id) => [{ type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${id}` }],
+    }),
+
+    trackCarView: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/cars/${id}/view`,
+        method: 'POST',
+      }),
     }),
 
     createMaintenanceRecord: builder.mutation<IApiResponse<any>, any>({
@@ -145,7 +159,7 @@ export const fleetApi = api.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { 
+export const {
   useGetPopularCarsByCityQuery,
   useGetFleetQuery,
   useCreateCarMutation,
@@ -157,6 +171,7 @@ export const {
   useGetFuelTypesQuery,
   useGetTransmissionTypesQuery,
   useGetCarDisabledRangesQuery,
+  useTrackCarViewMutation,
   useCreateMaintenanceRecordMutation,
   useUploadCarImagesMutation,
 } = fleetApi;
