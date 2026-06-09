@@ -114,9 +114,6 @@ export class RentalsService {
 
     const rental = await this.rentalModel.create(createRentDto as any);
 
-    // Reflect the current state on the car (informational only).
-    await this.fleetService.updateStatus(createRentDto.carId, CarStatus.RENTED);
-
     return rental;
   }
 
@@ -148,14 +145,6 @@ export class RentalsService {
       await rental.update({ qrCode });
     } catch {
       // QR is non-critical; the rental is still valid without it.
-    }
-
-    // Best-effort: mark the car as rented. If it is already unavailable we still
-    // keep the rental (the payment has already gone through).
-    try {
-      await this.fleetService.updateStatus(data.carId, CarStatus.RENTED);
-    } catch {
-      // ignore — car status is secondary to the confirmed booking
     }
 
     return rental;
