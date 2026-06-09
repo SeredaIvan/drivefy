@@ -32,7 +32,10 @@ import { CarModel } from './models/car-model.model';
 import { FuelType } from './models/fuel-type.model';
 import { TransmissionType } from './models/transmission-type.model';
 import { Favorite } from './models/favorite.model';
+import { UserPaymentMethod } from './models/user-payment-method.model';
 import { FavoritesModule } from './modules/favorites/favorites.module';
+import { StripeModule } from './modules/stripe/stripe.module';
+import { WebhookModule } from './modules/webhooks/webhook.module';
 
 @Module({
   imports: [
@@ -67,6 +70,7 @@ import { FavoritesModule } from './modules/favorites/favorites.module';
           FuelType,
           TransmissionType,
           Favorite,
+          UserPaymentMethod,
         ],
         autoLoadModels: true,
         synchronize: false,
@@ -86,6 +90,8 @@ import { FavoritesModule } from './modules/favorites/favorites.module';
     MaintenanceModule,
     FilesModule,
     FavoritesModule,
+    StripeModule,
+    WebhookModule,
   ],
   controllers: [AppController],
   providers: [AppService],

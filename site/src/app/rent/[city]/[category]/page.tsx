@@ -6,7 +6,6 @@ import { ICity } from "@common";
 import { CitiesService } from '@/services/cities.service';
 import { ICar } from "@common";
 import { RENT_CAR_CATEGORIES, RentCarCategory } from "@common";
-import { CarStatus } from "@common";
 
 interface PageProps {
   params: Promise<{ city: string; category: string }>;
@@ -29,7 +28,6 @@ export default async function CategoryRentPage({ params }: PageProps) {
     // 3. Prepare query for SSR
     const query: any = {
       cityId: city.id,
-      status: CarStatus.AVAILABLE,
       limit: 20
     };
     

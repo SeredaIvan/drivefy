@@ -9,6 +9,7 @@ import { CitiesService } from '@/services/cities.service';
 import { getServerSession } from '@/services/server/auth';
 import { NavLink } from './ui/NavLink';
 import { HeaderClient } from './HeaderClient';
+import {UserRole} from "@common";
 
 /**
  * Shared logic to get city options for both desktop and mobile
@@ -45,7 +46,7 @@ async function CitiesNav() {
  */
 export async function Header() {
   const session = await getServerSession();
-  const isStaff = ['owner', 'admin', 'employee'].includes(session?.role || '');
+  const isStaff = [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN].includes(session?.role as UserRole || '');
   const cityOptions = await getCityOptions();
 
   const partnerOptions = [

@@ -17,6 +17,7 @@ import { Rental } from './rental.model';
 import { Review } from './review.model';
 import { Car } from './car.model';
 import { Favorite } from './favorite.model';
+import { UserPaymentMethod } from './user-payment-method.model';
 
 @Table({ tableName: 'users', timestamps: false })
 export class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
@@ -108,8 +109,18 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   })
   password: string;
 
+  @Column({
+    type: DataType.STRING,
+    field: 'stripe_customer_id',
+    allowNull: true,
+  })
+  stripeCustomerId: string;
+
   @HasMany(() => Rental, 'clientId')
   rentals: Rental[];
+
+  @HasMany(() => UserPaymentMethod)
+  paymentMethods: UserPaymentMethod[];
 
   @HasMany(() => Rental, 'employeeId')
   managedRentals: Rental[];

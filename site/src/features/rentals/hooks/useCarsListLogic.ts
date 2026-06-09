@@ -2,7 +2,6 @@ import { useGetFleetQuery } from '@/features/fleet/api/cars.api';
 import { FilterState } from './useCarFilters';
 import { useGetCitiesQuery } from '@/features/locations/api/locations.api';
 import { useGetCarBrandsQuery, useGetCarModelsQuery, useGetCarTypesQuery, useGetFuelTypesQuery, useGetTransmissionTypesQuery } from '@/features/fleet/api/cars.api';
-import { CarStatus } from "@common";
 
 interface UseCarsListLogicProps {
   filters: FilterState;
@@ -11,13 +10,12 @@ interface UseCarsListLogicProps {
 }
 
 export const useCarsListLogic = ({ filters, popularSort = 'viewsCount', limit = 20 }: UseCarsListLogicProps) => {
-  // We only fetch AVAILABLE cars for the public rental page
-  // The filter keys (brandIds, modelIds, typeIds, fuelTypeIds, transmissionTypeIds) match the updated backend DTO
+  // All cars are listed regardless of their current status (e.g. RENTED is
+  // informational). Per-date availability is enforced in the booking calendar.
   const queryParams = {
     ...filters,
     popularSort: filters.popularSort || popularSort,
     limit,
-    status: CarStatus.AVAILABLE,
   };
 
   const { data: carsData, isLoading, isFetching } = useGetFleetQuery(queryParams);

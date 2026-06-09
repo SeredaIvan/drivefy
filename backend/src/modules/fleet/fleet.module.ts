@@ -8,6 +8,7 @@ import { Insurance } from '../../models/insurance.model';
 import { FuelType } from '../../models/fuel-type.model';
 import { TransmissionType } from '../../models/transmission-type.model';
 import { CarsService } from './cars.service';
+import { PriceCalculatorService } from './price-calculator.service';
 import { CarBrandService } from './car-brand.service';
 import { CarModelService } from './car-model.service';
 import { CarTypeService } from './car-type.service';
@@ -38,6 +39,7 @@ import { LocationModule } from '../location/location.module';
   ],
   providers: [
     CarsService,
+    PriceCalculatorService,
     CarBrandService,
     CarModelService,
     CarTypeService,
@@ -56,6 +58,7 @@ import { LocationModule } from '../location/location.module';
   ],
   exports: [
     CarsService,
+    PriceCalculatorService,
     CarBrandService,
     CarModelService,
     CarTypeService,

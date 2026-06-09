@@ -4,6 +4,7 @@ import React from 'react';
 import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge, Carousel, Image } from 'antd';
 import { EditOutlined, SafetyCertificateOutlined, ToolOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { ICar } from '@common';
+import { DisabledRangeType } from '@common/enums';
 import { getFullImageUrl } from '@/common/utils/image.utils';
 
 import { useGetCarDisabledRangesQuery } from '../api/cars.api';
@@ -59,9 +60,18 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
       });
 
       if (isBusy) {
+        const isMaintenance = isBusy.type === DisabledRangeType.MAINTENANCE;
+        const cellClass = isMaintenance
+          ? 'bg-orange-100 text-orange-600 border-orange-200'
+          : 'bg-red-100 text-red-600 border-red-200';
+        const label = isMaintenance ? 'ТО' : 'Оренда';
         return (
-          <Tooltip title={`Зайнято (з ${dayjs(isBusy.dateFrom).format('DD.MM')} до ${dayjs(isBusy.dateTo).format('DD.MM')})`}>
-            <div className="w-full h-full bg-red-100 flex items-center justify-center rounded-sm text-red-600 border border-red-200">
+          <Tooltip
+            title={`${label} (з ${dayjs(isBusy.dateFrom).format('DD.MM')} до ${dayjs(isBusy.dateTo).format('DD.MM')})`}
+          >
+            <div
+              className={`w-full h-full flex items-center justify-center rounded-sm border ${cellClass}`}
+            >
               {current.date()}
             </div>
           </Tooltip>
@@ -193,11 +203,21 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
                 />
               )}
             </div>
-            <div className="flex gap-4 mt-2 text-xs text-gray-500">
+            <div className="flex gap-4 mt-2 text-xs text-gray-500 flex-wrap">
               <span className="flex items-center gap-1">
                 <div className="w-3 h-3 bg-red-100 border border-red-200 rounded-sm"></div>
-                Зайнято (Оренда / ТО)
+                Оренда
               </span>
+              <span className="flex items-center gap-1">
+                <div className="w-3 h-3 bg-orange-100 border border-orange-200 rounded-sm"></div>
+                ТО
+              </span>
+              {car.insuranceExpiryDate && (
+                <span className="flex items-center gap-1">
+                  <div className="w-3 h-3 bg-blue-50 border border-blue-200 rounded-sm"></div>
+                  Кінець страховки
+                </span>
+              )}
             </div>
           </div>
         </div>

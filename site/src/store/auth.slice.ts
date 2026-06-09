@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ILoginResponse } from "@common";
+import {ILoginResponse, UserRole} from "@common";
 import { IUser } from "@common";
 
 interface AuthState {
@@ -53,8 +53,8 @@ export const selectCurrentUser = (state: { auth: AuthState }) => state.auth.user
 export const selectIsAuthenticated = (state: { auth: AuthState }) => state.auth.isAuthenticated;
 export const selectIsAuthInitialized = (state: { auth: AuthState }) => state.auth.isInitialized;
 export const selectUserRole = (state: { auth: AuthState }) => state.auth.user?.role;
-export const selectIsOwner = (state: { auth: AuthState }) => state.auth.user?.role === 'owner';
-export const selectIsAdmin = (state: { auth: AuthState }) => state.auth.user?.role === 'admin';
-export const selectIsEmployee = (state: { auth: AuthState }) => state.auth.user?.role === 'employee';
+export const selectIsOwner = (state: { auth: AuthState }) => state.auth.user?.role === UserRole.OWNER;
+export const selectIsAdmin = (state: { auth: AuthState }) => state.auth.user?.role === UserRole.ADMIN;
+export const selectIsEmployee = (state: { auth: AuthState }) => state.auth.user?.role === UserRole.EMPLOYEE;
 export const selectIsStaff = (state: { auth: AuthState }) => 
-  ['owner', 'employee', 'admin'].includes(state.auth.user?.role || '');
+  [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN].includes(state.auth.user?.role as UserRole || '');

@@ -23,6 +23,7 @@ interface DateRangePickerProps {
   endDate: string;   // YYYY-MM-DD
   onChange: (start: string, end: string) => void;
   minDate?: string;
+  maxDate?: string;
   disabledRanges?: IDisabledRange[];
   className?: string;
 }
@@ -32,6 +33,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   endDate,
   onChange,
   minDate,
+  maxDate,
   disabledRanges = [],
   className = '',
 }) => {
@@ -45,6 +47,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   const startD = useMemo(() => startDate ? dayjs(startDate) : null, [startDate]);
   const endD = useMemo(() => endDate ? dayjs(endDate) : null, [endDate]);
   const minD = useMemo(() => minDate ? dayjs(minDate) : dayjs().startOf('day'), [minDate]);
+  const maxD = useMemo(() => maxDate ? dayjs(maxDate) : null, [maxDate]);
 
   useEffect(() => {
     if (isOpen && startD) {
@@ -64,6 +67,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   const isDateDisabled = (date: dayjs.Dayjs) => {
     if (date.isBefore(minD, 'day')) return true;
+    // Block dates after the insurance expiry (or any provided max date).
+    if (maxD && date.isAfter(maxD, 'day')) return true;
     return disabledRanges.some(range => {
       return date.isBetween(dayjs(range.dateFrom), dayjs(range.dateTo), 'day', '[]');
     });
@@ -138,7 +143,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   return (
     <div className={`flex flex-col gap-1.5 relative ${className}`} ref={containerRef}>
       <label className="text-[14px] font-bold text-brand-navy ml-1 uppercase tracking-wider">Дата бронювання</label>
-      <div className="grid grid-cols-2 gap-2">
+      {/* z-[1000] lifts the buttons above the overlay (z-[999]) when calendar is open */}
+      <div className={`grid grid-cols-2 gap-2 ${isOpen ? 'relative z-[1000]' : ''}`}>
         {/* Start Date Button */}
         <div className="flex flex-col gap-1">
           <span className="text-[10px] text-gray-400 font-bold ml-1 uppercase">Від</span>
@@ -175,11 +181,13 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       {/* Calendar Popup */}
       {isOpen && (
         <>
-          <div className="fixed inset-0 bg-black/40 z-[999] lg:hidden backdrop-blur-[2px]" onClick={() => setIsOpen(false)} />
+          {/* Full-page dim — no blur, shows on all screen sizes. z-[999] is below the
+              buttons wrapper (z-[1000]) and calendar (z-[1001]) so they stay interactive. */}
+          <div className="fixed inset-0 bg-black/30 z-[999]" onClick={() => setIsOpen(false)} />
           <div className={`
             fixed inset-x-4 top-1/2 -translate-y-1/2 lg:translate-y-0
             lg:absolute lg:inset-auto lg:top-[calc(100%+8px)] lg:left-0 lg:right-0
-            z-[1000] w-auto max-w-[340px] mx-auto lg:w-full lg:mx-0
+            z-[1001] w-auto max-w-[340px] mx-auto lg:w-full lg:mx-0
             bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 
             animate-in fade-in zoom-in-95 duration-200 origin-center lg:origin-top
           `}>

@@ -6,4 +6,6 @@ export enum ApiTagTypes {
   COMPANY = 'Company',
   PICKUP_POINT = 'PickupPoint',
   FAVORITES = 'Favorites',
+  PAYMENT = 'Payment',
+  PAYMENT_METHOD = 'PaymentMethod',
 }

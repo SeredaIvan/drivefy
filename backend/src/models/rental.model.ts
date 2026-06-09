@@ -89,6 +89,13 @@ export class Rental
   })
   isPaid: boolean;
 
+  @Column({
+    type: DataType.TEXT,
+    field: 'qr_code',
+    allowNull: true,
+  })
+  qrCode: string;
+
   @HasMany(() => Fine)
   fines: Fine[];
 

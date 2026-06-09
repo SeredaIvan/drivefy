@@ -44,6 +44,8 @@ export class AuthService {
     const user = await this.usersService.create({
       ...userData,
       password: hashedPassword,
+      role: UserRole.CLIENT,
+      companyId: null,
     });
     const { password, ...result } = user.get({ plain: true });
     return result;

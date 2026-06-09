@@ -31,7 +31,7 @@ export class CompanyService {
 
     // Manually count cars for each company to avoid literal alias issues
     for (const company of companies) {
-      const count = await this.companyModel.sequelize.model('Car').count({
+      const count = await this.companyModel.sequelize!.model('Car').count({
         where: { companyId: company.id },
       });
       company.setDataValue('carsCount', count);
@@ -54,7 +54,7 @@ export class CompanyService {
     }
 
     // Manually count cars
-    const count = await this.companyModel.sequelize.model('Car').count({
+    const count = await this.companyModel.sequelize!.model('Car').count({
       where: { companyId: id },
     });
     company.setDataValue('carsCount', count);

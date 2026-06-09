@@ -5,6 +5,10 @@ import { WhereOptions } from 'sequelize';
 import { Rental } from '../../models/rental.model';
 import { User } from '../../models/user.model';
 import { Car } from '../../models/car.model';
+import { CarBrand } from '../../models/car-brand.model';
+import { CarModel } from '../../models/car-model.model';
+import { PickupPoint } from '../../models/pickup-point.model';
+import { City } from '../../models/city.model';
 import { Fine } from '../../models/fine.model';
 import { Payment } from '../../models/payment.model';
 import { Review } from '../../models/review.model';
@@ -12,6 +16,7 @@ import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
 import { CarsService } from '../fleet/cars.service';
+import * as QRCode from 'qrcode';
 
 @Injectable()
 export class RentalsService {
@@ -66,11 +71,27 @@ export class RentalsService {
     };
   }
 
+  /** Rentals belonging to the given client, reusing the paginated findAll filters. */
+  async findMy(
+    clientId: number,
+    query: FindRentsQueryDto,
+  ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
+    return this.findAll({ ...query, clientId });
+  }
+
   async findOne(id: number): Promise<Rental> {
     const rental = await this.rentalModel.findByPk(id, {
       include: [
         { model: User, as: 'client' },
-        { model: Car, as: 'car' },
+        {
+          model: Car,
+          as: 'car',
+          include: [
+            { model: CarBrand, as: 'carBrand' },
+            { model: CarModel, as: 'carModel' },
+            { model: PickupPoint, as: 'pickupPoint', include: [{ model: City, as: 'city' }] },
+          ],
+        },
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
         { model: Payment, as: 'payments' },
@@ -84,16 +105,47 @@ export class RentalsService {
   }
 
   async create(createRentDto: CreateRentDto): Promise<Rental> {
-    const car = await this.fleetService.findOne(createRentDto.carId);
-
-    if (car.status !== CarStatus.AVAILABLE) {
-      throw new BadRequestException('Car is not available for rent');
-    }
+    // Validate by dates (booked / maintenance / insurance), not by current status.
+    await this.fleetService.assertDatesBookable(
+      createRentDto.carId,
+      createRentDto.start_date as string,
+      createRentDto.end_date as string,
+    );
 
     const rental = await this.rentalModel.create(createRentDto as any);
 
-    // Update car status to RENTED
-    await this.fleetService.updateStatus(car.id, CarStatus.RENTED);
+    return rental;
+  }
+
+  /**
+   * Creates a rental as a result of a successful payment (called from the Stripe
+   * webhook). The rental is marked paid and ACTIVE, and the car is set to RENTED.
+   */
+  async createRentalFromPayment(data: {
+    carId: string;
+    clientId: number;
+    start_date: string;
+    end_date: string;
+    total_amount: string;
+  }): Promise<Rental> {
+    const rental = await this.rentalModel.create({
+      carId: data.carId,
+      clientId: data.clientId,
+      start_date: data.start_date,
+      end_date: data.end_date,
+      total_amount: data.total_amount,
+      status: RentalStatus.ACTIVE,
+      isPaid: true,
+    });
+
+    // Generate a pickup QR code encoding the booking reference. Rentals use an
+    // integer id, so the payload is `drivefy:rental:<id>` (not a uuid).
+    try {
+      const qrCode = await QRCode.toDataURL(`drivefy:rental:${rental.id}`);
+      await rental.update({ qrCode });
+    } catch {
+      // QR is non-critical; the rental is still valid without it.
+    }
 
     return rental;
   }

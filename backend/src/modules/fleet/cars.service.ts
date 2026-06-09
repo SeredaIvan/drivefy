@@ -1,4 +1,4 @@
-import { RentalStatus, CarStatus } from '@common/enums';
+import { RentalStatus, CarStatus, DisabledRangeType } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op, WhereOptions, Includeable, Order } from 'sequelize';
@@ -301,7 +301,81 @@ export class CarsService {
     });
   }
 
-  async getDisabledRanges(id: string): Promise<{ dateFrom: string; dateTo: string }[]> {
+  /**
+   * Date-based availability check. The car's *status* (e.g. RENTED) is purely
+   * informational and never blocks a booking — only concrete constraints do:
+   * existing (non-cancelled) rentals, maintenance windows, the insurance expiry
+   * date, and past dates.
+   */
+  async assertDatesBookable(carId: string, startDate: string, endDate: string): Promise<void> {
+    const car = await this.carModel.findByPk(carId, {
+      include: [
+        {
+          model: Rental,
+          as: 'rentals',
+          where: { status: { [Op.ne]: RentalStatus.CANCELLED } },
+          required: false,
+        },
+        { model: MaintenanceRecord, as: 'maintenanceRecords', required: false },
+      ],
+    });
+
+    if (!car) {
+      throw new NotFoundException(`Car with ID ${carId} not found`);
+    }
+
+    const toDay = (d: Date | string): number => {
+      const date = new Date(d);
+      return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+    };
+
+    const start = toDay(startDate);
+    const end = toDay(endDate);
+    const today = toDay(new Date());
+
+    if (Number.isNaN(start) || Number.isNaN(end)) {
+      throw new BadRequestException('Invalid booking dates');
+    }
+    if (end < start) {
+      throw new BadRequestException('End date must be on or after start date');
+    }
+    if (start < today) {
+      throw new BadRequestException('Cannot book dates in the past');
+    }
+
+    // Insurance must cover the entire rental period.
+    if (car.insuranceExpiryDate) {
+      const expiry = toDay(car.insuranceExpiryDate);
+      if (end > expiry) {
+        throw new BadRequestException('Booking period exceeds the car insurance validity');
+      }
+    }
+
+    const blocked: { from: number; to: number }[] = [
+      ...(car.rentals ?? []).map((r) => ({ from: toDay(r.start_date), to: toDay(r.end_date) })),
+      ...(car.maintenanceRecords ?? []).map((m) => ({
+        from: toDay(m.dateStart),
+        to: toDay(m.dateEnd),
+      })),
+    ];
+
+    const overlaps = blocked.some((range) => start <= range.to && end >= range.from);
+    if (overlaps) {
+      throw new BadRequestException(
+        'Selected dates overlap with an existing booking or maintenance',
+      );
+    }
+  }
+
+  async incrementViewCount(id: string): Promise<void> {
+    const car = await this.carModel.findByPk(id);
+    if (!car) throw new NotFoundException(`Car with ID ${id} not found`);
+    await car.increment('viewsCount');
+  }
+
+  async getDisabledRanges(
+    id: string,
+  ): Promise<{ dateFrom: string; dateTo: string; type: DisabledRangeType }[]> {
     const car = await this.carModel.findByPk(id, {
       include: [
         {
@@ -324,13 +398,14 @@ export class CarsService {
       throw new NotFoundException(`Car with ID ${id} not found`);
     }
 
-    const disabledRanges: { dateFrom: string; dateTo: string }[] = [];
+    const disabledRanges: { dateFrom: string; dateTo: string; type: DisabledRangeType }[] = [];
 
     if (car.rentals) {
       car.rentals.forEach((rental) => {
         disabledRanges.push({
           dateFrom: rental.start_date.toString(),
           dateTo: rental.end_date.toString(),
+          type: DisabledRangeType.RENTAL,
         });
       });
     }
@@ -340,6 +415,7 @@ export class CarsService {
         disabledRanges.push({
           dateFrom: record.dateStart.toString(),
           dateTo: record.dateEnd.toString(),
+          type: DisabledRangeType.MAINTENANCE,
         });
       });
     }

@@ -6,6 +6,7 @@ import { CreatePickupPointDto } from './dto/create-pickup-point.dto';
 import { UpdatePickupPointDto } from './dto/update-pickup-point.dto';
 import { FindPickupPointsQueryDto } from './dto/find-pickup-points-query.dto';
 import { City } from '../../models/city.model';
+import { Company } from '../../models/company.model';
 
 @Injectable()
 export class PickupPointService {
