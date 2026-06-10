@@ -1,26 +1,27 @@
 FROM node:20-alpine AS builder
 
-WORKDIR /app
+WORKDIR /app/backend
 
-COPY package*.json ./
+COPY common /app/common
+COPY backend/package*.json ./
 RUN npm install
 
-COPY . .
+COPY backend/ .
 RUN npm run build
 
 
 FROM node:20-alpine AS production
 
-WORKDIR /app
+WORKDIR /app/backend
 
 RUN apk add --no-cache dumb-init
 
-COPY package*.json ./
+COPY backend/package*.json ./
 RUN npm install --omit=dev
 
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/database ./database
-COPY --from=builder /app/src ./src
+COPY --from=builder /app/backend/dist ./dist
+COPY --from=builder /app/backend/database ./database
+COPY --from=builder /app/backend/src ./src
 
 RUN mkdir -p uploads
 
