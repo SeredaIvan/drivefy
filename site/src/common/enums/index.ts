@@ -43,4 +43,5 @@ export enum PaymentType {
 export enum DisabledRangeType {
   RENTAL = 'rental',
   MAINTENANCE = 'maintenance',
+  INSURANCE = 'insurance',
 }

@@ -420,6 +420,17 @@ export class CarsService {
       });
     }
 
+    if (car.insuranceExpiryDate) {
+      const expiryDay = new Date(car.insuranceExpiryDate);
+      expiryDay.setDate(expiryDay.getDate() + 1);
+      const dateFrom = expiryDay.toISOString().split('T')[0];
+      disabledRanges.push({
+        dateFrom,
+        dateTo: '2099-12-31',
+        type: DisabledRangeType.INSURANCE,
+      });
+    }
+
     return disabledRanges;
   }
 }
