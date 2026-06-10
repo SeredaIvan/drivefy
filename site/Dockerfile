@@ -6,7 +6,7 @@ COPY package*.json ./
 # common package lives one level up — copy it so transpilePackages works
 COPY ../common ./common
 
-RUN npm ci
+RUN npm install
 
 COPY . .
 
