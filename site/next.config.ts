@@ -51,7 +51,6 @@ const nextConfig: NextConfig = {
   experimental: {
     externalDir: true,
   },
-  transpilePackages: ['@common'],
 };
 
 export default nextConfig;

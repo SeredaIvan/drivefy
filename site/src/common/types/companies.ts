@@ -1,6 +1,1 @@
-export interface ICompany {
-  id: number;
-  name: string;
-  address: string;
-  phone: string;
-}
+export * from '@common/types/companies';

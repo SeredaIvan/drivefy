@@ -1,5 +1,5 @@
 import { fetchWithAuth } from './base';
-import { ICompany } from '@/features/auth/api/companies.api';
+import { ICompany } from '@common';
 import { IApiResponse } from "@common";
 
 export async function getCompanyById(id: number): Promise<ICompany | null> {

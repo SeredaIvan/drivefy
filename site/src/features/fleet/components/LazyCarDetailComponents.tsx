@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ICompany } from '@/features/auth/api/companies.api';
+import { ICompany } from '@common';
 import { getFullImageUrl } from '@/common/utils/image.utils';
 import { IReview } from '@/services/server/reviews';
 import { StarFilled, RightOutlined } from '@ant-design/icons';

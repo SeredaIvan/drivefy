@@ -21,7 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@common": ["./src/common/index"],
-      "@common/*": ["./src/common/*"]
+      "@common/*": ["../common/*"]
     }
   },
   "include": [
