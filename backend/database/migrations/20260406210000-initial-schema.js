@@ -12,7 +12,11 @@ module.exports = {
         email: { type: Sequelize.STRING(255), unique: true, allowNull: false },
         phone: { type: Sequelize.STRING(20), allowNull: false },
         password: { type: Sequelize.STRING(255), allowNull: false },
-        role: { type: Sequelize.STRING(50), allowNull: false, defaultValue: 'ROLE_USER' },
+        role: {
+          type: Sequelize.ENUM('owner', 'employee', 'client'),
+          allowNull: false,
+          defaultValue: 'client',
+        },
         salonId: { type: Sequelize.INTEGER, allowNull: true },
         driver_licence_number: { type: Sequelize.STRING(100), allowNull: true },
         createDate: {
@@ -100,7 +104,7 @@ module.exports = {
         },
         dailyPrice: { type: Sequelize.DECIMAL(10, 2), allowNull: false },
         status: {
-          type: Sequelize.ENUM('AVAILABLE', 'RENTED', 'MAINTENANCE', 'UNAVAILABLE'),
+          type: Sequelize.ENUM('available', 'rented', 'maintenance', 'unavailable'),
           allowNull: false,
         },
         createdAt: {
@@ -144,7 +148,7 @@ module.exports = {
         end_date: { type: Sequelize.DATE, allowNull: false },
         total_amount: { type: Sequelize.DECIMAL(10, 2), allowNull: false },
         status: {
-          type: Sequelize.ENUM('PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED'),
+          type: Sequelize.ENUM('pending', 'active', 'completed', 'cancelled'),
           allowNull: false,
         },
         createdAt: {
@@ -173,7 +177,7 @@ module.exports = {
         payment_date: { type: Sequelize.DATE, allowNull: false },
         amount: { type: Sequelize.DECIMAL(10, 2), allowNull: false },
         method: {
-          type: Sequelize.ENUM('CASH', 'CARD', 'BANK_TRANSFER'),
+          type: Sequelize.ENUM('card', 'cash', 'transfer'),
           allowNull: false,
         },
         createdAt: {
