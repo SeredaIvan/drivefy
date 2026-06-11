@@ -14,10 +14,9 @@ export interface UserPaymentMethodAttributes {
   updatedAt?: Date;
 }
 
-export interface UserPaymentMethodCreationAttributes
-  extends Optional<
-    UserPaymentMethodAttributes,
-    'id' | 'isDefault' | 'createdAt' | 'updatedAt'
-  > {}
+export interface UserPaymentMethodCreationAttributes extends Optional<
+  UserPaymentMethodAttributes,
+  'id' | 'isDefault' | 'createdAt' | 'updatedAt'
+> {}
 
 export type UserPaymentMethodUpdateAttributes = Partial<UserPaymentMethodCreationAttributes>;

@@ -1,13 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSelector } from 'react-redux';
 import { useBookingLogic } from '../hooks/useBookingLogic';
 import { Button } from '@/components/ui/Button';
 
 import { DateRangePicker } from '@/components/ui/DateRangePicker';
 import { useGetCarDisabledRangesQuery } from '@/features/fleet/api/cars.api';
+import { useReserveRentalMutation } from '../api/rentals.api';
 import { PricePreview } from '@/features/payments/components/PricePreview';
 import { CheckoutModal } from '@/features/payments/components/CheckoutModal';
+import { selectIsAuthenticated } from '@/store/auth.slice';
+import { formatApiError } from '@common';
 
 interface BookingCardProps {
   carId: string;
@@ -17,6 +22,8 @@ interface BookingCardProps {
   disabledMessage?: string;
   /** Latest selectable date — typically the car's insurance expiry. */
   maxDate?: string;
+  /** When true, booking creates a reservation that the company must confirm before payment. */
+  manualConfirmation?: boolean;
 }
 
 export const BookingCard: React.FC<BookingCardProps> = ({
@@ -26,13 +33,41 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   disabled = false,
   disabledMessage = 'Автомобіль наразі недоступний для бронювання',
   maxDate,
+  manualConfirmation = false,
 }) => {
+  const router = useRouter();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const { state, setStartDate, setEndDate } = useBookingLogic(dailyPrice);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [reserved, setReserved] = useState(false);
+  const [reserveError, setReserveError] = useState<React.ReactNode>(null);
+  const [reserveRental, { isLoading: reserving }] = useReserveRentalMutation();
 
   const { data: disabledRanges = [] } = useGetCarDisabledRangesQuery(carId, {
     skip: !carId
   });
+
+  const handleContinue = async () => {
+    if (!manualConfirmation) {
+      setCheckoutOpen(true);
+      return;
+    }
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
+    setReserveError(null);
+    try {
+      await reserveRental({
+        carId,
+        start_date: state.startDate,
+        end_date: state.endDate,
+      }).unwrap();
+      setReserved(true);
+    } catch (err) {
+      setReserveError(formatApiError(err, 'Не вдалося створити бронювання'));
+    }
+  };
 
   return (
     <div className={`relative bg-white rounded-[32px] p-6 shadow-xl border border-gray-100 flex flex-col gap-6 ${className}`}>
@@ -71,18 +106,31 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         </div>
 
         <div className="flex flex-col gap-3 mt-6">
-          <Button
-            width="100%"
-            height="64px"
-            className="text-xl font-bold rounded-2xl shadow-lg shadow-brand-accent/20"
-            onClick={() => setCheckoutOpen(true)}
-            disabled={!state.isValid || disabled}
-          >
-            Продовжити
-          </Button>
-          <p className="text-[12px] text-gray-400 text-center font-medium">
-            Безпечна оплата через Stripe
-          </p>
+          {reserved ? (
+            <div className="bg-green-50 border border-green-100 text-green-700 rounded-2xl p-4 text-center font-semibold animate-in fade-in">
+              Бронювання створено! Очікуйте підтвердження від компанії — після цього ви зможете оплатити у розділі «Мої бронювання».
+            </div>
+          ) : (
+            <>
+              <Button
+                width="100%"
+                height="64px"
+                className="text-xl font-bold rounded-2xl shadow-lg shadow-brand-accent/20"
+                onClick={handleContinue}
+                disabled={!state.isValid || disabled || reserving}
+              >
+                {manualConfirmation ? 'Забронювати' : 'Продовжити'}
+              </Button>
+              {reserveError && (
+                <p className="text-[12px] text-brand-warn text-center font-medium">{reserveError}</p>
+              )}
+              <p className="text-[12px] text-gray-400 text-center font-medium">
+                {manualConfirmation
+                  ? 'Бронь потребує підтвердження компанією перед оплатою'
+                  : 'Безпечна оплата через Stripe'}
+              </p>
+            </>
+          )}
         </div>
       </div>
 

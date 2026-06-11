@@ -1,5 +1,13 @@
 import { UserRole } from '@common/enums';
-import { IsEmail, IsNotEmpty, IsString, MinLength, IsOptional, IsEnum, IsInt } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MinLength,
+  IsOptional,
+  IsEnum,
+  IsInt,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateEmployeeDto {
@@ -34,7 +42,10 @@ export class CreateEmployeeDto {
   @IsEnum(UserRole)
   role?: UserRole = UserRole.EMPLOYEE;
 
-  @ApiProperty({ example: 1, description: 'ID of the pickup point (salon) assigned to the employee' })
+  @ApiProperty({
+    example: 1,
+    description: 'ID of the pickup point (salon) assigned to the employee',
+  })
   @IsOptional()
   @IsInt()
   pickupPointId?: number;

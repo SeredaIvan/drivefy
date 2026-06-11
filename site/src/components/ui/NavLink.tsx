@@ -10,26 +10,29 @@ interface NavLinkProps {
   className?: string;
   activeClassName?: string;
   exact?: boolean;
+  onClick?: () => void;
 }
 
-export const NavLink = ({ 
-  href, 
-  children, 
-  className = "transition-colors", 
+export const NavLink = ({
+  href,
+  children,
+  className = "transition-colors",
   activeClassName = "text-brand-accent",
-  exact = true 
+  exact = true,
+  onClick,
 }: NavLinkProps) => {
   const pathname = usePathname();
-  
-  const isActive = exact 
-    ? pathname === href 
+
+  const isActive = exact
+    ? pathname === href
     : pathname.startsWith(href);
 
   const content = typeof children === 'function' ? children(isActive) : children;
 
   return (
-    <Link 
-      href={href} 
+    <Link
+      href={href}
+      onClick={onClick}
       className={`${className} ${isActive ? activeClassName : 'hover:text-brand-accent'}`}
     >
       {content}

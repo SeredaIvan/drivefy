@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useState} from 'react';
-import { Button, Modal, Form, Input, Select, Typography, Space, InputNumber, DatePicker, Divider, Upload } from 'antd';
+import { Button, Modal, Form, Input, Select, Typography, Space, InputNumber, DatePicker, Divider, Upload, Switch } from 'antd';
 import { PlusOutlined, CarOutlined, SafetyCertificateOutlined, ToolOutlined, UploadOutlined } from '@ant-design/icons';
 import { useCarsLogic } from '../hooks/useCarsLogic';
 import { FleetTable } from './FleetTable';
@@ -273,6 +273,16 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
              <Form.Item name="color" label="Колір" className="m-0 flex-1">
                <Input placeholder="Наприклад: Чорний, Білий" />
              </Form.Item>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 mt-3 bg-gray-50/60 p-3 rounded-xl border border-gray-100">
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-brand-navy">Ручне підтвердження броні</span>
+              <span className="text-xs text-gray-400">Клієнт оплачує лише після підтвердження компанією</span>
+            </div>
+            <Form.Item name="manualConfirmation" valuePropName="checked" initialValue={false} className="m-0">
+              <Switch />
+            </Form.Item>
           </div>
 
           {(state.editingCar || state.isInsuranceRequired) && (

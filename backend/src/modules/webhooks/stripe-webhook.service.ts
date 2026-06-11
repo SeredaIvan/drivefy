@@ -53,13 +53,20 @@ export class StripeWebhookService {
 
     const meta = intent.metadata ?? {};
 
-    const rental = await this.rentalsService.createRentalFromPayment({
-      carId: meta.carId,
-      clientId: Number(meta.userId),
-      start_date: meta.startDate,
-      end_date: meta.endDate,
-      total_amount: payment.totalAmount ?? payment.amount,
-    });
+    // Manual-confirmation flow: pay-after-confirm transitions an existing
+    // reservation. Standard flow: create the rental now.
+    const rental = meta.rentalId
+      ? await this.rentalsService.fulfilUnpaidReservation(
+          Number(meta.rentalId),
+          payment.totalAmount ?? payment.amount,
+        )
+      : await this.rentalsService.createRentalFromPayment({
+          carId: meta.carId,
+          clientId: Number(meta.userId),
+          start_date: meta.startDate,
+          end_date: meta.endDate,
+          total_amount: payment.totalAmount ?? payment.amount,
+        });
 
     const chargeId =
       typeof intent.latest_charge === 'string'

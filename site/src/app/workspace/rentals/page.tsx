@@ -17,6 +17,7 @@ export default async function RentalsPage({ searchParams }: PageProps) {
     limit: Number(resolvedSearchParams.limit) || DEFAULT_PAGE_SIZE,
     search: resolvedSearchParams.search as string,
     status: resolvedSearchParams.status as string,
+    carId: resolvedSearchParams.carId as string,
     sortBy: resolvedSearchParams.sortBy as string,
     sortOrder: (resolvedSearchParams.sortOrder as 'ASC' | 'DESC') || 'DESC',
   };

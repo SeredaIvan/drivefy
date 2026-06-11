@@ -36,7 +36,8 @@ export function BaseTable<T extends object>({
     : { ...defaultPagination, ...(typeof customPagination === 'object' ? customPagination : {}) };
 
   const tableComponent = (
-    <Table 
+    <Table
+      scroll={{ x: 'max-content' }}
       {...tableProps}
       pagination={paginationConfig}
       className={`bg-transparent ${tableProps.className || ''}`}

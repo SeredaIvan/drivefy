@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsNumber,
   IsDate,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -144,4 +145,12 @@ export class CreateCarDto {
   @IsString({ each: true })
   @IsOptional()
   images?: string[];
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Bookings require company confirmation before payment',
+  })
+  @IsBoolean()
+  @IsOptional()
+  manualConfirmation?: boolean;
 }

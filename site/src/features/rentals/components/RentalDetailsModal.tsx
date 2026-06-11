@@ -1,15 +1,18 @@
 import React from 'react';
-import { Modal, Button, Descriptions, Tag, Space, Divider } from 'antd';
+import { Modal, Button, Descriptions, Tag, Divider } from 'antd';
 import { IRental, RentalStatus } from "@common";
 import { RentalService } from '../services/rental.service';
+import { ContactButton } from '@/components/ui/ContactButton';
 import dayjs from 'dayjs';
+
+type RentalAction = 'cancel' | 'complete' | 'confirm' | 'reject' | 'issue' | 'return';
 
 interface RentalDetailsModalProps {
   visible: boolean;
   rental: IRental | null;
   isLoading: boolean;
   onCancel: () => void;
-  onAction: (action: 'cancel' | 'complete' | 'approve', id: number) => void;
+  onAction: (action: RentalAction, id: number) => void;
 }
 
 export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
@@ -41,7 +44,12 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           <Descriptions.Item label="Клієнт" span={2}>
             <span className="font-medium">{rental.client?.name} {rental.client?.surname}</span>
             <br />
-            <span className="text-gray-500">{rental.client?.phone} | {rental.client?.email}</span>
+            <span className="text-gray-500">{rental.client?.email}</span>
+            {rental.client?.phone && (
+              <div className="mt-1">
+                <ContactButton type="phone" value={rental.client.phone} variant="link" />
+              </div>
+            )}
           </Descriptions.Item>
 
           <Descriptions.Item label="Автомобіль" span={2}>
@@ -66,55 +74,65 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
             <span className="font-bold text-lg text-brand-navy">${parseFloat(rental.total_amount).toFixed(2)}</span>
           </Descriptions.Item>
 
-          <Descriptions.Item label="Оплата" span={2}>
+          <Descriptions.Item label="Оплата" span={rental.needsConfirmation ? 1 : 2}>
             {rental.isPaid ? (
               <Tag color="success">Оплачено</Tag>
             ) : (
               <Tag color="warning">Очікує оплати</Tag>
             )}
           </Descriptions.Item>
+
+          {rental.needsConfirmation && (
+            <Descriptions.Item label="Підтвердження">
+              {rental.isConfirmed ? (
+                <Tag color="green">Підтверджено</Tag>
+              ) : (
+                <Tag color="orange">Очікує підтвердження</Tag>
+              )}
+            </Descriptions.Item>
+          )}
         </Descriptions>
 
         <Divider className="my-2" />
 
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onCancel}>Закрити</Button>
-          
-          {rental.status === RentalStatus.PENDING && (
+
+          {/* Manual-confirmation reservations awaiting company approval */}
+          {rental.needsConfirmation && !rental.isConfirmed && rental.status === RentalStatus.PENDING && (
             <>
-              <Button 
-                danger 
-                onClick={() => onAction('cancel', rental.id)}
-                loading={isLoading}
-              >
-                Відхилити
+              <Button danger onClick={() => onAction('reject', rental.id)} loading={isLoading}>
+                Відхилити бронь
               </Button>
-              <Button 
-                type="primary" 
-                onClick={() => onAction('approve', rental.id)}
-                loading={isLoading}
-              >
-                Підтвердити оренду
+              <Button type="primary" onClick={() => onAction('confirm', rental.id)} loading={isLoading}>
+                Підтвердити бронь
+              </Button>
+            </>
+          )}
+
+          {rental.status === RentalStatus.AWAITING_PICKUP && (
+            <>
+              <Button danger onClick={() => onAction('cancel', rental.id)} loading={isLoading}>
+                Скасувати
+              </Button>
+              <Button type="primary" onClick={() => onAction('issue', rental.id)} loading={isLoading}>
+                Видати авто
               </Button>
             </>
           )}
 
           {rental.status === RentalStatus.ACTIVE && (
             <>
-              <Button 
-                danger 
-                onClick={() => onAction('cancel', rental.id)}
-                loading={isLoading}
-              >
+              <Button danger onClick={() => onAction('cancel', rental.id)} loading={isLoading}>
                 Скасувати оренду
               </Button>
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 className="bg-green-500 hover:bg-green-600"
-                onClick={() => onAction('complete', rental.id)}
+                onClick={() => onAction('return', rental.id)}
                 loading={isLoading}
               >
-                Завершити успішно
+                Підтвердити повернення
               </Button>
             </>
           )}

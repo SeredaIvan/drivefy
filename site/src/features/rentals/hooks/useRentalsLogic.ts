@@ -3,13 +3,16 @@ import { App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
-import { 
-  useGetRentalsQuery, 
-  useUpdateRentalMutation, 
+import {
+  useUpdateRentalMutation,
   useCancelRentalMutation,
-  useCompleteRentalMutation 
+  useCompleteRentalMutation,
+  useConfirmRentalMutation,
+  useRejectRentalMutation,
+  useIssueRentalMutation,
+  useReturnRentalMutation,
 } from '../api/rentals.api';
-import { IRental, RentalStatus, formatApiError } from "@common";
+import { IRental, formatApiError } from "@common";
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
 import { WorkspaceEntityType } from "@common";
 import type { TablePaginationConfig } from 'antd';
@@ -27,6 +30,10 @@ export const useRentalsLogic = () => {
   const [updateRental, { isLoading: isUpdating }] = useUpdateRentalMutation();
   const [cancelRental, { isLoading: isCancelling }] = useCancelRentalMutation();
   const [completeRental, { isLoading: isCompleting }] = useCompleteRentalMutation();
+  const [confirmRental, { isLoading: isConfirming }] = useConfirmRentalMutation();
+  const [rejectRental, { isLoading: isRejecting }] = useRejectRentalMutation();
+  const [issueRental, { isLoading: isIssuing }] = useIssueRentalMutation();
+  const [returnRental, { isLoading: isReturning }] = useReturnRentalMutation();
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectedRental, setSelectedRental] = useState<IRental | null>(null);
@@ -63,6 +70,7 @@ export const useRentalsLogic = () => {
 
   const handleSearch = (value: string) => updateUrl({ search: value, page: 1 });
   const handleStatusFilter = (value: string) => updateUrl({ status: value || undefined, page: 1 });
+  const handleCarFilter = (value: string) => updateUrl({ carId: value || undefined, page: 1 });
 
   const showDetails = (rental: IRental) => {
     setSelectedRental(rental);
@@ -74,7 +82,10 @@ export const useRentalsLogic = () => {
     setSelectedRental(null);
   };
 
-  const handleAction = async (action: 'cancel' | 'complete' | 'approve', id: number) => {
+  const handleAction = async (
+    action: 'cancel' | 'complete' | 'confirm' | 'reject' | 'issue' | 'return',
+    id: number,
+  ) => {
     try {
       if (action === 'cancel') {
         await cancelRental(id).unwrap();
@@ -82,11 +93,20 @@ export const useRentalsLogic = () => {
       } else if (action === 'complete') {
         await completeRental(id).unwrap();
         message.success('Оренду успішно завершено');
-      } else if (action === 'approve') {
-        await updateRental({ id, body: { status: RentalStatus.ACTIVE } }).unwrap();
-        message.success('Оренду підтверджено та активовано');
+      } else if (action === 'confirm') {
+        await confirmRental(id).unwrap();
+        message.success('Бронь підтверджено');
+      } else if (action === 'reject') {
+        await rejectRental(id).unwrap();
+        message.success('Бронь відхилено');
+      } else if (action === 'issue') {
+        await issueRental(id).unwrap();
+        message.success('Авто видано клієнту');
+      } else if (action === 'return') {
+        await returnRental(id).unwrap();
+        message.success('Повернення підтверджено');
       }
-      
+
       closeDetails();
       await triggerRevalidation();
       router.refresh();
@@ -101,7 +121,14 @@ export const useRentalsLogic = () => {
       selectedRental,
       isOwner,
       user,
-      isLoading: isUpdating || isCancelling || isCompleting,
+      isLoading:
+        isUpdating ||
+        isCancelling ||
+        isCompleting ||
+        isConfirming ||
+        isRejecting ||
+        isIssuing ||
+        isReturning,
     },
     handlers: {
       showDetails,
@@ -109,6 +136,7 @@ export const useRentalsLogic = () => {
       handleAction,
       handleSearch,
       handleStatusFilter,
+      handleCarFilter,
       handleTableChange,
     }
   };

@@ -9,6 +9,8 @@ export class RentalService {
     switch (status) {
       case RentalStatus.PENDING:
         return { label: 'В очікуванні', color: 'orange' };
+      case RentalStatus.AWAITING_PICKUP:
+        return { label: 'Очікує видачі', color: 'gold' };
       case RentalStatus.ACTIVE:
         return { label: 'Активна', color: 'blue' };
       case RentalStatus.COMPLETED:

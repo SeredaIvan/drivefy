@@ -253,6 +253,18 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   insuranceExpiryDate: Date;
 
+  @ApiProperty({
+    example: false,
+    description: 'Bookings for this car require company confirmation before payment',
+  })
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+    field: 'manual_confirmation',
+  })
+  manualConfirmation: boolean;
+
   @HasMany(() => Rental)
   rentals: Rental[];
 

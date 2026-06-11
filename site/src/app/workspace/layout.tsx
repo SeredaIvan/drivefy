@@ -1,15 +1,13 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { RoleGuard } from '@/components/RoleGuard';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
-import { ConfigProvider, App } from 'antd';
+import { ConfigProvider, App, Drawer } from 'antd';
+import { MenuOutlined } from '@ant-design/icons';
 
-import { NavLink } from '@/components/ui/NavLink';
-import { useSelector } from 'react-redux';
-import { selectIsOwner, selectIsAdmin } from '@/store/auth.slice';
+import { WorkspaceSidebar } from '@/components/workspace/WorkspaceSidebar';
 import { ROLES } from "@common";
 
 export default function WorkspaceLayout({
@@ -17,14 +15,11 @@ export default function WorkspaceLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const isOwner = useSelector(selectIsOwner);
-  const isAdmin = useSelector(selectIsAdmin);
-  
-  const canManageTeam = isOwner || isAdmin;
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   /**
    * Note: Middleware handles primary route protection.
-   * RoleGuard here provides client-side synchronization and 
+   * RoleGuard here provides client-side synchronization and
    * fine-grained access control within the workspace.
    */
   return (
@@ -57,109 +52,43 @@ export default function WorkspaceLayout({
         }}>
           <App>
             <div className="h-screen bg-brand-light-gray flex overflow-hidden">
-              {/* Sidebar */}
-              <aside className="w-72 bg-brand-navy text-white flex flex-col shadow-xl z-20">
-                <div className="p-8 border-b border-white/5 flex items-center gap-3">
-                  <Image src="/logo_accent.svg" alt="Drivefy" width={40} height={24} priority style={{ height: 'auto' }} />
-                  <span className="text-xl font-bold tracking-tight">Workspace</span>
-                </div>
-                
-                <nav className="flex-1 p-6 flex flex-col gap-2">
-                  <NavLink 
-                    href="/workspace" 
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                    activeClassName="bg-white/10"
-                  >
-                    {(isActive) => (
-                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Огляд</span>
-                    )}
-                  </NavLink>
-                  {canManageTeam && (
-                    <NavLink 
-                      href="/workspace/employees" 
-                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                      activeClassName="bg-white/10"
-                      exact={false}
-                    >
-                      {(isActive) => (
-                        <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Співробітники</span>
-                      )}
-                    </NavLink>
-                  )}
-                  <NavLink 
-                    href="/workspace/pickup-points" 
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                    activeClassName="bg-white/10"
-                    exact={false}
-                  >
-                    {(isActive) => (
-                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Локації</span>
-                    )}
-                  </NavLink>
-                  <NavLink 
-                    href="/workspace/cars" 
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                    activeClassName="bg-white/10"
-                    exact={false}
-                  >
-                    {(isActive) => (
-                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Автомобілі</span>
-                    )}
-                  </NavLink>
-                  <NavLink 
-                    href="/workspace/rentals" 
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                    activeClassName="bg-white/10"
-                    exact={false}
-                  >
-                    {(isActive) => (
-                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Оренди</span>
-                    )}
-                  </NavLink>
-                  <NavLink
-                    href="/workspace/analytics"
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                    activeClassName="bg-white/10"
-                    exact={false}
-                  >
-                    {(isActive) => (
-                      <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Аналітика</span>
-                    )}
-                  </NavLink>
-
-                  {isOwner && (
-                    <NavLink
-                      href="/workspace/settings"
-                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all"
-                      activeClassName="bg-white/10"
-                      exact={false}
-                    >
-                      {(isActive) => (
-                        <span className={`${isActive ? 'text-white font-medium' : 'text-gray-400'} hover:text-brand-accent transition-colors`}>Налаштування</span>
-                      )}
-                    </NavLink>
-                  )}
-
-                  <div className="mt-auto pt-6 border-t border-white/5">
-                    <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm text-gray-400">
-                       Повернутися на сайт
-                    </Link>
-                    <NavLink 
-                      href="/profile" 
-                      className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all text-sm"
-                      activeClassName="bg-white/5"
-                    >
-                      {(isActive) => (
-                        <span className={`${isActive ? 'text-white' : 'text-gray-400'}`}>Мій профіль</span>
-                      )}
-                    </NavLink>
-                  </div>
-                </nav>
+              {/* Desktop sidebar — unchanged appearance at lg+ */}
+              <aside className="hidden lg:flex w-72 bg-brand-navy text-white flex-col shadow-xl z-20">
+                <WorkspaceSidebar />
               </aside>
-              
+
+              {/* Mobile slide-in drawer */}
+              <Drawer
+                placement="left"
+                open={mobileNavOpen}
+                onClose={() => setMobileNavOpen(false)}
+                width={288}
+                closable={false}
+                styles={{ body: { padding: 0, background: '#0B1B3F' } }}
+                className="lg:hidden"
+              >
+                <div className="h-full bg-brand-navy text-white">
+                  <WorkspaceSidebar onNavigate={() => setMobileNavOpen(false)} />
+                </div>
+              </Drawer>
+
               {/* Main Content */}
               <main className="flex-1 overflow-y-auto bg-[#F8F9FB] relative">
-                <div className="p-8 max-w-[1600px] mx-auto">
+                {/* Mobile top bar with hamburger */}
+                <div className="lg:hidden sticky top-0 z-30 flex items-center gap-3 bg-brand-navy text-white px-4 h-14 shadow-md">
+                  <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(true)}
+                    aria-label="Відкрити меню"
+                    className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+                  >
+                    <MenuOutlined />
+                  </button>
+                  <Image src="/logo_accent.svg" alt="Drivefy" width={32} height={20} style={{ height: 'auto' }} />
+                  <span className="font-bold tracking-tight">Workspace</span>
+                </div>
+
+                <div className="p-4 lg:p-8 max-w-[1600px] mx-auto">
                   {children}
                 </div>
               </main>

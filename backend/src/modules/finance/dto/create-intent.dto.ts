@@ -21,4 +21,12 @@ export class CreateIntentDto {
   @IsInt()
   @IsOptional()
   pickupPointId?: number;
+
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'Pay for an existing confirmed reservation (manual-confirmation flow)',
+  })
+  @IsInt()
+  @IsOptional()
+  rentalId?: number;
 }

@@ -15,7 +15,10 @@ export interface AuthUser {
  * Use together with `@UseGuards(JwtAuthGuard)`.
  */
 export const CurrentUser = createParamDecorator(
-  (data: keyof AuthUser | undefined, ctx: ExecutionContext): AuthUser | AuthUser[keyof AuthUser] => {
+  (
+    data: keyof AuthUser | undefined,
+    ctx: ExecutionContext,
+  ): AuthUser | AuthUser[keyof AuthUser] => {
     const request = ctx.switchToHttp().getRequest();
     const user: AuthUser = request.user;
     return data ? user?.[data] : user;

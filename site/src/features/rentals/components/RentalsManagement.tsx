@@ -31,10 +31,11 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialDat
         </div>
       </div>
 
-      <RentalsFilterPanel 
+      <RentalsFilterPanel
         searchParams={searchParams}
         onSearch={handlers.handleSearch}
         onStatusFilter={handlers.handleStatusFilter}
+        onCarFilter={handlers.handleCarFilter}
       />
 
       <RentalsTable 

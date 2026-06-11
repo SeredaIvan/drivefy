@@ -14,6 +14,7 @@ const STYLES: Record<string, { label: string; className: string }> = {
   completed: { label: 'Завершено', className: 'bg-gray-100 text-gray-500' },
   cancelled: { label: 'Скасовано', className: 'bg-red-50 text-red-600' },
   pending: { label: 'Очікує', className: 'bg-amber-50 text-amber-600' },
+  awaiting_pickup: { label: 'Очікує видачі', className: 'bg-yellow-50 text-yellow-700' },
 };
 
 export const RentalStatusBadge: React.FC<RentalStatusBadgeProps> = ({ status, startDate }) => {

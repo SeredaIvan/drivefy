@@ -94,11 +94,11 @@ export class UsersService {
     }
 
     const { pickupPointId, ...rest } = dto;
-    const updateData: any = { 
+    const updateData: any = {
       ...rest,
-      salonId: pickupPointId
+      salonId: pickupPointId,
     };
-    
+
     if (dto.password) {
       updateData.password = await bcrypt.hash(dto.password, 10);
     }
