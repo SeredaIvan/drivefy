@@ -3,10 +3,16 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    const tableInfo = await queryInterface.describeTable('user').catch(() => null);
+    const tables = await queryInterface.showAllTables();
 
-    // Rename table if it's named 'user'
-    if (tableInfo) {
+    // Fresh database: neither 'user' nor 'users' exists yet. The users table
+    // is created later by 20260406210000-initial-schema with all these columns.
+    if (!tables.includes('user') && !tables.includes('users')) {
+      return;
+    }
+
+
+    if (tables.includes('user') && !tables.includes('users')) {
       await queryInterface.renameTable('user', 'users');
     }
 
