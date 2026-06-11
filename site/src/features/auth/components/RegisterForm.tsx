@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useRegisterLogic } from '../hooks/useRegisterLogic';
-import { UserRole } from "@common";
 
 export const RegisterForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -35,10 +34,7 @@ export const RegisterForm: React.FC = () => {
     }
 
     const { confirmPassword: _, ...data } = formData;
-    handleRegister({
-      ...data,
-      role: UserRole.CLIENT
-    });
+    handleRegister(data);
   };
 
   return (
