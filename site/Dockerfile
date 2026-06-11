@@ -1,12 +1,11 @@
 FROM node:20-alpine AS builder
 
-WORKDIR /app/site
+WORKDIR /app
 
-COPY common /app/common
-COPY site/package*.json ./
+COPY package*.json ./
 RUN npm install
 
-COPY site/ .
+COPY . .
 
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -16,16 +15,16 @@ RUN npm run build
 
 FROM node:20-alpine AS production
 
-WORKDIR /app/site
+WORKDIR /app
 
 RUN apk add --no-cache dumb-init
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/site/public ./public
-COPY --from=builder /app/site/.next/standalone ./
-COPY --from=builder /app/site/.next/static ./.next/static
-COPY --from=builder /app/site/node_modules ./node_modules
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/node_modules ./node_modules
 
 EXPOSE 3001
 

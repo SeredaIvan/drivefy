@@ -21,7 +21,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@common": ["./src/common/index"],
-      "@common/*": ["../common/*"]
+      "@common/*": ["./src/common/*"]
     }
   },
   "include": [
@@ -29,8 +29,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "../common/**/*.ts"
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

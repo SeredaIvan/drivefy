@@ -77,6 +77,13 @@ composer.lock
 /symfony.lock
 
 # -----------------------------
+# AI agent / planning files (not committed)
+# -----------------------------
+CLAUDE.md
+GEMINI.md
+implementation-plan.md
+
+# -----------------------------
 # Misc
 # -----------------------------
 *.swp
