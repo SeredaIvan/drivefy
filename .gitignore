@@ -14,7 +14,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-package-lock.json
 yarn.lock
 .pnpm-store/
 .vscode/
@@ -41,7 +40,6 @@ coverage-*.json
 
 # Logs
 logs/
-*.log
 pids/
 *.pid
 *.seed
@@ -69,8 +67,6 @@ site/public/uploads/
 composer.lock
 
 # IDE
-.idea/
-.vscode/
 *.iml
 
 # Symfony binary
