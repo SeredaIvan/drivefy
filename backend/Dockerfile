@@ -30,4 +30,4 @@ ENV NODE_ENV=production
 EXPOSE 3000
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["node", "dist/main"]
+CMD ["node", "dist/backend/src/main"]

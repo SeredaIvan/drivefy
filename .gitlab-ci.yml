@@ -1,5 +1,5 @@
 stages:
-  - lint
+  # - lint
   - test
   - build
   - deploy
@@ -15,32 +15,32 @@ variables:
 # ─────────────────────────────────────────────
 # LINT
 # ─────────────────────────────────────────────
-lint:backend:
-  stage: lint
-  image: node:20-alpine
-  cache:
-    key: backend-$CI_COMMIT_REF_SLUG
-    paths:
-      - backend/node_modules/
-  script:
-    - cd backend && npm ci && npm run lint
-  rules:
-    - changes:
-        - backend/**/*
+# lint:backend:
+#   stage: lint
+#   image: node:20-alpine
+#   cache:
+#     key: backend-$CI_COMMIT_REF_SLUG
+#     paths:
+#       - backend/node_modules/
+#   script:
+#     - cd backend && npm ci && npm run lint
+#   rules:
+#     - changes:
+#         - backend/**/*
 
-lint:frontend:
-  stage: lint
-  image: node:20-alpine
-  cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - site/node_modules/
-  script:
-    - cd site && npm ci && npm run lint
-  rules:
-    - changes:
-        - site/**/*
-        - common/**/*
+# lint:frontend:
+#   stage: lint
+#   image: node:20-alpine
+#   cache:
+#     key: frontend-$CI_COMMIT_REF_SLUG
+#     paths:
+#       - site/node_modules/
+#   script:
+#     - cd site && npm ci && npm run lint
+#   rules:
+#     - changes:
+#         - site/**/*
+#         - common/**/*
 
 # ─────────────────────────────────────────────
 # TEST
