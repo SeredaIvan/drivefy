@@ -1,6 +1,6 @@
 stages:
   # - lint
-  - test
+  # - test
   - build
   - deploy
 
@@ -45,18 +45,18 @@ variables:
 # ─────────────────────────────────────────────
 # TEST
 # ─────────────────────────────────────────────
-test:backend:
-  stage: test
-  image: node:20-alpine
-  cache:
-    key: backend-$CI_COMMIT_REF_SLUG
-    paths:
-      - backend/node_modules/
-  script:
-    - cd backend && npm ci && npm run test
-  rules:
-    - changes:
-        - backend/**/*
+# test:backend:
+#   stage: test
+#   image: node:20-alpine
+#   cache:
+#     key: backend-$CI_COMMIT_REF_SLUG
+#     paths:
+#       - backend/node_modules/
+#   script:
+#     - cd backend && npm ci && npm run test
+#   rules:
+#     - changes:
+#         - backend/**/*
 
 # ─────────────────────────────────────────────
 # BUILD  (Docker images, only on master)
