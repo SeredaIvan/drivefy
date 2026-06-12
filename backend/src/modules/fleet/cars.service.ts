@@ -307,13 +307,23 @@ export class CarsService {
    * existing (non-cancelled) rentals, maintenance windows, the insurance expiry
    * date, and past dates.
    */
-  async assertDatesBookable(carId: string, startDate: string, endDate: string): Promise<void> {
+  async assertDatesBookable(
+    carId: string,
+    startDate: string,
+    endDate: string,
+    excludeRentalId?: number,
+  ): Promise<void> {
     const car = await this.carModel.findByPk(carId, {
       include: [
         {
           model: Rental,
           as: 'rentals',
-          where: { status: { [Op.ne]: RentalStatus.CANCELLED } },
+          where: {
+            status: { [Op.ne]: RentalStatus.CANCELLED },
+            // When re-validating an existing reservation (e.g. paying after
+            // confirmation), it must not count itself as a conflicting booking.
+            ...(excludeRentalId ? { id: { [Op.ne]: excludeRentalId } } : {}),
+          },
           required: false,
         },
         { model: MaintenanceRecord, as: 'maintenanceRecords', required: false },

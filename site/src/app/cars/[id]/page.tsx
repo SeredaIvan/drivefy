@@ -95,6 +95,7 @@ export default async function CarDetailPage({ params }: PageProps) {
               carId={car.id}
               dailyPrice={car.dailyPrice}
               maxDate={car.insuranceExpiryDate}
+              manualConfirmation={car.manualConfirmation}
             />
           </div>
         </aside>
@@ -102,7 +103,7 @@ export default async function CarDetailPage({ params }: PageProps) {
       </div>
 
       {/* Mobile Fixed Bottom Bar */}
-      <MobileBookingBar carId={car.id} dailyPrice={car.dailyPrice} maxDate={car.insuranceExpiryDate} />
+      <MobileBookingBar carId={car.id} dailyPrice={car.dailyPrice} maxDate={car.insuranceExpiryDate} manualConfirmation={car.manualConfirmation} />
     </div>
   );
 }

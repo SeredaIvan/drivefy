@@ -15,9 +15,16 @@ export enum CarStatus {
 
 export enum RentalStatus {
   PENDING = 'pending',
+  AWAITING_PICKUP = 'awaiting_pickup',
   ACTIVE = 'active',
   COMPLETED = 'completed',
   CANCELLED = 'cancelled',
+}
+
+export enum FineHistoryAction {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
 }
 
 export enum PaymentStatus {

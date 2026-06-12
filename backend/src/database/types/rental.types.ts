@@ -11,6 +11,10 @@ export interface RentalAttributes {
   total_amount: string;
   status: RentalStatus;
   isPaid: boolean;
+  needsConfirmation: boolean;
+  isConfirmed: boolean;
+  issuedAt?: Date;
+  returnedAt?: Date;
   qrCode?: string;
   createdAt?: Date;
   updatedAt?: Date;
@@ -18,7 +22,15 @@ export interface RentalAttributes {
 
 export interface RentalCreationAttributes extends Optional<
   RentalAttributes,
-  'id' | 'qrCode' | 'createdAt' | 'updatedAt'
+  | 'id'
+  | 'isPaid'
+  | 'needsConfirmation'
+  | 'isConfirmed'
+  | 'issuedAt'
+  | 'returnedAt'
+  | 'qrCode'
+  | 'createdAt'
+  | 'updatedAt'
 > {}
 
 export type RentalUpdateAttributes = Partial<RentalCreationAttributes>;

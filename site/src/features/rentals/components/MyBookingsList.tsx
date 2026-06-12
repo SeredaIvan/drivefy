@@ -60,11 +60,21 @@ export const MyBookingsList: React.FC = () => {
               />
             )}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <span className="font-bold text-brand-navy truncate">
                   {title || `Бронювання #${rental.id}`}
                 </span>
                 <RentalStatusBadge status={String(rental.status)} startDate={rental.start_date} />
+                {rental.needsConfirmation && !rental.isConfirmed && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600">
+                    Очікує підтвердження компанії
+                  </span>
+                )}
+                {rental.needsConfirmation && rental.isConfirmed && !rental.isPaid && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-accent/10 text-brand-accent">
+                    Підтверджено — оплатіть
+                  </span>
+                )}
               </div>
               <p className="text-sm text-gray-400 mt-1">
                 {dayjs(rental.start_date).format('DD.MM.YYYY')} —{' '}

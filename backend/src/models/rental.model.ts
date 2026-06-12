@@ -90,6 +90,36 @@ export class Rental
   isPaid: boolean;
 
   @Column({
+    type: DataType.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+    field: 'needs_confirmation',
+  })
+  needsConfirmation: boolean;
+
+  @Column({
+    type: DataType.BOOLEAN,
+    defaultValue: false,
+    allowNull: false,
+    field: 'is_confirmed',
+  })
+  isConfirmed: boolean;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    field: 'issued_at',
+  })
+  issuedAt: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+    field: 'returned_at',
+  })
+  returnedAt: Date;
+
+  @Column({
     type: DataType.TEXT,
     field: 'qr_code',
     allowNull: true,

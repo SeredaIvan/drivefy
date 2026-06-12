@@ -12,6 +12,8 @@ export interface ICreateIntentRequest {
   startDate: string;
   endDate: string;
   pickupPointId?: number;
+  /** Pay for an existing confirmed reservation (manual-confirmation flow). */
+  rentalId?: number;
 }
 
 export interface ICreateIntentResult {

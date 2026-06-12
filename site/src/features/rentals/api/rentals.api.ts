@@ -20,6 +20,12 @@ export interface IRentalQuery extends ISearchQuery {
   status?: string;
 }
 
+export interface IReserveRentalRequest {
+  carId: string;
+  start_date: string;
+  end_date: string;
+}
+
 export const rentalsApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getRentals: builder.query<IPaginatedResponse<IRental>, IRentalQuery | void>({
@@ -32,6 +38,13 @@ export const rentalsApi = api.injectEndpoints({
     getMyRentals: builder.query<IPaginatedResponse<IRental>, IRentalQuery | void>({
       query: (params) => ({
         url: '/rentals/my',
+        params: params || {},
+      }),
+      providesTags: [ApiTagTypes.RENTAL],
+    }),
+    getCompanyRentals: builder.query<IPaginatedResponse<IRental>, IRentalQuery | void>({
+      query: (params) => ({
+        url: '/rentals/company',
         params: params || {},
       }),
       providesTags: [ApiTagTypes.RENTAL],
@@ -66,6 +79,42 @@ export const rentalsApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.RENTAL, ApiTagTypes.CAR],
     }),
+    reserveRental: builder.mutation<IApiResponse<IRental>, IReserveRentalRequest>({
+      query: (body) => ({
+        url: '/rentals/reserve',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: [ApiTagTypes.RENTAL],
+    }),
+    confirmRental: builder.mutation<IApiResponse<IRental>, number>({
+      query: (id) => ({
+        url: `/rentals/${id}/confirm`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: [ApiTagTypes.RENTAL],
+    }),
+    rejectRental: builder.mutation<IApiResponse<IRental>, number>({
+      query: (id) => ({
+        url: `/rentals/${id}/reject`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: [ApiTagTypes.RENTAL, ApiTagTypes.CAR],
+    }),
+    issueRental: builder.mutation<IApiResponse<IRental>, number>({
+      query: (id) => ({
+        url: `/rentals/${id}/issue`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: [ApiTagTypes.RENTAL, ApiTagTypes.CAR],
+    }),
+    returnRental: builder.mutation<IApiResponse<IRental>, number>({
+      query: (id) => ({
+        url: `/rentals/${id}/return`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: [ApiTagTypes.RENTAL, ApiTagTypes.CAR],
+    }),
     completeRental: builder.mutation<IApiResponse<IRental>, number>({
       query: (id) => ({
         url: `/rentals/${id}/complete`,
@@ -87,10 +136,17 @@ export const rentalsApi = api.injectEndpoints({
 export const {
   useGetRentalsQuery,
   useGetMyRentalsQuery,
+  useGetCompanyRentalsQuery,
   useGetRentalByIdQuery,
+  useLazyGetRentalByIdQuery,
   useCreateRentalMutation,
   useUpdateRentalMutation,
   useCancelRentalMutation,
+  useReserveRentalMutation,
+  useConfirmRentalMutation,
+  useRejectRentalMutation,
+  useIssueRentalMutation,
+  useReturnRentalMutation,
   useCompleteRentalMutation,
   useDeleteRentalMutation,
 } = rentalsApi;

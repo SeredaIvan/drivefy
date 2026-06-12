@@ -18,6 +18,8 @@ interface CheckoutModalProps {
   startDate: string;
   endDate: string;
   pickupPointId?: number;
+  /** When set, pays for an existing confirmed reservation instead of a fresh booking. */
+  rentalId?: number;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -27,6 +29,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   startDate,
   endDate,
   pickupPointId,
+  rentalId,
 }) => {
   const router = useRouter();
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -48,9 +51,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
     if (!isAuthenticated || requestedRef.current) return;
     requestedRef.current = true;
-    createIntent({ carId, startDate, endDate, pickupPointId });
+    createIntent({ carId, startDate, endDate, pickupPointId, rentalId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, isAuthenticated, carId, startDate, endDate, pickupPointId]);
+  }, [open, isAuthenticated, carId, startDate, endDate, pickupPointId, rentalId]);
 
   if (!open) return null;
 

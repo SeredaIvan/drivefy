@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectModel } from '@nestjs/sequelize';
 import { Payment } from '../../models/payment.model';
 import { User } from '../../models/user.model';
+import { Rental } from '../../models/rental.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsNotEmpty,
@@ -86,6 +87,8 @@ export class PaymentService {
     private paymentModel: typeof Payment,
     @InjectModel(User)
     private userModel: typeof User,
+    @InjectModel(Rental)
+    private rentalModel: typeof Rental,
     private readonly stripeService: StripeService,
     private readonly priceCalculator: PriceCalculatorService,
     private readonly carsService: CarsService,
@@ -131,17 +134,44 @@ export class PaymentService {
    * webhook once Stripe confirms the payment succeeded.
    */
   async createIntent(userId: number, dto: CreateIntentDto): Promise<ICreateIntentResult> {
-    const days = this.diffDays(dto.startDate, dto.endDate);
+    // Two flows:
+    //  - rentalId set  → paying for an existing confirmed reservation (manual-confirmation cars).
+    //  - rentalId unset → standard direct booking; the webhook creates the rental.
+    let carId = dto.carId;
+    let startDate = dto.startDate;
+    let endDate = dto.endDate;
+
+    if (dto.rentalId) {
+      const rental = await this.rentalModel.findByPk(dto.rentalId);
+      if (!rental) {
+        throw new NotFoundException(`Rental with ID ${dto.rentalId} not found`);
+      }
+      if (rental.clientId !== userId) {
+        throw new BadRequestException('Ця бронь належить іншому користувачу');
+      }
+      if (rental.isPaid) {
+        throw new BadRequestException('Цю бронь вже оплачено');
+      }
+      if (rental.needsConfirmation && !rental.isConfirmed) {
+        throw new BadRequestException('Бронь ще не підтверджена компанією');
+      }
+      carId = rental.carId;
+      startDate = new Date(rental.start_date).toISOString();
+      endDate = new Date(rental.end_date).toISOString();
+    }
+
+    const days = this.diffDays(startDate, endDate);
 
     // Availability is date-based, not status-based: a RENTED car can still be
-    // booked for free future dates.
-    await this.carsService.assertDatesBookable(dto.carId, dto.startDate, dto.endDate);
+    // booked for free future dates. Exclude the reservation itself when re-checking.
+    await this.carsService.assertDatesBookable(carId, startDate, endDate, dto.rentalId);
 
-    const breakdown = await this.priceCalculator.calculateRentalPrice(dto.carId, days);
+    const breakdown = await this.priceCalculator.calculateRentalPrice(carId, days);
     const customerId = await this.getOrCreateStripeCustomer(userId);
 
     const payment = await this.paymentModel.create({
       userId,
+      rentalId: dto.rentalId,
       pickupPointId: dto.pickupPointId,
       payment_date: new Date(),
       amount: breakdown.total.toFixed(2),
@@ -151,7 +181,7 @@ export class PaymentService {
       subtotalAmount: breakdown.subtotal.toFixed(2),
       commissionAmount: breakdown.commission.toFixed(2),
       totalAmount: breakdown.total.toFixed(2),
-      description: `Rental payment for car ${dto.carId} (${days} day(s))`,
+      description: `Rental payment for car ${carId} (${days} day(s))`,
     });
 
     const intent = await this.stripeService.createPaymentIntent({
@@ -161,11 +191,12 @@ export class PaymentService {
       customerId,
       metadata: {
         paymentId: String(payment.id),
-        carId: dto.carId,
+        carId,
         userId: String(userId),
-        startDate: dto.startDate,
-        endDate: dto.endDate,
+        startDate,
+        endDate,
         pickupPointId: dto.pickupPointId != null ? String(dto.pickupPointId) : '',
+        rentalId: dto.rentalId != null ? String(dto.rentalId) : '',
       },
     });
 

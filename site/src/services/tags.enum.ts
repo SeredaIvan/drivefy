@@ -8,4 +8,5 @@ export enum ApiTagTypes {
   FAVORITES = 'Favorites',
   PAYMENT = 'Payment',
   PAYMENT_METHOD = 'PaymentMethod',
+  FINE = 'Fine',
 }

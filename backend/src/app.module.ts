@@ -19,6 +19,7 @@ import { User } from './models/user.model';
 import { CarType } from './models/car-type.model';
 import { Car } from './models/car.model';
 import { Fine } from './models/fine.model';
+import { FineHistory } from './models/fine-history.model';
 import { Insurance } from './models/insurance.model';
 import { MaintenanceRecord } from './models/maintenance-record.model';
 import { Payment } from './models/payment.model';
@@ -57,6 +58,7 @@ import { WebhookModule } from './modules/webhooks/webhook.module';
           CarType,
           Car,
           Fine,
+          FineHistory,
           Insurance,
           MaintenanceRecord,
           Payment,

@@ -29,6 +29,12 @@ export class FindRentsQueryDto {
   @IsUUID()
   carId?: string;
 
+  @ApiPropertyOptional({ description: 'Filter by company ID (scopes to that company cars)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  companyId?: number;
+
   @ApiPropertyOptional({ enum: RentalStatus, description: 'Filter by status' })
   @IsOptional()
   @IsEnum(RentalStatus)

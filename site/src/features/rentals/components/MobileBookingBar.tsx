@@ -8,9 +8,10 @@ interface MobileBookingBarProps {
   dailyPrice: string | number;
   disabled?: boolean;
   maxDate?: string;
+  manualConfirmation?: boolean;
 }
 
-export const MobileBookingBar: React.FC<MobileBookingBarProps> = ({ carId, dailyPrice, disabled = false, maxDate }) => {
+export const MobileBookingBar: React.FC<MobileBookingBarProps> = ({ carId, dailyPrice, disabled = false, maxDate, manualConfirmation = false }) => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   return (
@@ -58,6 +59,7 @@ export const MobileBookingBar: React.FC<MobileBookingBarProps> = ({ carId, daily
             className="!shadow-none !border-none"
             disabled={disabled}
             maxDate={maxDate}
+            manualConfirmation={manualConfirmation}
           />
         </div>
       </div>

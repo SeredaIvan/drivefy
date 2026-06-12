@@ -29,6 +29,7 @@ export interface CarAttributes {
   insuranceCompanyName?: string;
   insurancePolicyNumber?: string;
   insuranceExpiryDate?: Date;
+  manualConfirmation?: boolean;
   imageUrl?: string;
   images?: string[];
   createdAt?: Date;

@@ -9,15 +9,21 @@ import {
   HttpStatus,
   ParseIntPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
-import { UseGuards } from '@nestjs/common';
+import { UserRole } from '@common/enums';
 import { RentalsService } from './rentals.service';
 import { CreateRentDto } from './dto/create-rent.dto';
 import { UpdateRentDto } from './dto/update-rent.dto';
+import { ReserveRentalDto } from './dto/reserve-rental.dto';
 import { FindRentsQueryDto } from './dto/find-rents-query.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../../decorators/roles.decorator';
 import { CurrentUser, AuthUser } from '../../decorators/current-user.decorator';
+
+const STAFF_ROLES = [UserRole.OWNER, UserRole.ADMIN, UserRole.EMPLOYEE] as const;
 
 @ApiTags('Rentals')
 @Controller('rentals')
@@ -36,10 +42,36 @@ export class RentalsController {
     return this.rentalsService.findMy(user.id, query);
   }
 
+  @Get('company')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...STAFF_ROLES)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get rentals for the current staff member company',
+    description: 'Returns rentals scoped to the authenticated staff member company.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Paginated list of company rentals.' })
+  findCompany(@CurrentUser() user: AuthUser, @Query() query: FindRentsQueryDto) {
+    return this.rentalsService.findAll({ ...query, companyId: user.companyId });
+  }
+
+  @Post('reserve')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Reserve a car that requires manual confirmation',
+    description:
+      'Creates an unpaid PENDING reservation. The client pays only after the company confirms.',
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Reservation created.' })
+  reserve(@CurrentUser() user: AuthUser, @Body() dto: ReserveRentalDto) {
+    return this.rentalsService.reserve(user.id, dto);
+  }
+
   @Post()
   @ApiOperation({
     summary: 'Create a new rental',
-    description: 'Creates a new rental record and updates car status to RENTED.',
+    description: 'Creates a new rental record.',
   })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -111,6 +143,58 @@ export class RentalsController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Rental not found.' })
   cancel(@Param('id', ParseIntPipe) id: number) {
     return this.rentalsService.cancel(id);
+  }
+
+  @Patch(':id/confirm')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...STAFF_ROLES)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Confirm a reservation (manual-confirmation cars)',
+    description: 'Marks a reservation as confirmed so the client can pay.',
+  })
+  @ApiParam({ name: 'id', description: 'Rental ID' })
+  confirm(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.rentalsService.confirmReservation(id, user);
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...STAFF_ROLES)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Reject a reservation',
+    description: 'Cancels a reservation and frees the dates.',
+  })
+  @ApiParam({ name: 'id', description: 'Rental ID' })
+  reject(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.rentalsService.rejectReservation(id, user);
+  }
+
+  @Patch(':id/issue')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...STAFF_ROLES)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Issue (hand over) the car',
+    description: 'Transitions AWAITING_PICKUP -> ACTIVE and sets the car to RENTED.',
+  })
+  @ApiParam({ name: 'id', description: 'Rental ID' })
+  issue(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.rentalsService.issueCar(id, user);
+  }
+
+  @Patch(':id/return')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...STAFF_ROLES)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Accept the car back',
+    description: 'Transitions ACTIVE -> COMPLETED and sets the car to AVAILABLE.',
+  })
+  @ApiParam({ name: 'id', description: 'Rental ID' })
+  returnCar(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.rentalsService.returnCar(id, user);
   }
 
   @Patch(':id/complete')

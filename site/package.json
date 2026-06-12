@@ -24,6 +24,7 @@
     "autoprefixer": "^10.4.27",
     "dayjs": "^1.11.21",
     "eslint-config-next": "^16.2.1",
+    "html5-qrcode": "^2.3.8",
     "jose": "^6.2.3",
     "leaflet": "^1.9.4",
     "lodash.debounce": "^4.0.8",
