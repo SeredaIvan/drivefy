@@ -6,7 +6,6 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   containerClassName?: string;
 }
 
-
 export const Input: React.FC<InputProps> = ({ 
   label, 
   error, 

@@ -5,7 +5,6 @@ import { UsersService } from '../users/users.service';
 import { CompanyService } from '../company/company.service';
 
 import * as bcrypt from 'bcrypt';
-import { User } from '../../models/user.model';
 
 @Injectable()
 export class AuthService {

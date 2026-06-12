@@ -108,8 +108,8 @@ export class RentalsService {
     // Validate by dates (booked / maintenance / insurance), not by current status.
     await this.fleetService.assertDatesBookable(
       createRentDto.carId,
-      createRentDto.start_date as string,
-      createRentDto.end_date as string,
+      createRentDto.start_date,
+      createRentDto.end_date,
     );
 
     const rental = await this.rentalModel.create(createRentDto as any);

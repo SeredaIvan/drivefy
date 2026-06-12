@@ -19,7 +19,10 @@ import { PriceCalculatorService } from '../fleet/price-calculator.service';
 import { CarsService } from '../fleet/cars.service';
 import { CreateIntentDto } from './dto/create-intent.dto';
 
-export interface ICreateIntentResult extends Omit<IPriceBreakdown, 'carId' | 'days' | 'dailyPrice'> {
+export interface ICreateIntentResult extends Omit<
+  IPriceBreakdown,
+  'carId' | 'days' | 'dailyPrice'
+> {
   clientSecret: string;
   paymentId: number;
 }

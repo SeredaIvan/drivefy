@@ -28,7 +28,10 @@ export class CompanyController {
   @ApiBearerAuth()
   @Post()
   @ApiOperation({ summary: 'Create a new company' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The company has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The company has been successfully created.',
+  })
   create(@Body() createDto: CreateCompanyDto, @CurrentUser() user: AuthUser) {
     return this.companyService.createWithUser(createDto, user.id);
   }
