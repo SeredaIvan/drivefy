@@ -1,37 +1,71 @@
 stages:
-  # - lint
+  - lint
   # - test
+  - build
   - deploy
 
 # ─────────────────────────────────────────────
-# LINT (disabled for now)
+# LINT — runs on every branch and on master.
+# Fails the pipeline on any ESLint error
+# (warnings do not fail).
 # ─────────────────────────────────────────────
-# lint:backend:
-#   stage: lint
-#   image: node:20-alpine
-#   cache:
-#     key: backend-$CI_COMMIT_REF_SLUG
-#     paths:
-#       - backend/node_modules/
-#   script:
-#     - cd backend && npm ci && npm run lint
-#   rules:
-#     - changes:
-#         - backend/**/*
+lint:backend:
+  stage: lint
+  image: node:20-alpine
+  cache:
+    key: backend-lint
+    paths:
+      - backend/node_modules/
+  script:
+    - cd backend
+    - npm ci
+    - npm run lint
+  rules:
+    - changes:
+        - backend/**/*
+        - common/**/*
+    - if: $CI_COMMIT_BRANCH == "master"
 
-# lint:frontend:
-#   stage: lint
-#   image: node:20-alpine
-#   cache:
-#     key: frontend-$CI_COMMIT_REF_SLUG
-#     paths:
-#       - site/node_modules/
-#   script:
-#     - cd site && npm ci && npm run lint
-#   rules:
-#     - changes:
-#         - site/**/*
-#         - common/**/*
+lint:frontend:
+  stage: lint
+  image: node:20-alpine
+  cache:
+    key: frontend-lint
+    paths:
+      - site/node_modules/
+  script:
+    - cd site
+    - npm ci
+    - npm run lint
+  rules:
+    - changes:
+        - site/**/*
+        - common/**/*
+    - if: $CI_COMMIT_BRANCH == "master"
+
+# ─────────────────────────────────────────────
+# BUILD CHECK — on every branch EXCEPT master:
+# verify both images build successfully, nothing
+# is deployed. Uses the host Docker daemon via the
+# mounted /var/run/docker.sock (no dind, no registry).
+# ─────────────────────────────────────────────
+build:backend:
+  stage: build
+  image: docker:26
+  script:
+    - docker build --target production -f backend/Dockerfile .
+  rules:
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "master"
+
+build:frontend:
+  stage: build
+  image: docker:26
+  script:
+    - docker build --target production
+        --build-arg NEXT_PUBLIC_API_URL=http://localhost/api
+        -f site/Dockerfile site
+  rules:
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "master"
 
 # ─────────────────────────────────────────────
 # TEST (disabled for now)

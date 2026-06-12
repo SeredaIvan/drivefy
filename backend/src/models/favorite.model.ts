@@ -4,7 +4,10 @@ import { Car } from './car.model';
 import { FavoriteAttributes, FavoriteCreationAttributes } from '../database/types/favorite.types';
 
 @Table({ tableName: 'favorites', timestamps: true })
-export class Favorite extends Model<FavoriteAttributes, FavoriteCreationAttributes> implements FavoriteAttributes {
+export class Favorite
+  extends Model<FavoriteAttributes, FavoriteCreationAttributes>
+  implements FavoriteAttributes
+{
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
