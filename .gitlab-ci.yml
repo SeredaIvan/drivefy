@@ -69,8 +69,8 @@ deploy:production:
       ssh $DEPLOY_USER@$DEPLOY_HOST "
         set -e
         cd $DEPLOY_PATH
-        git fetch origin master
-        git reset --hard origin/master
+        git fetch $CI_REPOSITORY_URL master
+        git reset --hard FETCH_HEAD
         docker compose build
         docker compose run --rm migrate
         docker compose up -d --remove-orphans
