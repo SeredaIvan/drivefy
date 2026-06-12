@@ -1,5 +1,5 @@
 import { CarStatus } from '@common/enums';
-import { IPickupPoint } from './locations';
+import { IPickupPoint } from '@/common';
 
 export interface IFuelType {
   id: number;

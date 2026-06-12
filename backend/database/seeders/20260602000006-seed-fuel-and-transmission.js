@@ -14,18 +14,15 @@ module.exports = {
     ];
     await queryInterface.bulkInsert('fuel_types', fuelTypes);
 
-    // 2. Seed Transmission Types (Level 1)
+    // 2. Seed Transmission Types (flat — the parentId hierarchy was removed
+    // by migration 20260602000009-remove-transmission-hierarchy)
     await queryInterface.bulkInsert('transmission_types', [
-      { id: 1, name: 'Ручна / Механіка', parentId: null, createdAt: now, updatedAt: now },
-      { id: 2, name: 'Автомат', parentId: null, createdAt: now, updatedAt: now },
-      { id: 6, name: 'Редуктор', parentId: null, createdAt: now, updatedAt: now },
-    ]);
-
-    // 3. Seed Transmission Types (Level 2 - Dependencies for ID 2)
-    await queryInterface.bulkInsert('transmission_types', [
-      { id: 3, name: 'Типтронік', parentId: 2, createdAt: now, updatedAt: now },
-      { id: 4, name: 'Робот', parentId: 2, createdAt: now, updatedAt: now },
-      { id: 5, name: 'Варіатор', parentId: 2, createdAt: now, updatedAt: now },
+      { id: 1, name: 'Ручна / Механіка', createdAt: now, updatedAt: now },
+      { id: 2, name: 'Автомат', createdAt: now, updatedAt: now },
+      { id: 3, name: 'Типтронік', createdAt: now, updatedAt: now },
+      { id: 4, name: 'Робот', createdAt: now, updatedAt: now },
+      { id: 5, name: 'Варіатор', createdAt: now, updatedAt: now },
+      { id: 6, name: 'Редуктор', createdAt: now, updatedAt: now },
     ]);
   },
 

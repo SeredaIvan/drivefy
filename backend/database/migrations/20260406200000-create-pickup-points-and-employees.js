@@ -67,6 +67,16 @@ module.exports = {
     }
 
     if (!tables.includes('employees')) {
+      const userIdColumn = tables.includes('users')
+        ? {
+            type: Sequelize.INTEGER,
+            allowNull: true,
+            references: { model: 'users', key: 'id' },
+            onUpdate: 'CASCADE',
+            onDelete: 'SET NULL',
+          }
+        : { type: Sequelize.INTEGER, allowNull: true };
+
       await queryInterface.createTable('employees', {
         id: { type: Sequelize.INTEGER, primaryKey: true, autoIncrement: true },
         firstName: { type: Sequelize.STRING(50), allowNull: false },
@@ -80,13 +90,7 @@ module.exports = {
           onDelete: 'SET NULL',
         },
         hireDate: { type: Sequelize.DATE, allowNull: false },
-        userId: {
-          type: Sequelize.INTEGER,
-          allowNull: true,
-          references: { model: 'users', key: 'id' },
-          onUpdate: 'CASCADE',
-          onDelete: 'SET NULL',
-        },
+        userId: userIdColumn,
         createdAt: {
           type: Sequelize.DATE,
           allowNull: false,

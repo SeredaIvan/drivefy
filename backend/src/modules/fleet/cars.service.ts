@@ -1,7 +1,7 @@
 import { RentalStatus, CarStatus, DisabledRangeType } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, WhereOptions, Includeable, Order } from 'sequelize';
+import { Op, Includeable } from 'sequelize';
 import { Car } from '../../models/car.model';
 import { CarBrand } from '../../models/car-brand.model';
 import { CarModel } from '../../models/car-model.model';

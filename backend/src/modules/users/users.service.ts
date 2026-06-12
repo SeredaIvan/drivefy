@@ -94,6 +94,7 @@ export class UsersService {
     }
 
     const { pickupPointId, ...rest } = dto;
+    const updateData = {
     const updateData: any = {
       ...rest,
       salonId: pickupPointId,
