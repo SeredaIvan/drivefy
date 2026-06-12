@@ -1,19 +1,10 @@
 stages:
   # - lint
   # - test
-  - build
   - deploy
 
-variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
-  IMAGE_BACKEND: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
-  IMAGE_FRONTEND: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
-  IMAGE_BACKEND_LATEST: $CI_REGISTRY_IMAGE/backend:latest
-  IMAGE_FRONTEND_LATEST: $CI_REGISTRY_IMAGE/frontend:latest
-
 # ─────────────────────────────────────────────
-# LINT
+# LINT (disabled for now)
 # ─────────────────────────────────────────────
 # lint:backend:
 #   stage: lint
@@ -43,7 +34,7 @@ variables:
 #         - common/**/*
 
 # ─────────────────────────────────────────────
-# TEST
+# TEST (disabled for now)
 # ─────────────────────────────────────────────
 # test:backend:
 #   stage: test
@@ -59,43 +50,10 @@ variables:
 #         - backend/**/*
 
 # ─────────────────────────────────────────────
-# BUILD  (Docker images, only on master)
-# ─────────────────────────────────────────────
-.build_template: &build_template
-  stage: build
-  image: docker:26
-  services:
-    - docker:26-dind
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  only:
-    - master
-
-build:backend:
-  <<: *build_template
-  script:
-    - docker build
-        --target production
-        -t $IMAGE_BACKEND
-        -t $IMAGE_BACKEND_LATEST
-        ./backend
-    - docker push $IMAGE_BACKEND
-    - docker push $IMAGE_BACKEND_LATEST
-
-build:frontend:
-  <<: *build_template
-  script:
-    - docker build
-        --target production
-        --build-arg NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-        -t $IMAGE_FRONTEND
-        -t $IMAGE_FRONTEND_LATEST
-        ./site
-    - docker push $IMAGE_FRONTEND
-    - docker push $IMAGE_FRONTEND_LATEST
-
-# ─────────────────────────────────────────────
-# DEPLOY  (SSH to production server, only on master)
+# DEPLOY — runner lives on the same VPS as the app.
+# No container registry on git.ztu.edu.ua, so we SSH
+# to the host, pull latest code, rebuild images locally,
+# run DB migrations, restart the stack.
 # ─────────────────────────────────────────────
 deploy:production:
   stage: deploy
@@ -110,42 +68,12 @@ deploy:production:
     - |
       ssh $DEPLOY_USER@$DEPLOY_HOST "
         set -e
-
-        # Go to project dir (cloned once manually; afterwards we pull)
         cd $DEPLOY_PATH
-
-        # Pull latest code
-        git pull origin master
-
-        # Log in to GitLab Container Registry on the server
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
-        # Pull freshly built images (avoids rebuilding on server)
-        docker pull $IMAGE_BACKEND_LATEST
-        docker pull $IMAGE_FRONTEND_LATEST
-
-        # Tag them so docker-compose finds them by the compose service name
-        docker tag $IMAGE_BACKEND_LATEST drivefy-backend:latest
-        docker tag $IMAGE_FRONTEND_LATEST drivefy-frontend:latest
-
-        # Write/refresh .env from GitLab CI variables stored in the file
-        cat > .env <<'ENVEOF'
-        DB_DATABASE=$DB_DATABASE
-        DB_USERNAME=$DB_USERNAME
-        DB_PASSWORD=$DB_PASSWORD
-        JWT_SECRET=$JWT_SECRET
-        STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
-        STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET
-        STRIPE_CURRENCY=$STRIPE_CURRENCY
-        COMMISSION_RATE=$COMMISSION_RATE
-        NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-        ENVEOF
-
-        # Run migrations then restart services
+        git fetch origin master
+        git reset --hard origin/master
+        docker compose build
         docker compose run --rm migrate
-        docker compose up -d --no-build --remove-orphans
-
-        # Clean up dangling images
+        docker compose up -d --remove-orphans
         docker image prune -f
       "
   environment:
@@ -153,6 +81,3 @@ deploy:production:
     url: http://$DEPLOY_HOST
   only:
     - master
-  needs:
-    - build:backend
-    - build:frontend
