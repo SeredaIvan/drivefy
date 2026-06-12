@@ -9,17 +9,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
 }
 
-export const Button: React.FC<ButtonProps> = ({
-  children,
-  width,
-  height,
-  className = '',
-  style,
-  link,
-  onClick,
-  isLoading,
-  disabled,
-  ...props
+
+export const Button: React.FC<ButtonProps> = ({children, width, height, className = '', style, link, onClick, isLoading, disabled, ...props
 }) => {
   const baseClasses = "font-bold rounded-[8px] flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
   
