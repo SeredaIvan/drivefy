@@ -99,7 +99,7 @@ export class CarsService {
       const uniqueIds = [...new Set(idsArr)].filter((id) => !isNaN(id));
       return uniqueIds.length > 0 ? uniqueIds : undefined;
     };
-    
+
     // Support uuid array for `ids`
     if (ids) {
       const idsArr = Array.isArray(ids) ? ids : [ids];
