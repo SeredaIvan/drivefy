@@ -57,7 +57,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // 2. Prevent Authenticated Users from visiting Login/Register
-  if (AUTH_ROUTES.some(route => pathname.startsWith(route))) {
+  if (AUTH_ROUTES.some(route => pathname.startsWith(route)) && !pathname.startsWith('/register/owner')) {
     if (token) {
       const payload = await verify(token);
       if (payload) {

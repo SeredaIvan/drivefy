@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/services/features/auth.api';
 import { useSyncFavoritesMutation } from '@/services/features/favorites.api';
-import { setCredentials, logout, selectIsAuthenticated, setInitialized, selectIsAuthInitialized } from '@/store/auth.slice';
+import { setCredentials, logout, selectIsAuthenticated, setInitialized } from '@/store/auth.slice';
 import { setFavorites, selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
-import { RootState } from '@/store';
 
 export const AuthInitializer = ({ 
   children,
@@ -17,7 +16,6 @@ export const AuthInitializer = ({
 }) => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const isAuthInitialized = useSelector(selectIsAuthInitialized);
   const localFavorites = useSelector(selectFavoritesItems);
   const isFavoritesRehydrated = useSelector(selectIsFavoritesRehydrated);
   const hasSynced = useRef(false);
@@ -27,10 +25,8 @@ export const AuthInitializer = ({
     setMounted(true);
   }, []);
 
-  // 1. Fetch fresh user data from server via HttpOnly cookie
-  // Only fetch if we are on client AND the server indicated a token exists
-  const { data: userResponse, isError, isLoading } = useGetMeQuery(undefined, {
-    skip: !mounted || !initialHasToken, 
+  const { data: userResponse, isError } = useGetMeQuery(undefined, {
+    skip: !mounted || !initialHasToken,
   });
 
   const [syncFavorites] = useSyncFavoritesMutation();
@@ -78,7 +74,7 @@ export const AuthInitializer = ({
         dispatch(setInitialized());
       }
     }
-  }, [userResponse, isError, dispatch, isAuthenticated, syncFavorites, localFavorites, mounted, isFavoritesRehydrated]);
+  }, [userResponse, isError, dispatch, isAuthenticated, syncFavorites, localFavorites, mounted, isFavoritesRehydrated, initialHasToken]);
 
   return <>{children}</>;
 };
