@@ -3,7 +3,6 @@ import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { useLoginMutation } from '../api/auth.api';
 import { setCredentials } from '@/store/auth.slice';
-import { AuthService } from '../services/auth.service';
 import { ILoginRequest, formatApiError } from "@common";
 
 export const useLoginLogic = () => {
@@ -21,7 +20,7 @@ export const useLoginLogic = () => {
         }));
 
         message.success('Вхід успішний!');
-        router.push('/workspace');
+        router.push('/');
       }
     } catch (err: unknown) {
       message.error(formatApiError(err, 'Помилка при вході. Перевірте дані.'));
