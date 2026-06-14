@@ -12,7 +12,7 @@ import {
 import { Button } from './ui/Button';
 import { IUser } from '@common';
 import { NavLink } from './ui/NavLink';
-import { HeartOutlined } from '@ant-design/icons';
+import { HeartOutlined, UserOutlined } from '@ant-design/icons';
 import { selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 
 interface Props {
@@ -60,9 +60,10 @@ export const UserActions = ({ initialUser = null }: Props) => {
         {renderFavorites()}
         <Link
           href="/profile"
-          className="flex items-center justify-center transition-transform hover:scale-105"
+          className="w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105 border-[2px] border-[#171717]"
+          title="Профіль"
         >
-          <Image src="/account.svg" alt="Профіль" width={48} height={48} className="w-12 h-12" />
+          <UserOutlined className="text-[22px] text-brand-navy" />
         </Link>
       </div>
     );

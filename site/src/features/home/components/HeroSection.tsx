@@ -15,35 +15,34 @@ export const HeroSection = () => (
     />
 
     <HeroCanvas />
-
-    <div className="container mx-auto px-6 max-w-[1440px] relative z-10 py-24 md:py-36">
-      <div className="max-w-[640px] flex flex-col gap-6">
-        <H1 white>
-          Оренда авто по всій Україні з <span className="text-brand-accent">Drivefy</span>
-        </H1>
-        <p className="text-[18px] md:text-[22px] text-gray-300 leading-relaxed">
-          Сотні перевірених автомобілів від надійних партнерів. Бронюйте онлайн за хвилину —
-          отримуйте авто в зручній точці видачі.
-        </p>
-        <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-4">
-          <Button
-            link="/rent"
-            width="240px"
-            height="60px"
-            className="text-[18px] shadow-lg shadow-brand-accent/20"
-          >
-            Обрати авто
-          </Button>
-          <Button
-            link="/partners/owners"
-            width="240px"
-            height="60px"
-            className="text-[18px] border-2 border-white/20 text-white bg-transparent hover:bg-white/10"
-          >
-            Стати партнером
-          </Button>
-        </div>
+      <div className="container mx-auto px-6 max-w-[1440px] relative z-10 pb-24 pt-12 md:py-36">
+          <div className="max-w-[640px] flex flex-col gap-6">
+              <H1 white>
+                  Оренда авто по всій Україні з <span className="text-brand-accent">Drivefy</span>
+              </H1>
+              <p className="text-[18px] md:text-[22px] text-white! md:text-gray-300! leading-relaxed">
+                  Сотні перевірених автомобілів від надійних партнерів. Бронюйте онлайн за хвилину —
+                  отримуйте авто в зручній точці видачі.
+              </p>
+              <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-10 mb-10">
+                  <Button
+                      link="/rent"
+                      width="240px"
+                      height="60px"
+                      className="text-[18px] shadow-lg shadow-brand-accent/20"
+                  >
+                      Обрати авто
+                  </Button>
+                  <Button
+                      link="/partners/owners"
+                      width="240px"
+                      height="60px"
+                      className="text-[18px] border-2 border-white/20 text-white bg-transparent hover:bg-white/10"
+                  >
+                      Стати партнером
+                  </Button>
+              </div>
+          </div>
       </div>
-    </div>
   </section>
 );

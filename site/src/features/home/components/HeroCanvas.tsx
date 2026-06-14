@@ -8,14 +8,7 @@ const CarScene3D = dynamic(() => import('./CarScene3D'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center">
-      <Image
-        src="/car-icon.png"
-        alt=""
-        aria-hidden
-        width={280}
-        height={160}
-        className="opacity-20 animate-pulse"
-      />
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-accent" />
     </div>
   ),
 });
@@ -39,14 +32,33 @@ const useIsDesktop = () => {
 export const HeroCanvas = () => {
   const isDesktop = useIsDesktop();
 
-  if (!isDesktop) return null;
+  if (isDesktop) {
+
+    return (
+        <div
+            className="absolute inset-y-0 right-0 w-full lg:w-[55%] z-0 pointer-events-none"
+            aria-hidden
+        >
+          <CarScene3D />
+
+        </div>
+    );
+  }
 
   return (
-    <div
-      className="absolute inset-y-0 right-0 w-full lg:w-[55%] z-0 pointer-events-none"
-      aria-hidden
-    >
-      <CarScene3D />
-    </div>
+      <div
+          className="absolute inset-y-0 left-0 w-[190%] -translate-x-[35%] -translate-y-[-15%] z-0 pointer-events-none"
+          aria-hidden
+      >
+        <Image
+            src="/hero.webp"
+            alt=""
+            aria-hidden
+            fill
+            loading="lazy"
+            sizes="190vw"
+            className="object-contain object-center opacity-30"
+        />
+      </div>
   );
 };

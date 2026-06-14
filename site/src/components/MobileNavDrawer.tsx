@@ -156,6 +156,23 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               Про нас
             </Link>
 
+            {user && (
+              <>
+                <Link
+                  href="/account/bookings"
+                  className={`text-lg font-semibold ${pathname.startsWith('/account/bookings') ? 'text-brand-accent' : 'text-brand-navy'}`}
+                >
+                  Мої бронювання
+                </Link>
+                <Link
+                  href="/account/finances"
+                  className={`text-lg font-semibold ${pathname.startsWith('/account/finances') ? 'text-brand-accent' : 'text-brand-navy'}`}
+                >
+                  Фінанси
+                </Link>
+              </>
+            )}
+
             {isStaff && (
               <Button
                 link="/workspace"
