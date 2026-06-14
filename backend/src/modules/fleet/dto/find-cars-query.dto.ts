@@ -89,14 +89,16 @@ export class FindCarsQueryDto extends BaseQueryDto {
   popularSort?: 'viewsCount' | 'ordersCount';
 
   @ApiPropertyOptional({
-    description: 'Availability window start (YYYY-MM-DD). Used together with endDate to exclude cars busy in that range.',
+    description:
+      'Availability window start (YYYY-MM-DD). Used together with endDate to exclude cars busy in that range.',
   })
   @IsOptional()
   @IsDateString()
   startDate?: string;
 
   @ApiPropertyOptional({
-    description: 'Availability window end (YYYY-MM-DD). Used together with startDate to exclude cars busy in that range.',
+    description:
+      'Availability window end (YYYY-MM-DD). Used together with startDate to exclude cars busy in that range.',
   })
   @IsOptional()
   @IsDateString()

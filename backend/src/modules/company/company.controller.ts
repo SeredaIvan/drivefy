@@ -19,7 +19,6 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser, AuthUser } from '../../decorators/current-user.decorator';
 
-
 @ApiTags('Organization')
 @Controller('companies')
 export class CompanyController {

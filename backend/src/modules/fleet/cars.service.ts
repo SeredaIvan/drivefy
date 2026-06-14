@@ -189,10 +189,7 @@ export class CarsService {
       where[Op.and] = [
         ...(where[Op.and] ?? []),
         {
-          [Op.or]: [
-            { insuranceExpiryDate: null },
-            { insuranceExpiryDate: { [Op.gte]: endDate } },
-          ],
+          [Op.or]: [{ insuranceExpiryDate: null }, { insuranceExpiryDate: { [Op.gte]: endDate } }],
         },
       ];
 

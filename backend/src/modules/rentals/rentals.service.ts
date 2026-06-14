@@ -1,29 +1,24 @@
-import { CarStatus, RentalStatus, UserRole } from '@common/enums';
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-  ForbiddenException,
-} from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
-import { WhereOptions } from 'sequelize';
-import { Rental } from '../../models/rental.model';
-import { User } from '../../models/user.model';
-import { Car } from '../../models/car.model';
-import { CarBrand } from '../../models/car-brand.model';
-import { CarModel } from '../../models/car-model.model';
-import { PickupPoint } from '../../models/pickup-point.model';
-import { City } from '../../models/city.model';
-import { Fine } from '../../models/fine.model';
-import { Payment } from '../../models/payment.model';
-import { Review } from '../../models/review.model';
-import { CreateRentDto } from './dto/create-rent.dto';
-import { UpdateRentDto } from './dto/update-rent.dto';
-import { ReserveRentalDto } from './dto/reserve-rental.dto';
-import { FindRentsQueryDto } from './dto/find-rents-query.dto';
-import { CarsService } from '../fleet/cars.service';
-import { PriceCalculatorService } from '../fleet/price-calculator.service';
-import { AuthUser } from '../../decorators/current-user.decorator';
+import {CarStatus, RentalStatus, UserRole} from '@common/enums';
+import {BadRequestException, ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
+import {InjectModel} from '@nestjs/sequelize';
+import {WhereOptions} from 'sequelize';
+import {Rental} from '../../models/rental.model';
+import {User} from '../../models/user.model';
+import {Car} from '../../models/car.model';
+import {CarBrand} from '../../models/car-brand.model';
+import {CarModel} from '../../models/car-model.model';
+import {PickupPoint} from '../../models/pickup-point.model';
+import {City} from '../../models/city.model';
+import {Fine} from '../../models/fine.model';
+import {Payment} from '../../models/payment.model';
+import {Review} from '../../models/review.model';
+import {CreateRentDto} from './dto/create-rent.dto';
+import {UpdateRentDto} from './dto/update-rent.dto';
+import {ReserveRentalDto} from './dto/reserve-rental.dto';
+import {FindRentsQueryDto} from './dto/find-rents-query.dto';
+import {CarsService} from '../fleet/cars.service';
+import {PriceCalculatorService} from '../fleet/price-calculator.service';
+import {AuthUser} from '../../decorators/current-user.decorator';
 import * as QRCode from 'qrcode';
 
 @Injectable()
@@ -158,8 +153,7 @@ export class RentalsService {
     const rental = await this.findOne(id);
 
     const isClient = rental.clientId === user.id;
-    const isCompanyStaff =
-      user.companyId != null && rental.car?.companyId === user.companyId;
+    const isCompanyStaff = user.companyId != null && rental.car?.companyId === user.companyId;
     const isAdmin = user.role === UserRole.ADMIN;
 
     if (!isClient && !isCompanyStaff && !isAdmin) {
@@ -177,9 +171,7 @@ export class RentalsService {
       createRentDto.end_date,
     );
 
-    const rental = await this.rentalModel.create(createRentDto as any);
-
-    return rental;
+    return await this.rentalModel.create(createRentDto as any);
   }
 
   /**
@@ -194,7 +186,7 @@ export class RentalsService {
     const days = this.diffDays(dto.start_date, dto.end_date);
     const breakdown = await this.priceCalculator.calculateRentalPrice(dto.carId, days);
 
-    const rental = await this.rentalModel.create({
+    return await this.rentalModel.create({
       carId: dto.carId,
       clientId,
       start_date: dto.start_date,
@@ -205,8 +197,6 @@ export class RentalsService {
       needsConfirmation: !!car.manualConfirmation,
       isConfirmed: false,
     });
-
-    return rental;
   }
 
   /** Company approves a reservation that requires manual confirmation. */
