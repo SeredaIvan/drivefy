@@ -10,7 +10,7 @@ interface PageProps {
 
 export default async function EmployeesPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  
+
   const query = {
     page: Number(resolvedSearchParams.page) || 1,
     limit: Number(resolvedSearchParams.limit) || 10,
@@ -22,10 +22,5 @@ export default async function EmployeesPage({ searchParams }: PageProps) {
 
   const initialData = await getCompanyEmployees(query);
 
-  return (
-    <EmployeesClient 
-      initialData={initialData} 
-      searchParams={resolvedSearchParams} 
-    />
-  );
+  return <EmployeesClient initialData={initialData} searchParams={resolvedSearchParams} />;
 }

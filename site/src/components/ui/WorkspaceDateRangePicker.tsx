@@ -31,7 +31,7 @@ export const WorkspaceDateRangePicker: React.FC<WorkspaceDateRangePickerProps> =
 }) => {
   const disabledDate = (current: dayjs.Dayjs) => {
     if (!current) return false;
-    
+
     return disabledRanges.some((range) => {
       const start = dayjs(range.dateFrom).startOf('day');
       const end = dayjs(range.dateTo).endOf('day');

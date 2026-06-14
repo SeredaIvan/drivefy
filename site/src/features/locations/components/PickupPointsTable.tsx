@@ -1,15 +1,10 @@
 import React from 'react';
 import { Space, Button, Popconfirm, Tag, Tooltip } from 'antd';
-import { 
-  EditOutlined, 
-  DeleteOutlined, 
-  HomeOutlined,
-  EnvironmentOutlined
-} from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, HomeOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { IPickupPoint } from '../api/locations.api';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from "@common";
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { getSortOrder } from '@common';
+import { DEFAULT_PAGE_SIZE } from '@common';
 import { ContactButton } from '@/components/ui/ContactButton';
 import type { ColumnsType } from 'antd/es/table/interface';
 
@@ -51,7 +46,11 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
             </Tooltip>
           )}
           <span className="font-medium">{name}</span>
-          {record.isSalon && <Tag color="orange" className="ml-1">Салон</Tag>}
+          {record.isSalon && (
+            <Tag color="orange" className="ml-1">
+              Салон
+            </Tag>
+          )}
         </Space>
       ),
     },
@@ -73,9 +72,7 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
       title: 'Телефон',
       dataIndex: 'phone',
       key: 'phone',
-      render: (phone: string) => (
-        <ContactButton type="phone" value={phone} variant="link" />
-      )
+      render: (phone: string) => <ContactButton type="phone" value={phone} variant="link" />,
     },
     {
       title: 'Дії',
@@ -102,10 +99,10 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
   ];
 
   return (
-    <BaseTable 
-      columns={columns} 
-      dataSource={data} 
-      rowKey="id" 
+    <BaseTable
+      columns={columns}
+      dataSource={data}
+      rowKey="id"
       onChange={onChange}
       total={total}
       currentPage={Number(searchParams.page) || 1}

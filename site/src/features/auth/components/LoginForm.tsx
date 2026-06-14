@@ -19,12 +19,8 @@ export const LoginForm: React.FC = () => {
   return (
     <div className="w-full max-w-[450px] bg-white rounded-[24px] shadow-sm border border-gray-100 p-8 md:p-10">
       <div className="flex flex-col items-center mb-10">
-        <h1 className="text-[32px] font-bold text-brand-navy mb-2">
-          З поверненням!
-        </h1>
-        <p className="text-gray-500 text-center">
-          Увійдіть у свій акаунт, щоб продовжити
-        </p>
+        <h1 className="text-[32px] font-bold text-brand-navy mb-2">З поверненням!</h1>
+        <p className="text-gray-500 text-center">Увійдіть у свій акаунт, щоб продовжити</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -39,11 +35,9 @@ export const LoginForm: React.FC = () => {
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between px-1">
-            <label className="text-[14px] font-semibold text-brand-navy">
-              Пароль
-            </label>
-            <Link 
-              href="/forgot-password" 
+            <label className="text-[14px] font-semibold text-brand-navy">Пароль</label>
+            <Link
+              href="/forgot-password"
               className="text-[12px] text-brand-accent hover:underline font-medium"
             >
               Забули пароль?
@@ -58,8 +52,8 @@ export const LoginForm: React.FC = () => {
           />
         </div>
 
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           isLoading={isLoading}
           className="w-full h-[56px] text-[18px] font-bold mt-2"
         >
@@ -70,10 +64,7 @@ export const LoginForm: React.FC = () => {
       <div className="mt-10 pt-8 border-t border-gray-100 text-center">
         <p className="text-gray-500">
           Ще не маєте акаунту?{' '}
-          <Link 
-            href="/register" 
-            className="text-brand-accent font-bold hover:underline"
-          >
+          <Link href="/register" className="text-brand-accent font-bold hover:underline">
             Зареєструватися
           </Link>
         </p>

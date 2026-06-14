@@ -16,12 +16,12 @@ export const RegisterForm: React.FC = () => {
     confirmPassword: '',
   });
   const [error, setError] = useState('');
-  
+
   const { handleRegister, isRegistering } = useRegisterLogic();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -40,9 +40,7 @@ export const RegisterForm: React.FC = () => {
   return (
     <div className="w-full max-w-[650px] bg-white rounded-[24px] shadow-sm border border-gray-100 p-8 md:p-10">
       <div className="flex flex-col items-center mb-8">
-        <h1 className="text-[32px] font-bold text-brand-navy mb-2">
-          Створити акаунт
-        </h1>
+        <h1 className="text-[32px] font-bold text-brand-navy mb-2">Створити акаунт</h1>
         <p className="text-gray-500 text-center">
           Приєднуйтесь до Drivefy та керуйте поїздками легко
         </p>
@@ -50,7 +48,7 @@ export const RegisterForm: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <h3 className="text-lg font-bold text-brand-navy border-b pb-2">Особисті дані</h3>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <Input
             label="Ім'я"
@@ -119,8 +117,8 @@ export const RegisterForm: React.FC = () => {
           </div>
         )}
 
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           isLoading={isRegistering}
           className="w-full h-[56px] text-[18px] font-bold mt-4"
         >
@@ -131,10 +129,7 @@ export const RegisterForm: React.FC = () => {
       <div className="mt-8 pt-6 border-t border-gray-100 text-center">
         <p className="text-gray-500">
           Вже маєте акаунт?{' '}
-          <Link 
-            href="/login" 
-            className="text-brand-accent font-bold hover:underline"
-          >
+          <Link href="/login" className="text-brand-accent font-bold hover:underline">
             Увійти
           </Link>
         </p>

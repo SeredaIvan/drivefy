@@ -12,11 +12,13 @@ interface DropdownProps {
 
 export const Dropdown: React.FC<DropdownProps> = ({ label, options }) => {
   const pathname = usePathname();
-  const isAnyOptionActive = options.some(option => pathname === option.href);
+  const isAnyOptionActive = options.some((option) => pathname === option.href);
 
   return (
     <div className="relative group py-2">
-      <button className={`flex items-center gap-1 transition-colors cursor-pointer ${isAnyOptionActive ? 'text-brand-accent' : 'hover:text-brand-accent'}`}>
+      <button
+        className={`flex items-center gap-1 transition-colors cursor-pointer ${isAnyOptionActive ? 'text-brand-accent' : 'hover:text-brand-accent'}`}
+      >
         {label}
         <Image
           src="/dropdown.svg"
@@ -27,7 +29,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, options }) => {
           className={`transition-transform duration-300 group-hover:rotate-180 group-hover:translate-y-[2px] ${isAnyOptionActive ? 'brightness-0 saturate-100 invert-[58%] sepia-[48%] font-bold saturate-[3200%] hue-rotate-[1deg] brightness-[101%] contrast-[97%]' : ''}`}
         />
       </button>
-      
+
       {/* Menu - Hidden by default, shown on group-hover */}
       <div className="absolute top-full left-0 pt-2 z-50 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 transform origin-top scale-95 group-hover:scale-100">
         <div className="min-w-[200px] bg-white border border-gray-100 rounded-[8px] shadow-lg py-2">

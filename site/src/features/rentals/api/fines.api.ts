@@ -35,7 +35,9 @@ export const finesApi = api.injectEndpoints({
       query: (fineId) => `/fines/${fineId}/history`,
       transformResponse: (res: { items: IFineHistory[] } | IFineHistory[]) =>
         Array.isArray(res) ? res : (res.items ?? []),
-      providesTags: (result, error, fineId) => [{ type: ApiTagTypes.FINE, id: `history-${fineId}` }],
+      providesTags: (result, error, fineId) => [
+        { type: ApiTagTypes.FINE, id: `history-${fineId}` },
+      ],
     }),
     createFine: builder.mutation<IFine, ICreateFineRequest>({
       query: (body) => ({ url: '/fines', method: 'POST', body }),

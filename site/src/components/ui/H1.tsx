@@ -14,7 +14,11 @@ export const H1: React.FC<H1Props> = ({ children, white = false, className = '' 
   const colorClass = white ? 'text-white' : 'text-brand-navy-dark';
 
   return (
-    <h1 className={`font-bold leading-tight ${sizeClasses} ${colorClass} ${className}`.replace(/\s+/g, ' ').trim()}>
+    <h1
+      className={`font-bold leading-tight ${sizeClasses} ${colorClass} ${className}`
+        .replace(/\s+/g, ' ')
+        .trim()}
+    >
       {children}
     </h1>
   );

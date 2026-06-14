@@ -1,7 +1,13 @@
 import { api } from '@/services/api';
-import { ILoginRequest, ILoginResponse, IRegisterRequest, IRegisterBusinessRequest, IApiResponse } from "@common";
+import {
+  ILoginRequest,
+  ILoginResponse,
+  IRegisterRequest,
+  IRegisterBusinessRequest,
+  IApiResponse,
+} from '@common';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IUser } from "@common";
+import { IUser } from '@common';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -43,4 +49,10 @@ export const authApi = api.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useRegisterBusinessMutation, useLogoutMutation, useGetMeQuery } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useRegisterBusinessMutation,
+  useLogoutMutation,
+  useGetMeQuery,
+} = authApi;

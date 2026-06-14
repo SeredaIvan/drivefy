@@ -53,9 +53,7 @@ export const SuccessContent: React.FC = () => {
   useEffect(() => {
     if (bookedCarId) {
       dispatch(
-        api.util.invalidateTags([
-          { type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${bookedCarId}` },
-        ]),
+        api.util.invalidateTags([{ type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${bookedCarId}` }]),
       );
     }
   }, [bookedCarId, dispatch]);

@@ -10,7 +10,7 @@ interface PageProps {
 
 export default async function CarsPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  
+
   const query = {
     page: Number(resolvedSearchParams.page) || 1,
     limit: Number(resolvedSearchParams.limit) || 10,
@@ -28,10 +28,5 @@ export default async function CarsPage({ searchParams }: PageProps) {
 
   const initialData = await getCars(query);
 
-  return (
-    <CarsClient 
-      initialData={initialData} 
-      searchParams={resolvedSearchParams} 
-    />
-  );
+  return <CarsClient initialData={initialData} searchParams={resolvedSearchParams} />;
 }

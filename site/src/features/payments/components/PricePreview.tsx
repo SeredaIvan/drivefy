@@ -26,7 +26,9 @@ export const PricePreview: React.FC<PricePreviewProps> = ({ carId, days, classNa
 
   if (!days || days <= 0) {
     return (
-      <div className={`bg-brand-navy/5 p-4 rounded-2xl text-sm text-gray-400 text-center ${className}`}>
+      <div
+        className={`bg-brand-navy/5 p-4 rounded-2xl text-sm text-gray-400 text-center ${className}`}
+      >
         Оберіть дати, щоб побачити вартість
       </div>
     );

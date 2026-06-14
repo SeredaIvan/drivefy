@@ -1,5 +1,5 @@
 import { IPickupPoint } from '@/services/features/pickup-points.api';
-import { ICity } from "@common";
+import { ICity } from '@common';
 
 export class LocationService {
   /**
@@ -23,7 +23,7 @@ export class LocationService {
    */
   static parseCoordinates(location?: string): { lat: number; lng: number } | null {
     if (!location) return null;
-    const parts = location.split(',').map(p => parseFloat(p.trim()));
+    const parts = location.split(',').map((p) => parseFloat(p.trim()));
     if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
       return { lat: parts[0], lng: parts[1] };
     }
@@ -35,9 +35,8 @@ export class LocationService {
    */
   static findCityInList(cities: ICity[], search: string): ICity | undefined {
     const normalizedSearch = search.toLowerCase();
-    return cities.find(c => 
-      c.name.toLowerCase() === normalizedSearch || 
-      c.id.toString() === normalizedSearch
+    return cities.find(
+      (c) => c.name.toLowerCase() === normalizedSearch || c.id.toString() === normalizedSearch,
     );
   }
 }

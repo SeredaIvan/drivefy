@@ -1,5 +1,5 @@
-import { ICity } from "@common";
-import { capitalize } from "@common";
+import { ICity } from '@common';
+import { capitalize } from '@common';
 import { UkraineCitiesService } from './ukraine-cities.service';
 
 export const CitiesService = {
@@ -36,11 +36,11 @@ export const CitiesService = {
       const latinName = UkraineCitiesService.findLatinName(city.name);
       // We still encode it, but Latin names usually don't change much
       const slug = latinName || city.name.toLowerCase();
-      
+
       return {
         label: city.name,
         value: city.id,
-        href: `/rent/${encodeURIComponent(slug)}`
+        href: `/rent/${encodeURIComponent(slug)}`,
       };
     });
   },
@@ -51,30 +51,30 @@ export const CitiesService = {
    */
   findCityInList(cities: ICity[], searchName: string): ICity | undefined {
     if (!searchName) return undefined;
-    
+
     // 1. Decode and normalize search term
     const decodedSearch = decodeURIComponent(searchName).toLowerCase().trim();
-    
+
     // 2. Try direct match (usually Ukrainian in DB)
-    let city = cities.find(c => c.name.toLowerCase().trim() === decodedSearch);
-    
+    let city = cities.find((c) => c.name.toLowerCase().trim() === decodedSearch);
+
     if (!city) {
       // 3. Try match by Latin translation (if search was Ukrainian but DB has Latin - unlikely here but for completeness)
       // or if search was Latin and DB has Ukrainian
       const uaTranslation = UkraineCitiesService.findUkrainianName(decodedSearch);
       if (uaTranslation) {
-        city = cities.find(c => c.name.toLowerCase().trim() === uaTranslation.toLowerCase());
+        city = cities.find((c) => c.name.toLowerCase().trim() === uaTranslation.toLowerCase());
       }
     }
-    
+
     // 4. Try reverse translation (in case search was Ukrainian but we want to be sure)
     if (!city) {
       const enTranslation = UkraineCitiesService.findLatinName(decodedSearch);
       if (enTranslation) {
-        city = cities.find(c => c.name.toLowerCase().trim() === enTranslation.toLowerCase());
+        city = cities.find((c) => c.name.toLowerCase().trim() === enTranslation.toLowerCase());
       }
     }
-    
+
     return city;
-  }
+  },
 };

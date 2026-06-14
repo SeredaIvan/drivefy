@@ -1,7 +1,7 @@
 import React from 'react';
 import RentalsClient from './RentalsClient';
 import { getRentals } from '@/services/server/rentals';
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { DEFAULT_PAGE_SIZE } from '@common';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ interface PageProps {
 
 export default async function RentalsPage({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  
+
   const query = {
     page: Number(resolvedSearchParams.page) || 1,
     limit: Number(resolvedSearchParams.limit) || DEFAULT_PAGE_SIZE,
@@ -24,10 +24,5 @@ export default async function RentalsPage({ searchParams }: PageProps) {
 
   const initialData = await getRentals(query);
 
-  return (
-    <RentalsClient 
-      initialData={initialData} 
-      searchParams={resolvedSearchParams} 
-    />
-  );
+  return <RentalsClient initialData={initialData} searchParams={resolvedSearchParams} />;
 }

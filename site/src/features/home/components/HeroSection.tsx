@@ -5,8 +5,14 @@ import { HeroCanvas } from './HeroCanvas';
 
 export const HeroSection = () => (
   <section className="relative w-full bg-brand-navy-dark overflow-hidden">
-    <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl -mr-48 -mt-48" aria-hidden />
-    <div className="absolute bottom-0 left-0 w-72 h-72 bg-brand-accent-two/10 rounded-full blur-3xl -ml-36 -mb-36" aria-hidden />
+    <div
+      className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl -mr-48 -mt-48"
+      aria-hidden
+    />
+    <div
+      className="absolute bottom-0 left-0 w-72 h-72 bg-brand-accent-two/10 rounded-full blur-3xl -ml-36 -mb-36"
+      aria-hidden
+    />
 
     <HeroCanvas />
 
@@ -16,8 +22,8 @@ export const HeroSection = () => (
           Оренда авто по всій Україні з <span className="text-brand-accent">Drivefy</span>
         </H1>
         <p className="text-[18px] md:text-[22px] text-gray-300 leading-relaxed">
-          Сотні перевірених автомобілів від надійних партнерів. Бронюйте онлайн
-          за хвилину — отримуйте авто в зручній точці видачі.
+          Сотні перевірених автомобілів від надійних партнерів. Бронюйте онлайн за хвилину —
+          отримуйте авто в зручній точці видачі.
         </p>
         <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-4">
           <Button

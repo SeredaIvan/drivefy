@@ -13,7 +13,9 @@ export const PickupPointHeader: React.FC<PickupPointHeaderProps> = ({ point }) =
       {/* 1. Header Title Block */}
       <div className="flex flex-col gap-2 mb-8">
         <div className="flex items-center gap-2">
-          <span className={`text-[10px] px-3 py-1 rounded-full font-extrabold uppercase tracking-wider ${point.isSalon ? 'bg-brand-accent text-white' : 'bg-brand-navy text-white'}`}>
+          <span
+            className={`text-[10px] px-3 py-1 rounded-full font-extrabold uppercase tracking-wider ${point.isSalon ? 'bg-brand-accent text-white' : 'bg-brand-navy text-white'}`}
+          >
             {point.isSalon ? 'Автосалон' : 'Точка видачі'}
           </span>
           <span className="text-gray-300">·</span>

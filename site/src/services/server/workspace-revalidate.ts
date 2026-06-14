@@ -3,7 +3,7 @@
 import { revalidateTag, revalidatePath } from 'next/cache';
 import { getServerSession } from './auth';
 import { isStaff } from './base';
-import { WorkspaceEntityType } from "@common";
+import { WorkspaceEntityType } from '@common';
 
 /**
  * Centralized service to revalidate workspace-related data.
@@ -38,7 +38,7 @@ export async function revalidateWorkspace(entity: WorkspaceEntityType, companyId
       revalidateTag(tag, 'default');
     });
     revalidatePath(`/workspace/${entity}`, 'page');
-    
+
     return { success: true };
   } catch (err) {
     console.error(`Failed to revalidate workspace entity: ${entity} for company: ${id}`, err);

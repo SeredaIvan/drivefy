@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import {Table, Card, TablePaginationConfig} from 'antd';
+import { Table, Card, TablePaginationConfig } from 'antd';
 import type { TableProps } from 'antd';
-import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from "@common";
-import {TablePaginationPlacement} from "antd/es/table/interface";
+import { PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE } from '@common';
+import { TablePaginationPlacement } from 'antd/es/table/interface';
 
 interface BaseTableProps<T> extends TableProps<T> {
   total?: number;
@@ -13,16 +13,15 @@ interface BaseTableProps<T> extends TableProps<T> {
   hideWrapper?: boolean;
 }
 
-export function BaseTable<T extends object>({ 
-  total = 0, 
-  currentPage = 1, 
+export function BaseTable<T extends object>({
+  total = 0,
+  currentPage = 1,
   pageSize = DEFAULT_PAGE_SIZE,
   hideWrapper = false,
   pagination: customPagination,
-  ...tableProps 
+  ...tableProps
 }: BaseTableProps<T>) {
-  
-  const defaultPagination:TablePaginationConfig = {
+  const defaultPagination: TablePaginationConfig = {
     current: currentPage,
     pageSize: pageSize,
     total: total,
@@ -31,9 +30,10 @@ export function BaseTable<T extends object>({
     placement: ['bottomCenter'] as unknown as TablePaginationPlacement[],
   };
 
-  const paginationConfig = customPagination === false 
-    ? undefined
-    : { ...defaultPagination, ...(typeof customPagination === 'object' ? customPagination : {}) };
+  const paginationConfig =
+    customPagination === false
+      ? undefined
+      : { ...defaultPagination, ...(typeof customPagination === 'object' ? customPagination : {}) };
 
   const tableComponent = (
     <Table

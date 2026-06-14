@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
-import { ICity } from "@common";
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@common';
+import { ICity } from '@common';
 
 import { ICompany } from '@/common/types/companies';
 
@@ -53,9 +53,12 @@ export const locationsApi = api.injectEndpoints({
             ]
           : [{ type: ApiTagTypes.CITY, id: 'LIST' }],
     }),
-    
+
     // Pickup Points
-    getCompanyPickupPoints: builder.query<IPaginatedResponse<IPickupPoint>, IGetPickupPointsQuery | void>({
+    getCompanyPickupPoints: builder.query<
+      IPaginatedResponse<IPickupPoint>,
+      IGetPickupPointsQuery | void
+    >({
       query: (params) => ({
         url: '/pickup-points/company',
         params: params || {},
@@ -74,7 +77,10 @@ export const locationsApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.COMPANY],
     }),
-    updatePickupPoint: builder.mutation<IApiResponse<IPickupPoint>, { id: number; body: Partial<ICreatePickupPointRequest> }>({
+    updatePickupPoint: builder.mutation<
+      IApiResponse<IPickupPoint>,
+      { id: number; body: Partial<ICreatePickupPointRequest> }
+    >({
       query: ({ id, body }) => ({
         url: `/pickup-points/${id}`,
         method: 'PATCH',

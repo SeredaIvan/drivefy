@@ -7,11 +7,11 @@ interface PriceRangeInputProps {
   label?: string;
 }
 
-export const PriceRangeInput: React.FC<PriceRangeInputProps> = ({ 
-  minPrice, 
-  maxPrice, 
-  onChange, 
-  label = 'Ціна ($ / день)' 
+export const PriceRangeInput: React.FC<PriceRangeInputProps> = ({
+  minPrice,
+  maxPrice,
+  onChange,
+  label = 'Ціна ($ / день)',
 }) => {
   const [localMin, setLocalMin] = useState<string>(minPrice?.toString() || '');
   const [localMax, setLocalMax] = useState<string>(maxPrice?.toString() || '');
@@ -46,16 +46,16 @@ export const PriceRangeInput: React.FC<PriceRangeInputProps> = ({
     <div className="flex flex-col gap-2">
       <label className="text-sm font-semibold text-brand-navy">{label}</label>
       <div className="flex items-center gap-2">
-        <input 
-          type="number" 
+        <input
+          type="number"
           placeholder="Від"
           className="w-full h-10 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:border-brand-accent transition-all"
           value={localMin}
           onChange={(e) => setLocalMin(e.target.value)}
         />
         <span className="text-gray-400">-</span>
-        <input 
-          type="number" 
+        <input
+          type="number"
           placeholder="До"
           className="w-full h-10 px-3 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:border-brand-accent transition-all"
           value={localMax}

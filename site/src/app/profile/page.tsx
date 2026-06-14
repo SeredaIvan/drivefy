@@ -27,10 +27,7 @@ export default function ProfilePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <ProfileInfo user={user} />
-          <ProfileSidebar 
-            onLogout={handleLogout} 
-            isLoggingOut={isLoggingOut} 
-          />
+          <ProfileSidebar onLogout={handleLogout} isLoggingOut={isLoggingOut} />
         </div>
       </div>
     </div>

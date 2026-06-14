@@ -21,10 +21,10 @@ export const useProfileLogic = () => {
 
       // 2. Clear Redux Auth State
       dispatch(logoutAction());
-      
+
       // 3. Reset RTK Query Cache
       dispatch(apiUtil.resetApiState());
-      
+
       // 4. Navigate home
       router.push('/');
     }

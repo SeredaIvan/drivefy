@@ -16,16 +16,14 @@ interface NavLinkProps {
 export const NavLink = ({
   href,
   children,
-  className = "transition-colors",
-  activeClassName = "text-brand-accent",
+  className = 'transition-colors',
+  activeClassName = 'text-brand-accent',
   exact = true,
   onClick,
 }: NavLinkProps) => {
   const pathname = usePathname();
 
-  const isActive = exact
-    ? pathname === href
-    : pathname.startsWith(href);
+  const isActive = exact ? pathname === href : pathname.startsWith(href);
 
   const content = typeof children === 'function' ? children(isActive) : children;
 

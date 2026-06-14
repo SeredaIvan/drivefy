@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { ICar } from "@common";
+import { ICar } from '@common';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { getFullImageUrl } from '@/common/utils/image.utils';
 
@@ -13,12 +13,13 @@ interface CarGalleryProps {
 
 export const CarGallery: React.FC<CarGalleryProps> = ({ car, isAvailable }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const images = car.images?.length ? car.images : (car.imageUrl ? [car.imageUrl] : []);
+  const images = car.images?.length ? car.images : car.imageUrl ? [car.imageUrl] : [];
   const hasImages = images.length > 0;
   const displayImages = hasImages ? images : ['/no_image.jpg'];
 
   const next = () => setCurrentIndex((prev) => (prev + 1) % displayImages.length);
-  const prev = () => setCurrentIndex((prev) => (prev - 1 + displayImages.length) % displayImages.length);
+  const prev = () =>
+    setCurrentIndex((prev) => (prev - 1 + displayImages.length) % displayImages.length);
 
   return (
     <div className="flex flex-col gap-2">
@@ -37,13 +38,19 @@ export const CarGallery: React.FC<CarGalleryProps> = ({ car, isAvailable }) => {
         {displayImages.length > 1 && (
           <>
             <button
-              onClick={(e) => { e.preventDefault(); prev(); }}
+              onClick={(e) => {
+                e.preventDefault();
+                prev();
+              }}
               className="absolute left-3 lg:left-6 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center bg-white/80 hover:bg-white text-brand-navy rounded-full shadow-xl opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all z-20"
             >
               <LeftOutlined />
             </button>
             <button
-              onClick={(e) => { e.preventDefault(); next(); }}
+              onClick={(e) => {
+                e.preventDefault();
+                next();
+              }}
               className="absolute right-3 lg:right-6 top-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center bg-white/80 hover:bg-white text-brand-navy rounded-full shadow-xl opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all z-20"
             >
               <RightOutlined />
@@ -66,12 +73,12 @@ export const CarGallery: React.FC<CarGalleryProps> = ({ car, isAvailable }) => {
 
         {!isAvailable && (
           <div className="absolute inset-0 bg-black/20 flex items-center justify-center p-6 text-center z-10">
-             <div className="bg-white/90 backdrop-blur-md px-8 py-4 rounded-2xl shadow-2xl border border-white/20 transform animate-in zoom-in-95 duration-500">
-                <span className="text-brand-navy text-xl md:text-2xl font-black uppercase tracking-widest flex items-center gap-3">
-                   <span className="w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
-                   {car.status === 'rented' ? 'Вже орендовано' : 'Недоступно'}
-                </span>
-             </div>
+            <div className="bg-white/90 backdrop-blur-md px-8 py-4 rounded-2xl shadow-2xl border border-white/20 transform animate-in zoom-in-95 duration-500">
+              <span className="text-brand-navy text-xl md:text-2xl font-black uppercase tracking-widest flex items-center gap-3">
+                <span className="w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
+                {car.status === 'rented' ? 'Вже орендовано' : 'Недоступно'}
+              </span>
+            </div>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
-import {UserRole} from "@common";
+import { UserRole } from '@common';
 
 // Define route patterns
 const WORKSPACE_PREFIX = '/workspace';
@@ -33,15 +33,15 @@ export async function proxy(request: NextRequest) {
     }
 
     const payload = await verify(token);
-    
+
     // Invalid token -> go to login
     if (!payload) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
 
     const userRole = payload.role as string;
-    const staffRoles = [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN];
-    const managerRoles = [UserRole.OWNER,UserRole.ADMIN];
+    const staffRoles = [UserRole.EMPLOYEE, UserRole.OWNER, UserRole.ADMIN];
+    const managerRoles = [UserRole.OWNER, UserRole.ADMIN];
 
     // Global check for /workspace
     if (!staffRoles.includes(userRole as UserRole)) {
@@ -49,19 +49,27 @@ export async function proxy(request: NextRequest) {
     }
 
     // Stricter check for /workspace/employees (Managers only)
-    if (pathname.startsWith(`${WORKSPACE_PREFIX}/employees`) && !managerRoles.includes(userRole as UserRole)) {
+    if (
+      pathname.startsWith(`${WORKSPACE_PREFIX}/employees`) &&
+      !managerRoles.includes(userRole as UserRole)
+    ) {
       return NextResponse.redirect(new URL(WORKSPACE_PREFIX, request.url));
     }
-    
+
     return NextResponse.next();
   }
 
   // 2. Prevent Authenticated Users from visiting Login/Register
-  if (AUTH_ROUTES.some(route => pathname.startsWith(route)) && !pathname.startsWith('/register/owner')) {
+  if (
+    AUTH_ROUTES.some((route) => pathname.startsWith(route)) &&
+    !pathname.startsWith('/register/owner')
+  ) {
     if (token) {
       const payload = await verify(token);
       if (payload) {
-        const isStaff = [UserRole.EMPLOYEE,UserRole.OWNER,UserRole.ADMIN].includes(payload.role as UserRole);
+        const isStaff = [UserRole.EMPLOYEE, UserRole.OWNER, UserRole.ADMIN].includes(
+          payload.role as UserRole,
+        );
         const redirectUrl = isStaff ? '/workspace' : '/';
         return NextResponse.redirect(new URL(redirectUrl, request.url));
       }

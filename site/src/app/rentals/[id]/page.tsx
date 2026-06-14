@@ -31,8 +31,8 @@ export default function RentalDetailsPage() {
       <div className="bg-white rounded-[28px] p-8 shadow-xl border border-gray-100 max-w-md w-full flex flex-col gap-5 text-center">
         <h1 className="text-2xl font-extrabold text-brand-navy">Бронювання #{rental.id}</h1>
 
-        <Link 
-          href={`/cars/${rental.carId}`} 
+        <Link
+          href={`/cars/${rental.carId}`}
           className="text-gray-600 hover:text-brand-accent transition-colors font-medium"
         >
           {rental.car?.carBrand?.name} {rental.car?.carModel?.name}

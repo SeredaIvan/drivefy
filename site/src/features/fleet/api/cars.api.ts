@@ -1,8 +1,8 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from "@common";
-import { IPaginatedResponse, ICollectionResponse, IApiResponse } from "@common";
-import { DisabledRangeType } from "@common/enums";
+import { ICar, ICarBrand, ICarModel, ICarType, IFuelType, ITransmissionType } from '@common';
+import { IPaginatedResponse, ICollectionResponse, IApiResponse } from '@common';
+import { DisabledRangeType } from '@common/enums';
 
 export interface ICarDisabledRange {
   dateFrom: string;
@@ -50,7 +50,7 @@ export const fleetApi = api.injectEndpoints({
             ]
           : [{ type: ApiTagTypes.CAR, id: 'CITY_POPULAR' }],
     }),
-    
+
     getFleet: builder.query<IPaginatedResponse<ICar>, Record<string, any>>({
       query: (params) => ({
         url: '/cars',
@@ -144,7 +144,7 @@ export const fleetApi = api.injectEndpoints({
       invalidatesTags: (result, error, arg) => [
         { type: ApiTagTypes.CAR, id: `DISABLED_RANGES_${arg.carId}` },
         { type: ApiTagTypes.CAR, id: arg.carId },
-        { type: ApiTagTypes.CAR, id: 'LIST' }
+        { type: ApiTagTypes.CAR, id: 'LIST' },
       ],
     }),
 

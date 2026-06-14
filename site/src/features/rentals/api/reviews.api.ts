@@ -21,7 +21,10 @@ export const reviewsApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.REVIEW, ApiTagTypes.RENTAL],
     }),
-    updateReview: builder.mutation<IApiResponse<IReview>, { id: number; body: Partial<ICreateReviewRequest> }>({
+    updateReview: builder.mutation<
+      IApiResponse<IReview>,
+      { id: number; body: Partial<ICreateReviewRequest> }
+    >({
       query: ({ id, body }) => ({
         url: `/reviews/${id}`,
         method: 'PATCH',
@@ -40,4 +43,5 @@ export const reviewsApi = api.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useCreateReviewMutation, useUpdateReviewMutation, useDeleteReviewMutation } = reviewsApi;
+export const { useCreateReviewMutation, useUpdateReviewMutation, useDeleteReviewMutation } =
+  reviewsApi;

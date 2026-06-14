@@ -26,7 +26,10 @@ export const QrScanner: React.FC<QrScannerProps> = ({ onResult }) => {
     const stop = () => {
       if (scanner && !stopped) {
         stopped = true;
-        scanner.stop().then(() => scanner?.clear()).catch(() => {});
+        scanner
+          .stop()
+          .then(() => scanner?.clear())
+          .catch(() => {});
       }
     };
 
@@ -57,7 +60,10 @@ export const QrScanner: React.FC<QrScannerProps> = ({ onResult }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <div id={ELEMENT_ID} className="w-full max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-black/5" />
+      <div
+        id={ELEMENT_ID}
+        className="w-full max-w-[320px] mx-auto rounded-2xl overflow-hidden bg-black/5"
+      />
       {error && <p className="text-brand-warn text-sm text-center font-medium">{error}</p>}
     </div>
   );

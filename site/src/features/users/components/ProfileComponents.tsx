@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { IUser } from "@common";
+import { IUser } from '@common';
 import { Button } from '@/components/ui/Button';
 
 interface ProfileInfoProps {
@@ -33,7 +33,9 @@ export const ProfileInfo: React.FC<ProfileInfoProps> = ({ user }) => {
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-gray-400 text-sm">Номер телефону</span>
-          <span className="text-[18px] font-semibold text-brand-navy">{user.phone || 'Не вказано'}</span>
+          <span className="text-[18px] font-semibold text-brand-navy">
+            {user.phone || 'Не вказано'}
+          </span>
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-gray-400 text-sm">ID користувача</span>
@@ -80,7 +82,9 @@ export const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ onLogout, isLogg
 
       <div className="bg-brand-navy rounded-[24px] p-6 shadow-lg flex flex-col gap-4 text-white">
         <h3 className="font-bold border-b border-white/10 pb-3">Drivefy Plus</h3>
-        <p className="text-gray-300 text-sm">Отримуйте спеціальні пропозиції та знижки на оренду авто.</p>
+        <p className="text-gray-300 text-sm">
+          Отримуйте спеціальні пропозиції та знижки на оренду авто.
+        </p>
         <Button className="w-full h-[48px] border-white/20 border text-white bg-transparent hover:bg-white/10">
           Дізнатися більше
         </Button>

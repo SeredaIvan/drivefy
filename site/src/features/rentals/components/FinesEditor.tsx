@@ -87,9 +87,7 @@ export const FinesEditor: React.FC<FinesEditorProps> = ({ rentalId }) => {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="font-bold text-brand-navy">Штрафи</span>
-        {fines.length > 0 && (
-          <Tag color="red">Разом: ${total.toFixed(2)}</Tag>
-        )}
+        {fines.length > 0 && <Tag color="red">Разом: ${total.toFixed(2)}</Tag>}
       </div>
 
       {/* Fine list */}
@@ -100,15 +98,33 @@ export const FinesEditor: React.FC<FinesEditorProps> = ({ rentalId }) => {
       ) : (
         <div className="flex flex-col divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
           {fines.map((fine) => (
-            <div key={fine.id} className="flex items-center justify-between px-4 py-3 bg-white hover:bg-gray-50 transition-colors">
+            <div
+              key={fine.id}
+              className="flex items-center justify-between px-4 py-3 bg-white hover:bg-gray-50 transition-colors"
+            >
               <div className="flex flex-col min-w-0">
                 <span className="text-sm text-brand-navy truncate">{fine.description}</span>
                 <span className="text-xs text-gray-400">${parseFloat(fine.amount).toFixed(2)}</span>
               </div>
               <div className="flex items-center gap-1 shrink-0 ml-2">
-                <Button type="text" size="small" icon={<HistoryOutlined />} onClick={() => setHistoryFineId(fine.id)} />
-                <Button type="text" size="small" icon={<EditOutlined />} onClick={() => startEdit(fine)} />
-                <Popconfirm title="Видалити штраф?" onConfirm={() => onDelete(fine.id)} okText="Так" cancelText="Ні">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<HistoryOutlined />}
+                  onClick={() => setHistoryFineId(fine.id)}
+                />
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => startEdit(fine)}
+                />
+                <Popconfirm
+                  title="Видалити штраф?"
+                  onConfirm={() => onDelete(fine.id)}
+                  okText="Так"
+                  cancelText="Ні"
+                >
                   <Button type="text" size="small" danger icon={<DeleteOutlined />} />
                 </Popconfirm>
               </div>
@@ -150,7 +166,11 @@ export const FinesEditor: React.FC<FinesEditorProps> = ({ rentalId }) => {
         </div>
       </form>
 
-      <FineHistoryDrawer fineId={historyFineId} open={historyFineId != null} onClose={() => setHistoryFineId(null)} />
+      <FineHistoryDrawer
+        fineId={historyFineId}
+        open={historyFineId != null}
+        onClose={() => setHistoryFineId(null)}
+      />
     </div>
   );
 };

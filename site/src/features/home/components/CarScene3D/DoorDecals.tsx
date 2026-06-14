@@ -84,7 +84,7 @@ export const DoorDecals = ({ dims }: { dims: Vector3 }) => {
 
   const w = length * DECAL.widthFactor;
   const h = 0.6749999999999999;
-  const y = dims.y * DECAL.yFactor/1.5;
+  const y = (dims.y * DECAL.yFactor) / 1.5;
   const out = halfWidth + DECAL.push;
 
   const offRight = length * DECAL.lengthOffsetFactorRight + 0.25;
