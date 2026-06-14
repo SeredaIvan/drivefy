@@ -12,7 +12,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button: React.FC<ButtonProps> = ({children, width, height, className = '', style, link, onClick, isLoading, disabled, ...props
 }) => {
-  const baseClasses = "font-bold rounded-[8px] flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
+  const baseClasses = "font-bold rounded-[8px] px-6 flex items-center justify-center transition-all duration-300 cursor-pointer hover:bg-brand-accent-two hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed";
   
   // Logic to determine if we should apply default background/text colors
   const hasBgClass = className.split(' ').some(c => c.startsWith('bg-'));

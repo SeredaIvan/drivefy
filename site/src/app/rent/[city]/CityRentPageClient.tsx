@@ -11,6 +11,7 @@ import { LocationService } from '@/features/locations/services/location.service'
 import { IRentCarCategoryInfo } from "@common";
 import { CategorySelector } from '@/features/rentals/components/CategorySelector';
 import { FloatingFilterButton } from '@/features/rentals/components/FloatingFilterButton';
+import { H1 } from '@/components/ui/H1';
 
 interface Props {
   cityParam: string;
@@ -86,9 +87,9 @@ export default function CityRentPageClient({ cityParam, initialCity, initialCars
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12 pb-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+            <H1 className="text-[32px] md:text-[48px]">
               {pageTitle}
-            </h1>
+            </H1>
             <p className="text-gray-500 text-lg md:text-xl max-w-2xl">
               {initialCategory 
                 ? `Найкращі пропозиції сегменту ${initialCategory.name} у місті ${formattedCityName}. Обирайте надійні авто для комфортних поїздок.`

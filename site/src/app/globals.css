@@ -34,16 +34,13 @@ body {
   color: var(--foreground);
 }
 
-h1 {
-  @apply text-brand-navy font-bold leading-tight;
-}
-
 p {
   @apply text-gray-500 font-medium;
 }
 
 @layer base {
   h1 {
+    @apply text-brand-navy font-bold leading-tight;
     font-size: clamp(2rem, 5vw, 3rem);
   }
 }

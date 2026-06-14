@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { Review } from '../../models/review.model';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsInt, IsOptional, Max, Min } from 'class-validator';
@@ -47,6 +48,25 @@ export class ReviewService {
       include: { all: true },
       order: [['date', 'DESC']],
     });
+  }
+
+  /**
+   * Aggregate rating stats for the homepage. `satisfiedPercent` is the share of
+   * reviews rated 4 or 5 (out of 5) — i.e. the percentage of satisfied clients.
+   */
+  async getAverage(): Promise<{ average: number; satisfiedPercent: number }> {
+    const total = await this.reviewModel.count();
+    if (total === 0) {
+      return { average: 0, satisfiedPercent: 0 };
+    }
+
+    const sum = (await this.reviewModel.sum('rating')) ?? 0;
+    const satisfied = await this.reviewModel.count({ where: { rating: { [Op.gte]: 4 } } });
+
+    return {
+      average: Math.round((sum / total) * 10) / 10,
+      satisfiedPercent: Math.round((satisfied / total) * 100),
+    };
   }
 
   async findOne(id: number): Promise<Review> {

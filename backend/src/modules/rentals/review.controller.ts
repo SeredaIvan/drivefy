@@ -34,6 +34,15 @@ export class ReviewController {
     return this.reviewService.findAll(carId);
   }
 
+  @Get('average')
+  @ApiOperation({
+    summary: 'Get aggregate rating stats',
+    description: 'Returns the average rating and the percentage of satisfied clients (rating ≥ 4).',
+  })
+  getAverage() {
+    return this.reviewService.getAverage();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a review by id' })
   findOne(@Param('id', ParseIntPipe) id: number) {

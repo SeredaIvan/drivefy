@@ -25,6 +25,7 @@ import {
 import dynamic from 'next/dynamic';
 
 import { LikeButton } from '@/components/ui/LikeButton';
+import { H1 } from '@/components/ui/H1';
 
 const CarMap = dynamic(() => import('./CarMap'), { 
   ssr: false,
@@ -48,9 +49,9 @@ export const DesktopCarHeader: React.FC<{ car: ICar }> = ({ car }) => {
   return (
     <div className="flex items-start justify-between">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+        <H1 className="text-[32px] md:text-[48px]">
           {car.carBrand?.name} {car.carModel?.name} {car.year}
-        </h1>
+        </H1>
         <div className="flex items-center gap-4 text-sm md:text-base font-bold">
            <div className="flex items-center gap-1.5 text-brand-navy">
               <StarFilled className="text-yellow-400" /> 4.8 

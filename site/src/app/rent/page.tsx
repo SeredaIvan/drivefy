@@ -8,6 +8,7 @@ import { CarList } from '@/features/rentals/components/CarList';
 
 import { CategorySelector } from '@/features/rentals/components/CategorySelector';
 import { FloatingFilterButton } from '@/features/rentals/components/FloatingFilterButton';
+import { H1 } from '@/components/ui/H1';
 
 export default function GeneralRentPage() {
   const filterTriggerRef = useRef<HTMLDivElement>(null);
@@ -37,9 +38,9 @@ export default function GeneralRentPage() {
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
           <div className="flex flex-col gap-2">
-            <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+            <H1 className="text-[32px] md:text-[48px]">
               Оренда авто
-            </h1>
+            </H1>
             <p className="text-gray-500 text-lg md:text-xl max-w-2xl">
               Знайдіть ідеальний автомобіль для ваших потреб серед сотень пропозицій від найкращих компаній.
             </p>

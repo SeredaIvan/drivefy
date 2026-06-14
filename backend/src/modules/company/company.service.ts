@@ -40,6 +40,11 @@ export class CompanyService {
     return companies;
   }
 
+  /** Total number of partner companies. Used by the homepage stats bar. */
+  async count(): Promise<number> {
+    return this.companyModel.count();
+  }
+
   async findOne(id: number): Promise<Company> {
     const company = await this.companyModel.findByPk(id, {
       include: [
