@@ -32,7 +32,10 @@ export class ReviewController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new review (requires completed rental)' })
-  @ApiResponse({ status: HttpStatus.CREATED, description: 'The review has been successfully created.' })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'The review has been successfully created.',
+  })
   async create(@Body() createDto: CreateReviewDto, @CurrentUser() user: AuthUser) {
     if (createDto.rentalId) {
       const rental = await this.rentalsService.findOne(createDto.rentalId);
@@ -50,7 +53,9 @@ export class ReviewController {
       });
       const completed = await this.rentalsService.findAll(query);
       if (!completed.items.length) {
-        throw new ForbiddenException('You must complete a rental for this car before leaving a review');
+        throw new ForbiddenException(
+          'You must complete a rental for this car before leaving a review',
+        );
       }
     }
 

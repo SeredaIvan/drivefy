@@ -101,7 +101,8 @@ export class RentalsController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get a rental by id',
-    description: 'Returns the rental only if the requester is the client, belongs to the car company, or is an admin.',
+    description:
+      'Returns the rental only if the requester is the client, belongs to the car company, or is an admin.',
   })
   @ApiParam({ name: 'id', description: 'Rental ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'The found rental record.' })
