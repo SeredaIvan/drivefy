@@ -1,24 +1,29 @@
-import {CarStatus, RentalStatus, UserRole} from '@common/enums';
-import {BadRequestException, ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
-import {InjectModel} from '@nestjs/sequelize';
-import {WhereOptions} from 'sequelize';
-import {Rental} from '../../models/rental.model';
-import {User} from '../../models/user.model';
-import {Car} from '../../models/car.model';
-import {CarBrand} from '../../models/car-brand.model';
-import {CarModel} from '../../models/car-model.model';
-import {PickupPoint} from '../../models/pickup-point.model';
-import {City} from '../../models/city.model';
-import {Fine} from '../../models/fine.model';
-import {Payment} from '../../models/payment.model';
-import {Review} from '../../models/review.model';
-import {CreateRentDto} from './dto/create-rent.dto';
-import {UpdateRentDto} from './dto/update-rent.dto';
-import {ReserveRentalDto} from './dto/reserve-rental.dto';
-import {FindRentsQueryDto} from './dto/find-rents-query.dto';
-import {CarsService} from '../fleet/cars.service';
-import {PriceCalculatorService} from '../fleet/price-calculator.service';
-import {AuthUser} from '../../decorators/current-user.decorator';
+import { CarStatus, RentalStatus, UserRole } from '@common/enums';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { WhereOptions } from 'sequelize';
+import { Rental } from '../../models/rental.model';
+import { User } from '../../models/user.model';
+import { Car } from '../../models/car.model';
+import { CarBrand } from '../../models/car-brand.model';
+import { CarModel } from '../../models/car-model.model';
+import { PickupPoint } from '../../models/pickup-point.model';
+import { City } from '../../models/city.model';
+import { Fine } from '../../models/fine.model';
+import { Payment } from '../../models/payment.model';
+import { Review } from '../../models/review.model';
+import { CreateRentDto } from './dto/create-rent.dto';
+import { UpdateRentDto } from './dto/update-rent.dto';
+import { ReserveRentalDto } from './dto/reserve-rental.dto';
+import { FindRentsQueryDto } from './dto/find-rents-query.dto';
+import { CarsService } from '../fleet/cars.service';
+import { PriceCalculatorService } from '../fleet/price-calculator.service';
+import { AuthUser } from '../../decorators/current-user.decorator';
 import * as QRCode from 'qrcode';
 
 @Injectable()
