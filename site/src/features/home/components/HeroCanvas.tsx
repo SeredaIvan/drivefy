@@ -42,7 +42,10 @@ export const HeroCanvas = () => {
   if (!isDesktop) return null;
 
   return (
-    <div className="absolute inset-y-0 right-0 w-full lg:w-[55%] z-0 pointer-events-none" aria-hidden>
+    <div
+      className="absolute inset-y-0 right-0 w-full lg:w-[55%] z-0 pointer-events-none"
+      aria-hidden
+    >
       <CarScene3D />
     </div>
   );

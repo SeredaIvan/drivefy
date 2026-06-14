@@ -12,18 +12,18 @@ import { H1 } from '@/components/ui/H1';
 
 export default function GeneralRentPage() {
   const filterTriggerRef = useRef<HTMLDivElement>(null);
-  const { 
-    filters, 
-    updateFilter, 
-    toggleArrayFilter, 
-    clearFilters, 
-    isMobileFiltersOpen, 
-    toggleMobileFilters 
-  } = useCarFilters();
-  
-  const { state, referenceData } = useCarsListLogic({ 
+  const {
     filters,
-    popularSort: filters.popularSort
+    updateFilter,
+    toggleArrayFilter,
+    clearFilters,
+    isMobileFiltersOpen,
+    toggleMobileFilters,
+  } = useCarFilters();
+
+  const { state, referenceData } = useCarsListLogic({
+    filters,
+    popularSort: filters.popularSort,
   });
 
   const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
@@ -38,17 +38,16 @@ export default function GeneralRentPage() {
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
           <div className="flex flex-col gap-2">
-            <H1 className="text-[32px] md:text-[48px]">
-              Оренда авто
-            </H1>
+            <H1 className="text-[32px] md:text-[48px]">Оренда авто</H1>
             <p className="text-gray-500 text-lg md:text-xl max-w-2xl">
-              Знайдіть ідеальний автомобіль для ваших потреб серед сотень пропозицій від найкращих компаній.
+              Знайдіть ідеальний автомобіль для ваших потреб серед сотень пропозицій від найкращих
+              компаній.
             </p>
           </div>
 
           {/* Desktop Category Cards */}
           <div className="mt-10 hidden lg:block">
-            <CategorySelector 
+            <CategorySelector
               onFilterChange={(min, max) => {
                 updateFilter('minPrice', min);
                 updateFilter('maxPrice', max);
@@ -62,7 +61,7 @@ export default function GeneralRentPage() {
       <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8">
         {/* Mobile Category Select - At the very top */}
         <div className="lg:hidden mb-6">
-          <CategorySelector 
+          <CategorySelector
             onFilterChange={(min, max) => {
               updateFilter('minPrice', min);
               updateFilter('maxPrice', max);
@@ -71,26 +70,38 @@ export default function GeneralRentPage() {
         </div>
 
         <div className="flex flex-col lg:flex-row gap-8 items-start relative">
-          
           {/* Sentinel for floating button visibility */}
-          <div ref={filterTriggerRef} className="absolute top-0 left-0 w-full h-10 pointer-events-none -z-10" />
+          <div
+            ref={filterTriggerRef}
+            className="absolute top-0 left-0 w-full h-10 pointer-events-none -z-10"
+          />
 
           {/* Filters Sidebar */}
           <aside className="w-full lg:w-[320px] lg:shrink-0">
             {/* Mobile Filter Toggle Button */}
             <div className="lg:hidden mb-6">
-              <button 
+              <button
                 onClick={toggleMobileFilters}
                 className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 p-4 rounded-2xl shadow-sm text-brand-navy font-bold hover:bg-gray-50 transition-colors"
               >
-                <svg className="w-5 h-5 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                <svg
+                  className="w-5 h-5 text-brand-accent"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                  />
                 </svg>
                 Фільтри та сортування
               </button>
             </div>
 
-            <CarFiltersPanel 
+            <CarFiltersPanel
               filters={filters}
               updateFilter={updateFilter}
               toggleArrayFilter={toggleArrayFilter}
@@ -104,18 +115,13 @@ export default function GeneralRentPage() {
 
           {/* Cars Content */}
           <main className="flex-1 w-full min-w-0">
-            <CarList 
-              cars={state.cars} 
-              total={state.total} 
-              isLoading={state.isLoading} 
-            />
+            <CarList cars={state.cars} total={state.total} isLoading={state.isLoading} />
           </main>
-
         </div>
       </div>
 
       {/* Floating Filter Button (Shows when main trigger is out of view) */}
-      <FloatingFilterButton 
+      <FloatingFilterButton
         onClick={toggleMobileFilters}
         activeFiltersCount={activeFiltersCount}
         triggerRef={filterTriggerRef}

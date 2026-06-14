@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { useLoginMutation } from '../api/auth.api';
 import { setCredentials } from '@/store/auth.slice';
-import { ILoginRequest, formatApiError } from "@common";
+import { ILoginRequest, formatApiError } from '@common';
 
 export const useLoginLogic = () => {
   const router = useRouter();
@@ -15,9 +15,11 @@ export const useLoginLogic = () => {
       const response = await login(values).unwrap();
 
       if (response.data) {
-        dispatch(setCredentials({
-          user: response.data.user,
-        }));
+        dispatch(
+          setCredentials({
+            user: response.data.user,
+          }),
+        );
 
         message.success('Вхід успішний!');
         router.push('/');

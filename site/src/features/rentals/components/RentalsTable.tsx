@@ -1,11 +1,11 @@
 import React from 'react';
 import { Space, Button, Tag } from 'antd';
 import { EyeOutlined } from '@ant-design/icons';
-import { IRental, RentalStatus } from "@common";
+import { IRental, RentalStatus } from '@common';
 import { RentalService } from '../services/rental.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from "@common";
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { getSortOrder } from '@common';
+import { DEFAULT_PAGE_SIZE } from '@common';
 import dayjs from 'dayjs';
 import type { ColumnsType } from 'antd/es/table/interface';
 
@@ -61,7 +61,8 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <span className="text-sm">
-            {dayjs(record.start_date).format('DD.MM.YY')} - {dayjs(record.end_date).format('DD.MM.YY')}
+            {dayjs(record.start_date).format('DD.MM.YY')} -{' '}
+            {dayjs(record.end_date).format('DD.MM.YY')}
           </span>
           <span className="text-xs text-gray-500">
             {RentalService.getDurationSummary(record.start_date, record.end_date)}
@@ -74,9 +75,7 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       dataIndex: 'total_amount',
       key: 'total_amount',
       render: (amount) => (
-        <span className="font-semibold text-brand-navy">
-          ${parseFloat(amount).toFixed(2)}
-        </span>
+        <span className="font-semibold text-brand-navy">${parseFloat(amount).toFixed(2)}</span>
       ),
     },
     {
@@ -92,20 +91,16 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       title: 'Дії',
       key: 'actions',
       render: (_: unknown, record: IRental) => (
-        <Button 
-          type="text" 
-          icon={<EyeOutlined />} 
-          onClick={() => onViewDetails(record)} 
-        />
+        <Button type="text" icon={<EyeOutlined />} onClick={() => onViewDetails(record)} />
       ),
     },
   ];
 
   return (
-    <BaseTable 
-      columns={columns} 
-      dataSource={data} 
-      rowKey="id" 
+    <BaseTable
+      columns={columns}
+      dataSource={data}
+      rowKey="id"
       onChange={onChange}
       total={total}
       currentPage={Number(searchParams.page) || 1}

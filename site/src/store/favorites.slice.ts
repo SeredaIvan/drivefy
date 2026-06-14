@@ -42,7 +42,9 @@ const favoritesSlice = createSlice({
       // When rehydration happens, we mark it as done
       // and ensure items is an array
       if (action.key === 'root' && action.payload?.favorites) {
-        state.items = Array.isArray(action.payload.favorites.items) ? action.payload.favorites.items : [];
+        state.items = Array.isArray(action.payload.favorites.items)
+          ? action.payload.favorites.items
+          : [];
       }
       state.isRehydrated = true;
     });

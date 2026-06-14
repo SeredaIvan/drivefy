@@ -8,13 +8,9 @@ import { ConfigProvider, App, Drawer } from 'antd';
 import { MenuOutlined } from '@ant-design/icons';
 
 import { WorkspaceSidebar } from '@/components/workspace/WorkspaceSidebar';
-import { ROLES } from "@common";
+import { ROLES } from '@common';
 
-export default function WorkspaceLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   /**
@@ -25,31 +21,33 @@ export default function WorkspaceLayout({
   return (
     <RoleGuard allowedRoles={[...ROLES.STAFF]} redirectTo="/">
       <AntdRegistry>
-        <ConfigProvider theme={{
-          token: {
-            colorPrimary: '#F97316', // brand-accent
-            colorSuccess: '#10B981',
-            colorWarning: '#F59E0B', // brand-accent-two
-            colorError: '#EF4444',   // brand-warn
-            borderRadius: 12,
-            fontFamily: 'inherit',
-          },
-          components: {
-            Button: {
-              borderRadius: 8,
-              fontWeight: 600,
-            },
-            Card: {
+        <ConfigProvider
+          theme={{
+            token: {
+              colorPrimary: '#F97316', // brand-accent
+              colorSuccess: '#10B981',
+              colorWarning: '#F59E0B', // brand-accent-two
+              colorError: '#EF4444', // brand-warn
               borderRadius: 12,
+              fontFamily: 'inherit',
             },
-            Table: {
-              borderRadius: 12,
+            components: {
+              Button: {
+                borderRadius: 8,
+                fontWeight: 600,
+              },
+              Card: {
+                borderRadius: 12,
+              },
+              Table: {
+                borderRadius: 12,
+              },
+              Modal: {
+                borderRadiusLG: 20,
+              },
             },
-            Modal: {
-              borderRadiusLG: 20,
-            }
-          }
-        }}>
+          }}
+        >
           <App>
             <div className="h-screen bg-brand-light-gray flex overflow-hidden">
               {/* Desktop sidebar — unchanged appearance at lg+ */}
@@ -62,7 +60,7 @@ export default function WorkspaceLayout({
                 placement="left"
                 open={mobileNavOpen}
                 onClose={() => setMobileNavOpen(false)}
-                width={288}
+                size={288}
                 closable={false}
                 styles={{ body: { padding: 0, background: '#0B1B3F' } }}
                 className="lg:hidden"
@@ -84,13 +82,17 @@ export default function WorkspaceLayout({
                   >
                     <MenuOutlined />
                   </button>
-                  <Image src="/logo_accent.svg" alt="Drivefy" width={32} height={20} style={{ height: 'auto' }} />
+                  <Image
+                    src="/logo_accent.svg"
+                    alt="Drivefy"
+                    width={32}
+                    height={20}
+                    style={{ height: 'auto' }}
+                  />
                   <span className="font-bold tracking-tight">Workspace</span>
                 </div>
 
-                <div className="p-4 lg:p-8 max-w-[1600px] mx-auto">
-                  {children}
-                </div>
+                <div className="p-4 lg:p-8 max-w-[1600px] mx-auto">{children}</div>
               </main>
             </div>
           </App>

@@ -1,17 +1,19 @@
 import React from 'react';
-import { Space, Button, Popconfirm, Tag, Tooltip } from 'antd';
-import { 
-  EditOutlined, 
-  DeleteOutlined, 
+import { Space, Button, Popconfirm, Tag, Tooltip, Dropdown } from 'antd';
+import {
+  EditOutlined,
+  DeleteOutlined,
   CarOutlined,
   SafetyCertificateOutlined,
   EyeOutlined,
+  DollarOutlined,
+  ToolOutlined,
 } from '@ant-design/icons';
-import { ICar, CarStatus } from "@common";
+import { ICar, CarStatus, ExpenseCategory } from '@common';
 import { CarService } from '../services/car.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from "@common";
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { getSortOrder } from '@common';
+import { DEFAULT_PAGE_SIZE } from '@common';
 import type { ColumnsType } from 'antd/es/table/interface';
 
 interface FleetTableProps {
@@ -23,6 +25,7 @@ interface FleetTableProps {
   onDelete: (id: string) => void;
   onInsuranceEdit: (car: ICar) => void;
   onDetails: (car: ICar) => void;
+  onAddExpense: (car: ICar, category: ExpenseCategory) => void;
   onChange: (pagination: any, filters: any, sorter: any) => void;
 }
 
@@ -35,6 +38,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
   onDelete,
   onInsuranceEdit,
   onDetails,
+  onAddExpense,
   onChange,
 }) => {
   const columns: ColumnsType<ICar> = [
@@ -63,7 +67,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
       title: 'Пробіг',
       dataIndex: 'mileage',
       key: 'mileage',
-      render: (m) => m ? `${m.toLocaleString()} км` : '0 км',
+      render: (m) => (m ? `${m.toLocaleString()} км` : '0 км'),
       sorter: (a, b) => (a.mileage || 0) - (b.mileage || 0),
     },
     {
@@ -84,17 +88,15 @@ export const FleetTable: React.FC<FleetTableProps> = ({
       key: 'dailyPrice',
       sorter: true,
       sortOrder: getSortOrder(searchParams.sortBy as string, 'dailyPrice', searchParams.sortOrder),
-      render: (price) => `$${parseFloat(price).toFixed(0)}`
+      render: (price) => `$${parseFloat(price).toFixed(0)}`,
     },
     {
       title: 'Статус',
       dataIndex: 'status',
       key: 'status',
       render: (status: CarStatus) => (
-        <Tag color={CarService.getStatusColor(status)}>
-          {status.toUpperCase()}
-        </Tag>
-      )
+        <Tag color={CarService.getStatusColor(status)}>{status.toUpperCase()}</Tag>
+      ),
     },
     {
       title: 'Локація',
@@ -104,11 +106,9 @@ export const FleetTable: React.FC<FleetTableProps> = ({
           <span className="font-medium text-brand-navy">
             {record.pickupPoint?.city?.name || '—'}
           </span>
-          <span className="text-xs text-gray-400">
-            {record.pickupPoint?.address || '—'}
-          </span>
+          <span className="text-xs text-gray-400">{record.pickupPoint?.address || '—'}</span>
         </div>
-      )
+      ),
     },
     {
       title: 'Дії',
@@ -120,9 +120,9 @@ export const FleetTable: React.FC<FleetTableProps> = ({
           <div className="flex flex-col gap-2 p-1">
             <span className="text-xs font-medium">{insStatus.text}</span>
             {insStatus.actionRequired && (
-              <Button 
-                type="primary" 
-                size="small" 
+              <Button
+                type="primary"
+                size="small"
                 className="text-[10px] h-6 bg-brand-accent border-none hover:bg-brand-accent-two"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -138,25 +138,42 @@ export const FleetTable: React.FC<FleetTableProps> = ({
         return (
           <Space size="middle">
             <Tooltip title={tooltipTitle} color={insStatus.actionRequired ? '#0F1115' : undefined}>
-              <div 
+              <div
                 className={`flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95 ${insStatus.actionRequired ? 'animate-pulse' : ''}`}
-                style={{ 
-                  backgroundColor: insStatus.color, 
-                  width: '32px', 
-                  height: '32px', 
+                style={{
+                  backgroundColor: insStatus.color,
+                  width: '32px',
+                  height: '32px',
                   borderRadius: '10px',
-                  boxShadow: insStatus.actionRequired 
-                    ? '0 0 12px rgba(239, 68, 68, 0.4)' 
-                    : '0 2px 4px rgba(0,0,0,0.1)'
+                  boxShadow: insStatus.actionRequired
+                    ? '0 0 12px rgba(239, 68, 68, 0.4)'
+                    : '0 2px 4px rgba(0,0,0,0.1)',
                 }}
                 onClick={() => onInsuranceEdit(record)}
               >
-                <SafetyCertificateOutlined 
-                  style={{ color: '#fff', fontSize: '18px' }} 
-                />
+                <SafetyCertificateOutlined style={{ color: '#fff', fontSize: '18px' }} />
               </div>
             </Tooltip>
             <Button type="text" icon={<EyeOutlined />} onClick={() => onDetails(record)} />
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  { key: 'maintenance', icon: <ToolOutlined />, label: 'Витрата за ТО' },
+                  {
+                    key: 'insurance',
+                    icon: <SafetyCertificateOutlined />,
+                    label: 'Витрата за страхування',
+                  },
+                  { key: 'other', icon: <CarOutlined />, label: 'Витрата за авто' },
+                ],
+                onClick: ({ key }) => onAddExpense(record, key as ExpenseCategory),
+              }}
+            >
+              <Tooltip title="Додати витрату">
+                <Button type="text" icon={<DollarOutlined />} />
+              </Tooltip>
+            </Dropdown>
             {isOwner && (
               <>
                 <Button type="text" icon={<EditOutlined />} onClick={() => onEdit(record)} />
@@ -177,10 +194,10 @@ export const FleetTable: React.FC<FleetTableProps> = ({
   ];
 
   return (
-    <BaseTable 
-      columns={columns} 
-      dataSource={data} 
-      rowKey="id" 
+    <BaseTable
+      columns={columns}
+      dataSource={data}
+      rowKey="id"
       onChange={onChange}
       total={total}
       currentPage={Number(searchParams.page) || 1}

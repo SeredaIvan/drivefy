@@ -1,102 +1,27 @@
 [
-  [
-    "Автономна Республіка Крим",
-    "Avtonomna Respublika Krym"
-  ],
-  [
-    "Вінницька область",
-    "Vinnytska Oblast"
-  ],
-  [
-    "Волинська область",
-    "Volynska Oblast"
-  ],
-  [
-    "Дніпропетровська область",
-    "Dnipropetrovska Oblast"
-  ],
-  [
-    "Донецька область",
-    "Donetska Oblast"
-  ],
-  [
-    "Житомирська область",
-    "Zhytomyrska Oblast"
-  ],
-  [
-    "Закарпатська область",
-    "Zakarpatska Oblast"
-  ],
-  [
-    "Запорізька область",
-    "Zaporizka Oblast"
-  ],
-  [
-    "Івано-Франківська область",
-    "Ivano-Frankivska Oblast"
-  ],
-  [
-    "Київська область",
-    "Kyivska Oblast"
-  ],
-  [
-    "Кіровоградська область",
-    "Kirovohradska Oblast"
-  ],
-  [
-    "Луганська область",
-    "Luhanska Oblast"
-  ],
-  [
-    "Львівська область",
-    "Lvivska Oblast"
-  ],
-  [
-    "Миколаївська область",
-    "Mykolaivska Oblast"
-  ],
-  [
-    "Одеська область",
-    "Odeska Oblast"
-  ],
-  [
-    "Полтавська область",
-    "Poltavska Oblast"
-  ],
-  [
-    "Рівненська область",
-    "Rivnenska Oblast"
-  ],
-  [
-    "Сумська область",
-    "Sumska Oblast"
-  ],
-  [
-    "Тернопільська область",
-    "Ternopilska Oblast"
-  ],
-  [
-    "Харківська область",
-    "Kharkivska Oblast"
-  ],
-  [
-    "Херсонська область",
-    "Khersonska Oblast"
-  ],
-  [
-    "Хмельницька область",
-    "Khmelnytska Oblast"
-  ],
-  [
-    "Черкаська область",
-    "Cherkaska Oblast"
-  ],
-  [
-    "Чернігівська область",
-    "Chernihivska Oblast"
-  ],
-  [
-    "Чернівецька область",
-    "Chernivetska Oblast"
-  ]
+  ["Автономна Республіка Крим", "Avtonomna Respublika Krym"],
+  ["Вінницька область", "Vinnytska Oblast"],
+  ["Волинська область", "Volynska Oblast"],
+  ["Дніпропетровська область", "Dnipropetrovska Oblast"],
+  ["Донецька область", "Donetska Oblast"],
+  ["Житомирська область", "Zhytomyrska Oblast"],
+  ["Закарпатська область", "Zakarpatska Oblast"],
+  ["Запорізька область", "Zaporizka Oblast"],
+  ["Івано-Франківська область", "Ivano-Frankivska Oblast"],
+  ["Київська область", "Kyivska Oblast"],
+  ["Кіровоградська область", "Kirovohradska Oblast"],
+  ["Луганська область", "Luhanska Oblast"],
+  ["Львівська область", "Lvivska Oblast"],
+  ["Миколаївська область", "Mykolaivska Oblast"],
+  ["Одеська область", "Odeska Oblast"],
+  ["Полтавська область", "Poltavska Oblast"],
+  ["Рівненська область", "Rivnenska Oblast"],
+  ["Сумська область", "Sumska Oblast"],
+  ["Тернопільська область", "Ternopilska Oblast"],
+  ["Харківська область", "Kharkivska Oblast"],
+  ["Херсонська область", "Khersonska Oblast"],
+  ["Хмельницька область", "Khmelnytska Oblast"],
+  ["Черкаська область", "Cherkaska Oblast"],
+  ["Чернігівська область", "Chernihivska Oblast"],
+  ["Чернівецька область", "Chernivetska Oblast"]
 ]

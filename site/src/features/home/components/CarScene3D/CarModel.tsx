@@ -53,7 +53,9 @@ export const CarModel = ({
       mesh.castShadow = true;
       const ctx = contextName(mesh);
       const repaint = (m: { name?: string }) => buildMaterial(ctx, m?.name ?? '');
-      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(repaint) : repaint(mesh.material);
+      mesh.material = Array.isArray(mesh.material)
+        ? mesh.material.map(repaint)
+        : repaint(mesh.material);
     });
 
     const box = new Box3().setFromObject(clone);

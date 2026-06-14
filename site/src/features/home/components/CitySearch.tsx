@@ -58,11 +58,7 @@ export const CitySearch = () => {
         />
       </div>
 
-      <Button
-        onClick={handleSearch}
-        height="52px"
-        className="md:w-[220px] text-[16px] font-bold"
-      >
+      <Button onClick={handleSearch} height="52px" className="md:w-[220px] text-[16px] font-bold">
         Знайти авто
       </Button>
     </div>

@@ -5,12 +5,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useGetMeQuery } from '@/services/features/auth.api';
 import { useSyncFavoritesMutation } from '@/services/features/favorites.api';
 import { setCredentials, logout, selectIsAuthenticated, setInitialized } from '@/store/auth.slice';
-import { setFavorites, selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
+import {
+  setFavorites,
+  selectFavoritesItems,
+  selectIsFavoritesRehydrated,
+} from '@/store/favorites.slice';
 
-export const AuthInitializer = ({ 
+export const AuthInitializer = ({
   children,
-  initialHasToken = false
-}: { 
+  initialHasToken = false,
+}: {
   children: React.ReactNode;
   initialHasToken?: boolean;
 }) => {
@@ -20,7 +24,7 @@ export const AuthInitializer = ({
   const isFavoritesRehydrated = useSelector(selectIsFavoritesRehydrated);
   const hasSynced = useRef(false);
   const [mounted, setMounted] = useState(false);
-  
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -57,7 +61,7 @@ export const AuthInitializer = ({
           .unwrap()
           .then((response: any) => {
             // Handle both raw array and wrapped object { items: [], total: ... }
-            const mergedFavorites = Array.isArray(response) ? response : (response?.items || []);
+            const mergedFavorites = Array.isArray(response) ? response : response?.items || [];
             dispatch(setFavorites(mergedFavorites));
           })
           .catch((err) => {
@@ -74,7 +78,17 @@ export const AuthInitializer = ({
         dispatch(setInitialized());
       }
     }
-  }, [userResponse, isError, dispatch, isAuthenticated, syncFavorites, localFavorites, mounted, isFavoritesRehydrated, initialHasToken]);
+  }, [
+    userResponse,
+    isError,
+    dispatch,
+    isAuthenticated,
+    syncFavorites,
+    localFavorites,
+    mounted,
+    isFavoritesRehydrated,
+    initialHasToken,
+  ]);
 
   return <>{children}</>;
 };

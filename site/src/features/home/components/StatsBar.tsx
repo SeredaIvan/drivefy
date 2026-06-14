@@ -44,7 +44,12 @@ interface StatsBarProps {
   satisfiedPercent: number;
 }
 
-export const StatsBar = ({ carsCount, citiesCount, companiesCount, satisfiedPercent }: StatsBarProps) => {
+export const StatsBar = ({
+  carsCount,
+  citiesCount,
+  companiesCount,
+  satisfiedPercent,
+}: StatsBarProps) => {
   const { ref, inView } = useInView(0.4);
 
   const stats = [
@@ -55,7 +60,11 @@ export const StatsBar = ({ carsCount, citiesCount, companiesCount, satisfiedPerc
   ];
 
   return (
-    <section ref={ref} className="py-16 bg-brand-navy overflow-x-hidden" aria-label="Статистика Drivefy">
+    <section
+      ref={ref}
+      className="py-16 bg-brand-navy overflow-x-hidden"
+      aria-label="Статистика Drivefy"
+    >
       <div className="container mx-auto px-6 max-w-[1440px]">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
           {stats.map((stat) => (

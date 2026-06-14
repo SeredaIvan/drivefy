@@ -24,17 +24,17 @@ interface CarMapProps {
 
 export default function CarMap({ location, pointName }: CarMapProps) {
   const position = useMemo(() => {
-    const parts = location?.split(',').map(p => parseFloat(p.trim()));
-    return (parts?.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) 
-      ? [parts[0], parts[1]] as [number, number]
-      : [50.4501, 30.5234] as [number, number];
+    const parts = location?.split(',').map((p) => parseFloat(p.trim()));
+    return parts?.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])
+      ? ([parts[0], parts[1]] as [number, number])
+      : ([50.4501, 30.5234] as [number, number]);
   }, [location]);
 
   return (
     <div className="h-full w-full relative z-0">
-      <MapContainer 
-        center={position} 
-        zoom={14} 
+      <MapContainer
+        center={position}
+        zoom={14}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={false}
       >

@@ -5,7 +5,7 @@ import { Upload, message, Button } from 'antd';
 import { UploadOutlined, DeleteOutlined } from '@ant-design/icons';
 import Image from 'next/image';
 import { useUploadFilesMutation } from '@/services/files.api';
-import { formatApiError } from "@common";
+import { formatApiError } from '@common';
 import { getFullImageUrl } from '@/common/utils/image.utils';
 import type { UploadProps } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
@@ -20,7 +20,7 @@ interface ImageUploadProps {
 export const ImageUpload: React.FC<ImageUploadProps> = ({ entity, value, onChange, className }) => {
   const [uploadFiles, { isLoading }] = useUploadFilesMutation();
   const [fileList, setFileList] = useState<UploadFile[]>(
-    value ? [{ uid: '-1', name: 'image.webp', status: 'done', url: getFullImageUrl(value) }] : []
+    value ? [{ uid: '-1', name: 'image.webp', status: 'done', url: getFullImageUrl(value) }] : [],
   );
 
   const customRequest: UploadProps['customRequest'] = async ({ file, onSuccess, onError }) => {
@@ -36,8 +36,10 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({ entity, value, onChang
         if (onChange) {
           onChange(uploadedPath); // Return relative path to backend
         }
-        setFileList([{ uid: (file as File).name, name: (file as File).name, status: 'done', url: uploadedUrl }]);
-        onSuccess?.("ok");
+        setFileList([
+          { uid: (file as File).name, name: (file as File).name, status: 'done', url: uploadedUrl },
+        ]);
+        onSuccess?.('ok');
         message.success('Зображення успішно завантажено');
       }
     } catch (error) {
@@ -59,30 +61,15 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({ entity, value, onChang
     <div className={`flex flex-col gap-2 ${className || ''}`}>
       {currentUrl ? (
         <div className="relative w-full h-48 border rounded-lg overflow-hidden group">
-          <Image
-            src={currentUrl}
-            alt="Preview"
-            fill
-            className="object-cover"
-          />
+          <Image src={currentUrl} alt="Preview" fill className="object-cover" />
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <Button
-              type="primary"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={handleRemove}
-            >
+            <Button type="primary" danger icon={<DeleteOutlined />} onClick={handleRemove}>
               Видалити
             </Button>
           </div>
         </div>
       ) : (
-        <Upload
-          customRequest={customRequest}
-          showUploadList={false}
-          accept="image/*"
-          maxCount={1}
-        >
+        <Upload customRequest={customRequest} showUploadList={false} accept="image/*" maxCount={1}>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-brand-accent transition-colors">
             <UploadOutlined className="text-2xl text-gray-400" />
             <span className="text-gray-500">Натисніть або перетягніть фото</span>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Space, Input, Select } from 'antd';
 import { useSelector } from 'react-redux';
-import { RentalStatus } from "@common";
+import { RentalStatus } from '@common';
 import { selectCurrentUser } from '@/store/auth.slice';
 import { useGetFleetQuery } from '@/features/fleet/api/cars.api';
 import { RentalService } from '../services/rental.service';

@@ -1,5 +1,5 @@
 import { fetchWithAuth } from './base';
-import { ICollectionResponse } from "@common";
+import { ICollectionResponse } from '@common';
 
 export interface IReview {
   id: number;
@@ -18,6 +18,6 @@ export async function getReviewsByCarId(carId: string) {
     revalidate: 60,
     tags: [`reviews-car-${carId}`],
   });
-  
+
   return data?.items || [];
 }

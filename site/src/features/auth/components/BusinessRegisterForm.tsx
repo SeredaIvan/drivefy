@@ -28,7 +28,7 @@ export const BusinessRegisterForm: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -59,7 +59,7 @@ export const BusinessRegisterForm: React.FC = () => {
           address: formData.companyAddress,
           email: formData.companyEmail,
           phone: formData.companyPhone,
-        }
+        },
       });
     }
   };
@@ -71,8 +71,8 @@ export const BusinessRegisterForm: React.FC = () => {
           {isAuthenticated ? 'Створити компанію' : 'Реєстрація партнера'}
         </h1>
         <p className="text-gray-500 text-center">
-          {isAuthenticated 
-            ? 'Заповніть дані вашої компанії, щоб почати роботу' 
+          {isAuthenticated
+            ? 'Заповніть дані вашої компанії, щоб почати роботу'
             : 'Створіть акаунт власника та зареєструйте свою компанію'}
         </p>
       </div>
@@ -80,8 +80,10 @@ export const BusinessRegisterForm: React.FC = () => {
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {!isAuthenticated && (
           <>
-            <h3 className="text-lg font-bold text-brand-navy border-b pb-2">Особисті дані власника</h3>
-            
+            <h3 className="text-lg font-bold text-brand-navy border-b pb-2">
+              Особисті дані власника
+            </h3>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
                 label="Ім'я"
@@ -191,8 +193,8 @@ export const BusinessRegisterForm: React.FC = () => {
           </div>
         )}
 
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           isLoading={isLoading}
           className="w-full h-[56px] text-[18px] font-bold mt-4"
         >
@@ -204,10 +206,7 @@ export const BusinessRegisterForm: React.FC = () => {
         <div className="mt-8 pt-6 border-t border-gray-100 text-center">
           <p className="text-gray-500">
             Вже маєте акаунт?{' '}
-            <Link 
-              href="/login" 
-              className="text-brand-accent font-bold hover:underline"
-            >
+            <Link href="/login" className="text-brand-accent font-bold hover:underline">
               Увійти
             </Link>
           </p>

@@ -12,7 +12,12 @@ export const UnsuccessContent: React.FC = () => {
     <div className="bg-white rounded-[28px] p-8 shadow-xl border border-gray-100 flex flex-col items-center gap-6 max-w-md w-full text-center">
       <div className="w-16 h-16 rounded-full bg-red-50 text-red-500 flex items-center justify-center">
         <svg className="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
         </svg>
       </div>
 

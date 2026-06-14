@@ -32,7 +32,9 @@ export const AnimatedBlock: React.FC<AnimatedBlockProps> = ({
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out will-change-transform ${
-        inView ? 'opacity-100 translate-x-0 translate-y-0 scale-100' : `opacity-0 ${hiddenTransforms[direction]}`
+        inView
+          ? 'opacity-100 translate-x-0 translate-y-0 scale-100'
+          : `opacity-0 ${hiddenTransforms[direction]}`
       } ${className}`}
     >
       {children}

@@ -3,9 +3,9 @@ import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
-import { 
-  useCreateCarMutation, 
-  useUpdateCarMutation, 
+import {
+  useCreateCarMutation,
+  useUpdateCarMutation,
   useDeleteCarMutation,
   useGetCarBrandsQuery,
   useGetCarModelsQuery,
@@ -15,12 +15,15 @@ import {
   useCreateMaintenanceRecordMutation,
   useUploadCarImagesMutation,
 } from '../api/cars.api';
-import { useGetCompanyPickupPointsQuery, useGetCitiesQuery } from '@/services/features/pickup-points.api';
+import {
+  useGetCompanyPickupPointsQuery,
+  useGetCitiesQuery,
+} from '@/services/features/pickup-points.api';
 import { CarService } from '../services/car.service';
-import { ICar, CarStatus } from "@common";
-import { formatApiError } from "@common";
+import { ICar, CarStatus } from '@common';
+import { formatApiError } from '@common';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from "@common";
+import { WorkspaceEntityType } from '@common';
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -36,13 +39,14 @@ export const useCarsLogic = () => {
   const [createCar, { isLoading: isCreating }] = useCreateCarMutation();
   const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
   const [deleteCar] = useDeleteCarMutation();
-  const [createMaintenance, { isLoading: isCreatingMaintenance }] = useCreateMaintenanceRecordMutation();
+  const [createMaintenance, { isLoading: isCreatingMaintenance }] =
+    useCreateMaintenanceRecordMutation();
   const [uploadCarImages, { isLoading: isUploadingImages }] = useUploadCarImagesMutation();
 
   // Reference data queries
   const { data: brandsData } = useGetCarBrandsQuery();
   const brands = brandsData?.items || [];
-  
+
   const { data: typesData } = useGetCarTypesQuery();
   const types = typesData?.items || [];
 
@@ -51,7 +55,7 @@ export const useCarsLogic = () => {
 
   const { data: transmissionsData } = useGetTransmissionTypesQuery();
   const transmissions = transmissionsData?.items || [];
-  
+
   const { data: pickupPointsData } = useGetCompanyPickupPointsQuery({ limit: 100 });
   const pickupPoints = pickupPointsData?.items || [];
 
@@ -67,10 +71,10 @@ export const useCarsLogic = () => {
   const [form] = Form.useForm();
   const [insuranceForm] = Form.useForm();
   const [maintenanceForm] = Form.useForm();
-  
+
   const selectedBrandId = Form.useWatch('brandId', form);
   const selectedStatus = Form.useWatch('status', form);
-  
+
   const { data: modelsData } = useGetCarModelsQuery(selectedBrandId, { skip: !selectedBrandId });
   const models = modelsData?.items || [];
 
@@ -87,7 +91,7 @@ export const useCarsLogic = () => {
         newParams.delete(key);
       } else if (Array.isArray(value)) {
         newParams.delete(key);
-        value.forEach(v => {
+        value.forEach((v) => {
           if (v !== undefined && v !== '') {
             newParams.append(key, v.toString());
           }
@@ -100,16 +104,20 @@ export const useCarsLogic = () => {
   };
 
   const handleTableChange = (
-    pagination: TablePaginationConfig, 
-    _filters: any, 
-    sorter: SorterResult<ICar> | SorterResult<ICar>[]
+    pagination: TablePaginationConfig,
+    _filters: any,
+    sorter: SorterResult<ICar> | SorterResult<ICar>[],
   ) => {
     const s = Array.isArray(sorter) ? sorter[0] : sorter;
-    
+
     updateUrl({
       page: pagination.current,
       limit: pagination.pageSize,
-      sortBy: s.order ? (Array.isArray(s.field) ? s.field.join('.') : (s.field as string)) : undefined,
+      sortBy: s.order
+        ? Array.isArray(s.field)
+          ? s.field.join('.')
+          : (s.field as string)
+        : undefined,
       sortOrder: s.order === 'ascend' ? 'ASC' : s.order === 'descend' ? 'DESC' : undefined,
     });
   };
@@ -167,7 +175,7 @@ export const useCarsLogic = () => {
   const onFinish = async (values: any) => {
     try {
       const payload = CarService.formatCarPayload(values, user?.companyId);
-      
+
       if (editingCar) {
         await updateCar({ id: editingCar.id, body: payload }).unwrap();
         message.success('Авто оновлено');
@@ -205,7 +213,7 @@ export const useCarsLogic = () => {
         message.error('Оберіть дати ТО');
         return;
       }
-      
+
       await createMaintenance({
         carId: editingCar.id,
         dateStart: start.toISOString(),
@@ -213,7 +221,7 @@ export const useCarsLogic = () => {
         description: values.description,
         cost: values.cost.toString(),
       }).unwrap();
-      
+
       message.success('Запис ТО успішно створено');
       handleCancel();
       await triggerRevalidation();
@@ -279,6 +287,6 @@ export const useCarsLogic = () => {
       handleFilterChange,
       handleTableChange,
       uploadCarImages,
-    }
+    },
   };
 };

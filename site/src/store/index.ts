@@ -1,13 +1,13 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
-import { 
-  persistStore, 
+import {
+  persistStore,
   persistReducer,
   FLUSH,
   REHYDRATE,
   PAUSE,
   PERSIST,
   PURGE,
-  REGISTER, 
+  REGISTER,
 } from 'redux-persist';
 import storage from 'redux-persist/lib/storage'; // defaults to localStorage for web
 import { api } from '../services/api';
@@ -28,14 +28,13 @@ export interface ExtendedAppStore extends ReturnType<typeof configureStore> {
 
 export const makeStore = (preloadedState?: Partial<RootState>) => {
   const isServer = typeof window === 'undefined';
-  
+
   if (isServer) {
     // If it's on the server side, create a regular store
     return configureStore({
       reducer: rootReducer,
       preloadedState: preloadedState as any, // RTK preloadedState type is strict, casting here is acceptable
-      middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(api.middleware),
+      middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
     });
   } else {
     // If it's on the client side, create a persisted store

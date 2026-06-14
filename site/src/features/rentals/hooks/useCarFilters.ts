@@ -17,7 +17,10 @@ export interface FilterState {
   endDate?: string;
 }
 
-export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (keyof FilterState)[]) => {
+export const useCarFilters = (
+  initialFilters?: FilterState,
+  lockedFilters?: (keyof FilterState)[],
+) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -26,16 +29,19 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
   const getArrayParam = (key: string): number[] | undefined => {
     const vals = searchParams.getAll(key);
     if (vals.length === 0) return undefined;
-    
+
     // Handle both ?key=1&key=2 and ?key=1,2
-    const allVals = vals.flatMap(v => v.split(',')).map(Number).filter(n => !isNaN(n));
+    const allVals = vals
+      .flatMap((v) => v.split(','))
+      .map(Number)
+      .filter((n) => !isNaN(n));
     return allVals.length > 0 ? allVals : undefined;
   };
 
   // Initialize state from URL params, falling back to initialFilters
   const [filters, setFilters] = useState<FilterState>(() => {
     const initialState: FilterState = { ...initialFilters };
-    
+
     const cityId = searchParams.get('cityId');
     if (cityId && !lockedFilters?.includes('cityId')) initialState.cityId = Number(cityId);
 
@@ -49,10 +55,12 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
     if (typeIds && !lockedFilters?.includes('typeIds')) initialState.typeIds = typeIds;
 
     const fuelTypeIds = getArrayParam('fuelTypeIds');
-    if (fuelTypeIds && !lockedFilters?.includes('fuelTypeIds')) initialState.fuelTypeIds = fuelTypeIds;
+    if (fuelTypeIds && !lockedFilters?.includes('fuelTypeIds'))
+      initialState.fuelTypeIds = fuelTypeIds;
 
     const transmissionTypeIds = getArrayParam('transmissionTypeIds');
-    if (transmissionTypeIds && !lockedFilters?.includes('transmissionTypeIds')) initialState.transmissionTypeIds = transmissionTypeIds;
+    if (transmissionTypeIds && !lockedFilters?.includes('transmissionTypeIds'))
+      initialState.transmissionTypeIds = transmissionTypeIds;
 
     const minPrice = searchParams.get('minPrice');
     if (minPrice && !lockedFilters?.includes('minPrice')) initialState.minPrice = Number(minPrice);
@@ -61,10 +69,12 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
     if (maxPrice && !lockedFilters?.includes('maxPrice')) initialState.maxPrice = Number(maxPrice);
 
     const minEngineCapacity = searchParams.get('minEngineCapacity');
-    if (minEngineCapacity && !lockedFilters?.includes('minEngineCapacity')) initialState.minEngineCapacity = Number(minEngineCapacity);
+    if (minEngineCapacity && !lockedFilters?.includes('minEngineCapacity'))
+      initialState.minEngineCapacity = Number(minEngineCapacity);
 
     const maxEngineCapacity = searchParams.get('maxEngineCapacity');
-    if (maxEngineCapacity && !lockedFilters?.includes('maxEngineCapacity')) initialState.maxEngineCapacity = Number(maxEngineCapacity);
+    if (maxEngineCapacity && !lockedFilters?.includes('maxEngineCapacity'))
+      initialState.maxEngineCapacity = Number(maxEngineCapacity);
 
     const popularSort = searchParams.get('popularSort');
     if (popularSort && (popularSort === 'viewsCount' || popularSort === 'ordersCount')) {
@@ -93,11 +103,11 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
         // Handle multi-value parameters (e.g. brandIds=1&brandIds=2)
         const currentVals = params.getAll(key);
         const nextVals = value.map(String);
-        
+
         // Compare sorted arrays to check for equality
         if (JSON.stringify([...currentVals].sort()) !== JSON.stringify([...nextVals].sort())) {
           params.delete(key);
-          nextVals.forEach(v => params.append(key, v));
+          nextVals.forEach((v) => params.append(key, v));
           hasChanges = true;
         }
       } else if (value !== undefined && value !== null && value !== '') {
@@ -116,46 +126,52 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
     }
   }, [filters, pathname, router, searchParams, lockedFilters]);
 
-  const updateFilter = useCallback((key: keyof FilterState, value: any) => {
-    if (lockedFilters?.includes(key)) return;
-    
-    setFilters(prev => ({
-      ...prev,
-      [key]: value === '' || (Array.isArray(value) && value.length === 0) ? undefined : value
-    }));
-  }, [lockedFilters]);
+  const updateFilter = useCallback(
+    (key: keyof FilterState, value: any) => {
+      if (lockedFilters?.includes(key)) return;
 
-  const toggleArrayFilter = useCallback((key: keyof FilterState, id: number) => {
-    if (lockedFilters?.includes(key)) return;
-
-    setFilters(prev => {
-      const currentArray = (prev[key] as number[]) || [];
-      const isSelected = currentArray.includes(id);
-      
-      let nextArray: number[];
-      if (isSelected) {
-        nextArray = currentArray.filter(item => item !== id);
-      } else {
-        nextArray = [...currentArray, id];
-      }
-
-      const newValue = nextArray.length > 0 ? nextArray : undefined;
-
-      // If we are changing brands, we should probably clear specific models 
-      // unless we want to keep them (but usually they are brand-dependent)
-      if (key === 'brandIds' && isSelected) {
-          // One could add logic here to clear models that don't belong to remaining brands
-      }
-
-      return {
+      setFilters((prev) => ({
         ...prev,
-        [key]: newValue
-      };
-    });
-  }, [lockedFilters]);
+        [key]: value === '' || (Array.isArray(value) && value.length === 0) ? undefined : value,
+      }));
+    },
+    [lockedFilters],
+  );
+
+  const toggleArrayFilter = useCallback(
+    (key: keyof FilterState, id: number) => {
+      if (lockedFilters?.includes(key)) return;
+
+      setFilters((prev) => {
+        const currentArray = (prev[key] as number[]) || [];
+        const isSelected = currentArray.includes(id);
+
+        let nextArray: number[];
+        if (isSelected) {
+          nextArray = currentArray.filter((item) => item !== id);
+        } else {
+          nextArray = [...currentArray, id];
+        }
+
+        const newValue = nextArray.length > 0 ? nextArray : undefined;
+
+        // If we are changing brands, we should probably clear specific models
+        // unless we want to keep them (but usually they are brand-dependent)
+        if (key === 'brandIds' && isSelected) {
+          // One could add logic here to clear models that don't belong to remaining brands
+        }
+
+        return {
+          ...prev,
+          [key]: newValue,
+        };
+      });
+    },
+    [lockedFilters],
+  );
 
   const clearFilters = useCallback(() => {
-    setFilters(prev => {
+    setFilters((prev) => {
       const next: FilterState = {
         brandIds: undefined,
         modelIds: undefined,
@@ -169,7 +185,7 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
         endDate: undefined,
       };
       // Preserve locked filters
-      lockedFilters?.forEach(key => {
+      lockedFilters?.forEach((key) => {
         next[key] = prev[key] as any;
       });
       return next;
@@ -177,7 +193,7 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
   }, [lockedFilters]);
 
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const toggleMobileFilters = () => setIsMobileFiltersOpen(prev => !prev);
+  const toggleMobileFilters = () => setIsMobileFiltersOpen((prev) => !prev);
 
   return {
     filters,
@@ -185,6 +201,6 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
     toggleArrayFilter,
     clearFilters,
     isMobileFiltersOpen,
-    toggleMobileFilters
+    toggleMobileFilters,
   };
 };

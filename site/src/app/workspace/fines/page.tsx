@@ -1,7 +1,18 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Typography, Input, Table, Tag, Button, Modal, Form, InputNumber, App, Popconfirm } from 'antd';
+import {
+  Typography,
+  Input,
+  Table,
+  Tag,
+  Button,
+  Modal,
+  Form,
+  InputNumber,
+  App,
+  Popconfirm,
+} from 'antd';
 import { HistoryOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { formatApiError } from '@common';
@@ -91,7 +102,9 @@ export default function FinesPage() {
     {
       title: 'Сума',
       dataIndex: 'amount',
-      render: (amount: string) => <span className="font-semibold">${parseFloat(amount).toFixed(2)}</span>,
+      render: (amount: string) => (
+        <span className="font-semibold">${parseFloat(amount).toFixed(2)}</span>
+      ),
     },
     {
       title: 'Дії',
@@ -99,9 +112,19 @@ export default function FinesPage() {
       width: 150,
       render: (_, f) => (
         <div className="flex gap-1">
-          <Button type="text" size="small" icon={<HistoryOutlined />} onClick={() => setHistoryFineId(f.id)} />
+          <Button
+            type="text"
+            size="small"
+            icon={<HistoryOutlined />}
+            onClick={() => setHistoryFineId(f.id)}
+          />
           <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEdit(f)} />
-          <Popconfirm title="Видалити штраф?" onConfirm={() => onDelete(f.id)} okText="Так" cancelText="Ні">
+          <Popconfirm
+            title="Видалити штраф?"
+            onConfirm={() => onDelete(f.id)}
+            okText="Так"
+            cancelText="Ні"
+          >
             <Button type="text" size="small" danger icon={<DeleteOutlined />} />
           </Popconfirm>
         </div>
@@ -146,16 +169,28 @@ export default function FinesPage() {
         cancelText="Скасувати"
       >
         <Form form={form} layout="vertical" onFinish={submitEdit} className="mt-4">
-          <Form.Item name="description" label="Опис" rules={[{ required: true, message: 'Вкажіть опис' }]}>
+          <Form.Item
+            name="description"
+            label="Опис"
+            rules={[{ required: true, message: 'Вкажіть опис' }]}
+          >
             <Input />
           </Form.Item>
-          <Form.Item name="amount" label="Сума" rules={[{ required: true, message: 'Вкажіть суму' }]}>
+          <Form.Item
+            name="amount"
+            label="Сума"
+            rules={[{ required: true, message: 'Вкажіть суму' }]}
+          >
             <InputNumber min={0} step={0.01} className="w-full" prefix="$" />
           </Form.Item>
         </Form>
       </Modal>
 
-      <FineHistoryDrawer fineId={historyFineId} open={historyFineId != null} onClose={() => setHistoryFineId(null)} />
+      <FineHistoryDrawer
+        fineId={historyFineId}
+        open={historyFineId != null}
+        onClose={() => setHistoryFineId(null)}
+      />
     </div>
   );
 }

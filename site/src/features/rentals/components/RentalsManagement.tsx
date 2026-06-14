@@ -6,8 +6,8 @@ import { useRentalsLogic } from '../hooks/useRentalsLogic';
 import { RentalsTable } from './RentalsTable';
 import { RentalsFilterPanel } from './RentalsFilterPanel';
 import { RentalDetailsModal } from './RentalDetailsModal';
-import { IPaginatedResponse } from "@common";
-import { IRental } from "@common";
+import { IPaginatedResponse } from '@common';
+import { IRental } from '@common';
 
 const { Title } = Typography;
 
@@ -16,11 +16,11 @@ interface RentalsManagementProps {
   searchParams: any;
 }
 
-export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialData, searchParams }) => {
-  const {
-    state,
-    handlers
-  } = useRentalsLogic();
+export const RentalsManagement: React.FC<RentalsManagementProps> = ({
+  initialData,
+  searchParams,
+}) => {
+  const { state, handlers } = useRentalsLogic();
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +38,7 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialDat
         onCarFilter={handlers.handleCarFilter}
       />
 
-      <RentalsTable 
+      <RentalsTable
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
@@ -46,7 +46,7 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialDat
         onChange={handlers.handleTableChange}
       />
 
-      <RentalDetailsModal 
+      <RentalDetailsModal
         visible={state.isModalVisible}
         rental={state.selectedRental}
         isLoading={state.isLoading}

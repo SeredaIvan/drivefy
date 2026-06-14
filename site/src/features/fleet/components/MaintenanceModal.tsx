@@ -35,7 +35,9 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
       title={
         <Space>
           <ToolOutlined className="text-brand-accent" />
-          <span>Створити запис ТО: {car?.carBrand?.name} {car?.carModel?.name}</span>
+          <span>
+            Створити запис ТО: {car?.carBrand?.name} {car?.carModel?.name}
+          </span>
         </Space>
       }
       open={isOpen}
@@ -52,27 +54,27 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         initialValues={{ cost: 0 }}
       >
         <div className="bg-brand-accent-two/5 p-5 rounded-2xl border border-brand-accent-two/20 flex flex-col gap-4">
-          <Form.Item 
-            name="dates" 
-            label="Дати проведення ТО" 
+          <Form.Item
+            name="dates"
+            label="Дати проведення ТО"
             className="m-0"
             rules={[{ required: true, message: 'Оберіть дати ТО' }]}
           >
             <WorkspaceDateRangePicker disabledRanges={disabledRanges} />
           </Form.Item>
-          
-          <Form.Item 
-            name="description" 
-            label="Опис робіт" 
+
+          <Form.Item
+            name="description"
+            label="Опис робіт"
             className="m-0"
             rules={[{ required: true, message: 'Введіть опис робіт' }]}
           >
             <Input.TextArea placeholder="Наприклад: Заміна масла та фільтрів" rows={3} />
           </Form.Item>
-          
-          <Form.Item 
-            name="cost" 
-            label="Вартість ($)" 
+
+          <Form.Item
+            name="cost"
+            label="Вартість ($)"
             className="m-0"
             rules={[{ required: true, message: 'Вкажіть вартість' }]}
           >
@@ -81,7 +83,9 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <Button onClick={onClose} size="large">Скасувати</Button>
+          <Button onClick={onClose} size="large">
+            Скасувати
+          </Button>
           <Button type="primary" htmlType="submit" loading={isSubmitting} size="large">
             Створити запис
           </Button>

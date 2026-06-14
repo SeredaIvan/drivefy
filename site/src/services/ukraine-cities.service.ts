@@ -1,7 +1,7 @@
 import centersData from './geocodingService/centers.json';
 import citiesData from './geocodingService/cities.json';
 import regionsData from './geocodingService/regions.json';
-import { capitalize } from "@common";
+import { capitalize } from '@common';
 
 export interface CityData {
   ua: string;
@@ -12,11 +12,11 @@ const ALL_CITIES_MAP = new Map<string, string>(); // EN -> UA and UA -> EN for f
 
 const initializeMaps = () => {
   if (ALL_CITIES_MAP.size > 0) return;
-  
+
   const allData = [
     ...(centersData as [string, string][]),
     ...(citiesData as [string, string][]),
-    ...(regionsData as [string, string][])
+    ...(regionsData as [string, string][]),
   ];
 
   allData.forEach(([ua, en]) => {
@@ -53,15 +53,15 @@ export const UkraineCitiesService = {
   getSortedCities(): CityData[] {
     const centers = this.getRegionalCenters();
     const otherCities = this.getAllCities();
-    
+
     // Combine and deduplicate by Ukrainian name
     const allMap = new Map<string, CityData>();
-    [...centers, ...otherCities].forEach(city => {
+    [...centers, ...otherCities].forEach((city) => {
       if (!allMap.has(city.ua)) {
         allMap.set(city.ua, city);
       }
     });
-    
+
     return Array.from(allMap.values()).sort((a, b) => a.ua.localeCompare(b.ua, 'uk'));
   },
 
@@ -99,5 +99,5 @@ export const UkraineCitiesService = {
   getEnNames(includeAll = false): string[] {
     const data = includeAll ? citiesData : centersData;
     return (data as [string, string][]).map(([, en]) => en);
-  }
+  },
 };

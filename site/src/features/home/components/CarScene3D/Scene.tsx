@@ -63,7 +63,12 @@ export const Scene = () => {
     <>
       <SceneEnvironment onReady={() => setEnvReady(true)} />
       <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 6, 3]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight
+        position={[5, 6, 3]}
+        intensity={1.4}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+      />
       <directionalLight position={[-4, 3, -4]} intensity={0.4} color="#F59E0B" />
       {envReady && (
         <Suspense fallback={null}>

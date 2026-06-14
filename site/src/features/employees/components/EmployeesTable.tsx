@@ -1,15 +1,11 @@
 import React from 'react';
 import { Space, Button, Popconfirm, Tag, Tooltip } from 'antd';
-import { 
-  EditOutlined, 
-  DeleteOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-import { IEmployee } from "@common";
+import { EditOutlined, DeleteOutlined, UserOutlined } from '@ant-design/icons';
+import { IEmployee } from '@common';
 import { EmployeeService } from '../services/employee.service';
 import { BaseTable } from '@/components/ui/BaseTable';
-import { getSortOrder } from "@common";
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { getSortOrder } from '@common';
+import { DEFAULT_PAGE_SIZE } from '@common';
 import { ContactButton } from '@/components/ui/ContactButton';
 import type { ColumnsType } from 'antd/es/table/interface';
 
@@ -63,22 +59,21 @@ export const EmployeesTable: React.FC<EmployeesTableProps> = ({
       title: 'Локація (Точка видачі)',
       dataIndex: 'salonId',
       key: 'salonId',
-      render: (salonId) => salonId ? `Локація #${salonId}` : 'Всі локації',
+      render: (salonId) => (salonId ? `Локація #${salonId}` : 'Всі локації'),
     },
     {
       title: 'Телефон',
       dataIndex: 'phone',
       key: 'phone',
-      render: (phone: string) => phone ? (
-        <ContactButton type="phone" value={phone} variant="link" />
-      ) : '-',
+      render: (phone: string) =>
+        phone ? <ContactButton type="phone" value={phone} variant="link" /> : '-',
     },
     {
       title: 'Дії',
       key: 'actions',
       render: (_: unknown, record: IEmployee) => {
         const canManage = EmployeeService.canManage(currentUser?.role, record.role || '');
-        
+
         return (
           <Space size="middle">
             {canManage ? (
@@ -91,10 +86,10 @@ export const EmployeesTable: React.FC<EmployeesTableProps> = ({
                   cancelText="Ні"
                   disabled={record.id === currentUser?.id}
                 >
-                  <Button 
-                    type="text" 
-                    danger 
-                    icon={<DeleteOutlined />} 
+                  <Button
+                    type="text"
+                    danger
+                    icon={<DeleteOutlined />}
                     disabled={record.id === currentUser?.id}
                   />
                 </Popconfirm>
@@ -109,10 +104,10 @@ export const EmployeesTable: React.FC<EmployeesTableProps> = ({
   ];
 
   return (
-    <BaseTable 
-      columns={columns} 
-      dataSource={data} 
-      rowKey="id" 
+    <BaseTable
+      columns={columns}
+      dataSource={data}
+      rowKey="id"
       onChange={onChange}
       total={total}
       currentPage={Number(searchParams.page) || 1}

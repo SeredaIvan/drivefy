@@ -1,8 +1,26 @@
 'use client';
 
 import React from 'react';
-import { Modal, Descriptions, Tag, Button, Calendar, Space, Spin, Tooltip, Badge, Carousel, Image } from 'antd';
-import { EditOutlined, SafetyCertificateOutlined, ToolOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import {
+  Modal,
+  Descriptions,
+  Tag,
+  Button,
+  Calendar,
+  Space,
+  Spin,
+  Tooltip,
+  Badge,
+  Carousel,
+  Image,
+} from 'antd';
+import {
+  EditOutlined,
+  SafetyCertificateOutlined,
+  ToolOutlined,
+  LeftOutlined,
+  RightOutlined,
+} from '@ant-design/icons';
 import { ICar } from '@common';
 import { DisabledRangeType } from '@common/enums';
 import { getFullImageUrl } from '@/common/utils/image.utils';
@@ -24,8 +42,8 @@ interface CarDetailsModalProps {
   isOwner: boolean;
 }
 
-const CustomArrow = ({ type, onClick }: { type: 'left' | 'right', onClick?: () => void }) => (
-  <div 
+const CustomArrow = ({ type, onClick }: { type: 'left' | 'right'; onClick?: () => void }) => (
+  <div
     onClick={onClick}
     className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-8 h-8 flex items-center justify-center bg-white/80 hover:bg-white text-gray-800 rounded-full shadow-md transition-all ${type === 'left' ? 'left-2' : 'right-2'}`}
   >
@@ -49,15 +67,17 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
   if (!car) return null;
 
   const insuranceStatus = CarService.getInsuranceStatus(car);
-  const images = car.images?.length ? car.images : (car.imageUrl ? [car.imageUrl] : []);
+  const images = car.images?.length ? car.images : car.imageUrl ? [car.imageUrl] : [];
 
   const cellRender = (current: dayjs.Dayjs, info: any) => {
     if (info.type === 'date') {
-      const isBusy = Array.isArray(disabledRanges) && disabledRanges.find(range => {
-        const start = dayjs(range.dateFrom).startOf('day');
-        const end = dayjs(range.dateTo).endOf('day');
-        return current.isBetween(start, end, 'day', '[]');
-      });
+      const isBusy =
+        Array.isArray(disabledRanges) &&
+        disabledRanges.find((range) => {
+          const start = dayjs(range.dateFrom).startOf('day');
+          const end = dayjs(range.dateTo).endOf('day');
+          return current.isBetween(start, end, 'day', '[]');
+        });
 
       if (isBusy) {
         const isMaintenance = isBusy.type === DisabledRangeType.MAINTENANCE;
@@ -111,13 +131,31 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
         {/* Actions */}
         {isOwner && (
           <Space>
-            <Button icon={<EditOutlined />} onClick={() => { onClose(); onEdit(car); }}>
+            <Button
+              icon={<EditOutlined />}
+              onClick={() => {
+                onClose();
+                onEdit(car);
+              }}
+            >
               Редагувати
             </Button>
-            <Button icon={<SafetyCertificateOutlined />} onClick={() => { onClose(); onInsuranceEdit(car); }}>
+            <Button
+              icon={<SafetyCertificateOutlined />}
+              onClick={() => {
+                onClose();
+                onInsuranceEdit(car);
+              }}
+            >
               Страховка
             </Button>
-            <Button icon={<ToolOutlined />} onClick={() => { onClose(); onAddMaintenance(car); }}>
+            <Button
+              icon={<ToolOutlined />}
+              onClick={() => {
+                onClose();
+                onAddMaintenance(car);
+              }}
+            >
               Додати ТО
             </Button>
           </Space>
@@ -125,26 +163,29 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
 
         {images.length === 0 ? (
           <div className="w-full rounded-xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center p-8">
-            <Image 
+            <Image
               src="/no_image.jpg"
-              alt="No image" 
+              alt="No image"
               className="w-full h-[300px] object-contain opacity-30"
               preview={false}
             />
           </div>
         ) : (
           <div className="w-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200 relative group">
-            <Carousel 
-              arrows 
+            <Carousel
+              arrows
               prevArrow={<CustomArrow type="left" />}
               nextArrow={<CustomArrow type="right" />}
               dots={{ className: 'custom-carousel-dots' }}
             >
               {images.map((url, idx) => (
-                <div key={idx} className="w-full h-[300px] flex items-center justify-center bg-gray-100">
-                  <Image 
-                    src={getFullImageUrl(url)} 
-                    alt={`${car.carBrand?.name} ${car.carModel?.name} - Photo ${idx + 1}`} 
+                <div
+                  key={idx}
+                  className="w-full h-[300px] flex items-center justify-center bg-gray-100"
+                >
+                  <Image
+                    src={getFullImageUrl(url)}
+                    alt={`${car.carBrand?.name} ${car.carModel?.name} - Photo ${idx + 1}`}
                     className="w-full h-[300px] object-contain"
                     fallback="/no_image.jpg"
                   />
@@ -164,9 +205,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
             <Descriptions column={1} size="small" bordered>
               <Descriptions.Item label="Держ. номер">{car.licensePlate}</Descriptions.Item>
               <Descriptions.Item label="Статус">
-                <Tag color={CarService.getStatusColor(car.status)}>
-                  {car.status.toUpperCase()}
-                </Tag>
+                <Tag color={CarService.getStatusColor(car.status)}>{car.status.toUpperCase()}</Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Клас">{car.type?.name}</Descriptions.Item>
               <Descriptions.Item label="Локація">
@@ -178,12 +217,12 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
               <Descriptions.Item label="Пробіг">{car.mileage || 0} км</Descriptions.Item>
               <Descriptions.Item label="Наступне ТО">
                 {car.nextMaintenanceMileage ? `${car.nextMaintenanceMileage} км ` : ''}
-                {car.nextMaintenanceDate ? `(${dayjs(car.nextMaintenanceDate).format('DD.MM.YYYY')})` : ''}
+                {car.nextMaintenanceDate
+                  ? `(${dayjs(car.nextMaintenanceDate).format('DD.MM.YYYY')})`
+                  : ''}
               </Descriptions.Item>
               <Descriptions.Item label="Страховка">
-                <span style={{ color: insuranceStatus.color }}>
-                  {insuranceStatus.text}
-                </span>
+                <span style={{ color: insuranceStatus.color }}>{insuranceStatus.text}</span>
               </Descriptions.Item>
             </Descriptions>
           </div>
@@ -197,10 +236,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
                   <Spin />
                 </div>
               ) : (
-                <Calendar 
-                  fullscreen={false} 
-                  fullCellRender={cellRender}
-                />
+                <Calendar fullscreen={false} fullCellRender={cellRender} />
               )}
             </div>
             <div className="flex gap-4 mt-2 text-xs text-gray-500 flex-wrap">

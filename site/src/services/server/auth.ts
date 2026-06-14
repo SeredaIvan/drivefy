@@ -24,7 +24,7 @@ export async function getServerSession(): Promise<JWTPayload | null> {
 
     const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jwtVerify(token, secret);
-    
+
     return payload as unknown as JWTPayload;
   } catch (err) {
     return null;

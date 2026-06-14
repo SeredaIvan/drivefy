@@ -75,9 +75,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ total, currency, onC
         className="text-lg font-bold rounded-2xl"
         disabled={!stripe || processing}
       >
-        {processing
-          ? 'Обробка…'
-          : `Сплатити ${total.toFixed(2)} ${currency.toUpperCase()}`}
+        {processing ? 'Обробка…' : `Сплатити ${total.toFixed(2)} ${currency.toUpperCase()}`}
       </Button>
       <p className="text-[12px] text-gray-400 text-center">
         Тестова оплата · картка 4242 4242 4242 4242

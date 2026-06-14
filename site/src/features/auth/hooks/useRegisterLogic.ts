@@ -2,7 +2,12 @@ import { message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useRegisterMutation, useRegisterBusinessMutation } from '../api/auth.api';
 import { useCreateCompanyMutation } from '../api/companies.api';
-import { IRegisterRequest, IRegisterBusinessRequest, ICreateCompanyRequest, formatApiError } from "@common";
+import {
+  IRegisterRequest,
+  IRegisterBusinessRequest,
+  ICreateCompanyRequest,
+  formatApiError,
+} from '@common';
 
 export const useRegisterLogic = () => {
   const router = useRouter();
@@ -47,6 +52,6 @@ export const useRegisterLogic = () => {
     isRegistering,
     isRegisteringBusiness,
     isCreatingCompany,
-    isLoading: isRegistering || isRegisteringBusiness || isCreatingCompany
+    isLoading: isRegistering || isRegisteringBusiness || isCreatingCompany,
   };
 };

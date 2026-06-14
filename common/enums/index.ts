@@ -52,3 +52,10 @@ export enum DisabledRangeType {
   MAINTENANCE = 'maintenance',
   INSURANCE = 'insurance',
 }
+
+export enum ExpenseCategory {
+  FUEL = 'fuel',
+  MAINTENANCE = 'maintenance',
+  INSURANCE = 'insurance',
+  OTHER = 'other',
+}

@@ -1,7 +1,13 @@
 import { useGetFleetQuery } from '@/features/fleet/api/cars.api';
 import { FilterState } from './useCarFilters';
 import { useGetCitiesQuery } from '@/features/locations/api/locations.api';
-import { useGetCarBrandsQuery, useGetCarModelsQuery, useGetCarTypesQuery, useGetFuelTypesQuery, useGetTransmissionTypesQuery } from '@/features/fleet/api/cars.api';
+import {
+  useGetCarBrandsQuery,
+  useGetCarModelsQuery,
+  useGetCarTypesQuery,
+  useGetFuelTypesQuery,
+  useGetTransmissionTypesQuery,
+} from '@/features/fleet/api/cars.api';
 
 interface UseCarsListLogicProps {
   filters: FilterState;
@@ -9,7 +15,11 @@ interface UseCarsListLogicProps {
   limit?: number;
 }
 
-export const useCarsListLogic = ({ filters, popularSort = 'viewsCount', limit = 20 }: UseCarsListLogicProps) => {
+export const useCarsListLogic = ({
+  filters,
+  popularSort = 'viewsCount',
+  limit = 20,
+}: UseCarsListLogicProps) => {
   // All cars are listed regardless of their current status (e.g. RENTED is
   // informational). Per-date availability is enforced in the booking calendar.
   const queryParams = {
@@ -24,23 +34,30 @@ export const useCarsListLogic = ({ filters, popularSort = 'viewsCount', limit = 
   const { data: citiesData, isLoading: isLoadingCities } = useGetCitiesQuery();
   const { data: brandsData, isLoading: isLoadingBrands } = useGetCarBrandsQuery();
   const { data: typesData, isLoading: isLoadingTypes } = useGetCarTypesQuery();
-  
+
   // Fetch models for ALL selected brands if any
   const selectedBrandIds = filters.brandIds || [];
   const { data: modelsData, isLoading: isLoadingModels } = useGetCarModelsQuery(
-    selectedBrandIds.length > 0 ? selectedBrandIds : undefined, 
-    { skip: selectedBrandIds.length === 0 }
+    selectedBrandIds.length > 0 ? selectedBrandIds : undefined,
+    { skip: selectedBrandIds.length === 0 },
   );
 
   const { data: fuelTypesData, isLoading: isLoadingFuel } = useGetFuelTypesQuery();
-  const { data: transmissionsData, isLoading: isLoadingTransmissions } = useGetTransmissionTypesQuery();
+  const { data: transmissionsData, isLoading: isLoadingTransmissions } =
+    useGetTransmissionTypesQuery();
 
   return {
     state: {
       cars: carsData?.items || [],
       total: carsData?.total || 0,
       isLoading: isLoading || isFetching,
-      isFiltersLoading: isLoadingCities || isLoadingBrands || isLoadingFuel || isLoadingTransmissions || isLoadingModels || isLoadingTypes,
+      isFiltersLoading:
+        isLoadingCities ||
+        isLoadingBrands ||
+        isLoadingFuel ||
+        isLoadingTransmissions ||
+        isLoadingModels ||
+        isLoadingTypes,
     },
     referenceData: {
       cities: citiesData?.items || [],
@@ -49,6 +66,6 @@ export const useCarsListLogic = ({ filters, popularSort = 'viewsCount', limit = 
       types: typesData?.items || [],
       fuelTypes: fuelTypesData?.items || [],
       transmissions: transmissionsData?.items || [],
-    }
+    },
   };
 };

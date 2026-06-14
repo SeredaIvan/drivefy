@@ -1,7 +1,7 @@
 import { fetchWithAuth } from './base';
-import { IRental } from "@common";
-import { IPaginatedResponse } from "@common";
-import { DEFAULT_PAGE_SIZE } from "@common";
+import { IRental } from '@common';
+import { IPaginatedResponse } from '@common';
+import { DEFAULT_PAGE_SIZE } from '@common';
 
 export async function getRentals(queryParams: Record<string, any> = {}) {
   // Company-scoped: the backend derives the company from the auth cookie.

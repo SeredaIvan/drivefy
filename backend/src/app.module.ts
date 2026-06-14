@@ -14,6 +14,8 @@ import { LocationModule } from './modules/location/location.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { FilesModule } from './modules/files/files.module';
+import { StatisticsModule } from './modules/statistics/statistics.module';
+import { ExpenseModule } from './modules/expenses/expense.module';
 
 import { User } from './models/user.model';
 import { CarType } from './models/car-type.model';
@@ -34,6 +36,7 @@ import { FuelType } from './models/fuel-type.model';
 import { TransmissionType } from './models/transmission-type.model';
 import { Favorite } from './models/favorite.model';
 import { UserPaymentMethod } from './models/user-payment-method.model';
+import { Expense } from './models/expense.model';
 import { FavoritesModule } from './modules/favorites/favorites.module';
 import { StripeModule } from './modules/stripe/stripe.module';
 import { WebhookModule } from './modules/webhooks/webhook.module';
@@ -73,6 +76,7 @@ import { WebhookModule } from './modules/webhooks/webhook.module';
           TransmissionType,
           Favorite,
           UserPaymentMethod,
+          Expense,
         ],
         autoLoadModels: true,
         synchronize: false,
@@ -94,6 +98,8 @@ import { WebhookModule } from './modules/webhooks/webhook.module';
     FavoritesModule,
     StripeModule,
     WebhookModule,
+    StatisticsModule,
+    ExpenseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
