@@ -72,7 +72,12 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
           </h3>
           <div className="flex items-center gap-1 shrink-0">
             <span className="text-[16px] text-gray-500">{car.year}</span>
-            <Image src="/star.png" alt="rating" width={24} height={24} />
+            {car.averageRating != null && (
+              <>
+                <Image src="/star.png" alt="rating" width={24} height={24} />
+                <span className="text-[15px] font-bold text-brand-navy">{Number(car.averageRating).toFixed(1)}</span>
+              </>
+            )}
           </div>
         </div>
 

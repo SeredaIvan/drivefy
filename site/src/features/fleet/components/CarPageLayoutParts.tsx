@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { ICar } from "@common";
 import { ContactButton } from '@/components/ui/ContactButton';
 import Image from 'next/image';
-import { 
-  ThunderboltOutlined, 
-  SettingOutlined, 
-  DashboardOutlined, 
+import {
+  ThunderboltOutlined,
+  SettingOutlined,
+  DashboardOutlined,
   CalendarOutlined,
   UserOutlined,
   BgColorsOutlined,
@@ -15,7 +15,6 @@ import {
   InboxOutlined,
   DownOutlined,
   HeartOutlined,
-  StarFilled,
   EyeOutlined,
   ShopOutlined,
   CompassOutlined,
@@ -53,13 +52,18 @@ export const DesktopCarHeader: React.FC<{ car: ICar }> = ({ car }) => {
           {car.carBrand?.name} {car.carModel?.name} {car.year}
         </H1>
         <div className="flex items-center gap-4 text-sm md:text-base font-bold">
-           <div className="flex items-center gap-1.5 text-brand-navy">
-              <StarFilled className="text-yellow-400" /> 4.8 
-           </div>
-           <span className="text-gray-300">|</span>
-           <div className="flex items-center gap-1.5 text-gray-400">
-              <EyeOutlined /> {car.viewsCount} переглядів
-           </div>
+          {car.averageRating != null ? (
+            <div className="flex items-center gap-1.5 text-brand-navy">
+              <Image src="/star.png" alt="rating" width={20} height={20} />
+              <span>{Number(car.averageRating).toFixed(1)}</span>
+            </div>
+          ) : (
+            <span className="text-gray-400 font-normal text-sm">Поки немає відгуків</span>
+          )}
+          <span className="text-gray-300">|</span>
+          <div className="flex items-center gap-1.5 text-gray-400">
+            <EyeOutlined /> {car.viewsCount} переглядів
+          </div>
         </div>
       </div>
       <LikeButton carId={car.id} iconOnly={false} className="hidden lg:flex items-center gap-2 bg-white border border-gray-100 px-6 py-3 rounded-2xl font-bold text-brand-navy hover:bg-gray-50 transition-all shadow-sm">

@@ -32,6 +32,7 @@ export interface CarAttributes {
   manualConfirmation?: boolean;
   imageUrl?: string;
   images?: string[];
+  averageRating?: number | null;
   createdAt?: Date;
   updatedAt?: Date;
 
@@ -42,7 +43,7 @@ export interface CarAttributes {
 
 export interface CarCreationAttributes extends Optional<
   CarAttributes,
-  'id' | 'viewsCount' | 'ordersCount' | 'seatsCount' | 'createdAt' | 'updatedAt'
+  'id' | 'viewsCount' | 'ordersCount' | 'seatsCount' | 'averageRating' | 'createdAt' | 'updatedAt'
 > {}
 
 export type CarUpdateAttributes = Partial<CarCreationAttributes>;
