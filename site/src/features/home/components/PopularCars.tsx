@@ -45,7 +45,7 @@ export const PopularCarsSkeleton = () => (
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="w-[366px] h-[481px] bg-white rounded-[16px] border border-gray-100 overflow-hidden"
+            className="w-full max-w-[366px] h-[481px] bg-white rounded-[16px] border border-gray-100 overflow-hidden"
           >
             <div className="w-full h-[234px] bg-gray-200 animate-pulse" />
             <div className="p-5 flex flex-col gap-3">

@@ -34,12 +34,12 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
 
   return (
     <div
-      className="w-[366px] h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden group transition-shadow hover:shadow-md relative"
+      className="w-full max-w-[366px] min-h-[481px] bg-white rounded-[16px] shadow-sm border border-gray-100 flex flex-col overflow-hidden group transition-shadow hover:shadow-md relative"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Photo Section */}
-      <div className="relative w-[366px] h-[234px] bg-gray-50 flex items-center justify-center">
+      <div className="relative w-full h-[234px] bg-gray-50 flex items-center justify-center">
         <Image
           src={getFullImageUrl(displayImages[currentImageIndex])}
           alt={`${car.carBrand?.name} ${car.carModel?.name}`}
@@ -120,7 +120,7 @@ export const CarCard: React.FC<CarCardProps> = ({ car, priority = false }) => {
         </div>
 
         {/* Centered Line */}
-        <div className="w-[326px] h-[1px] bg-gray-100 self-center mb-5" />
+        <div className="w-full h-[1px] bg-gray-100 self-center mb-5" />
 
         {/* Row 3: Price and Action */}
         <div className="flex items-center justify-between mt-auto pb-2">

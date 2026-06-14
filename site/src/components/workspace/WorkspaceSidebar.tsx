@@ -137,7 +137,25 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }
           </NavLink>
         )}
 
-        <div className="mt-auto pt-6 border-t border-white/5">
+        <div className="mt-auto pt-6 border-t border-white/5 flex flex-col gap-2">
+          <NavLink
+            href="/account/bookings"
+            className={linkClass}
+            activeClassName="bg-white/10"
+            onClick={onNavigate}
+          >
+            {item('Мої бронювання')}
+          </NavLink>
+
+          <NavLink
+            href="/account/finances"
+            className={linkClass}
+            activeClassName="bg-white/10"
+            onClick={onNavigate}
+          >
+            {item('Фінанси')}
+          </NavLink>
+
           <Link href="/" onClick={onNavigate} className={`${linkClass} text-sm text-gray-400`}>
             Повернутися на сайт
           </Link>

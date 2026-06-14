@@ -87,8 +87,6 @@ export async function Header() {
 
           <NavLink href="/about">Про нас</NavLink>
 
-          <NavLink href="/blog">Блог</NavLink>
-
           <StaffActions initialIsStaff={isStaff} />
         </nav>
 

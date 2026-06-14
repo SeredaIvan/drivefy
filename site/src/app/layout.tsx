@@ -44,10 +44,13 @@ export default async function RootLayout({
             <HeaderWrapper>
               <Header />
             </HeaderWrapper>
+            {/* Footer lives inside the same Suspense boundary as <main>: otherwise
+                it paints while main is still empty and then jumps to the bottom when
+                the page streams in — a large cumulative layout shift (CLS). */}
             <Suspense fallback={null}>
-              <main className="flex-1">{children}</main>
+              <main className="flex-1 overflow-x-hidden">{children}</main>
+              <Footer />
             </Suspense>
-            <Footer />
           </AuthInitializer>
         </StoreProvider>
       </body>
