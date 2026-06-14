@@ -56,9 +56,12 @@ export const RentalSuccessDetails: React.FC<RentalSuccessDetailsProps> = ({
         {(brand || model) && (
           <div className="flex justify-between">
             <span className="text-gray-400">Автомобіль</span>
-            <span className="font-bold text-brand-navy">
+            <Link 
+              href={`/cars/${rental.carId}`} 
+              className="font-bold text-brand-navy hover:text-brand-accent transition-colors underline decoration-dotted underline-offset-4"
+            >
               {brand} {model}
-            </span>
+            </Link>
           </div>
         )}
         <div className="flex justify-between">

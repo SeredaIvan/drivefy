@@ -1,7 +1,5 @@
 import { fetchWithAuth } from './base';
 
-// Homepage stats are cached on the Next.js server for 1 day (86400s). They
-// change slowly and are public, so a daily ISR window is plenty.
 const ONE_DAY = 60 * 60 * 24;
 
 type CountResponse = { data: { count: number } };

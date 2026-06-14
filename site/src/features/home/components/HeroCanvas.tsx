@@ -4,15 +4,6 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-/**
- * Client-side lazy wrapper for the heavy three.js scene. The bundle (three +
- * @react-three/fiber) is split into its own chunk and only fetched after
- * hydration — the hero text/CTA render instantly from SSR HTML.
- *
- * On phones the 3D scene is skipped entirely: the three.js chunk is never
- * fetched and never executed, which is the dominant cost on low-end mobile
- * (huge TBT / main-thread time in Lighthouse).
- */
 const CarScene3D = dynamic(() => import('./CarScene3D'), {
   ssr: false,
   loading: () => (
@@ -29,13 +20,8 @@ const CarScene3D = dynamic(() => import('./CarScene3D'), {
   ),
 });
 
-const DESKTOP_QUERY = '(min-width: 1024px)'; // matches Tailwind's `lg` breakpoint
+const DESKTOP_QUERY = '(min-width: 1024px)';
 
-/**
- * Returns true only on desktop-sized viewports. Starts `false` so the server
- * markup and the first client paint agree (no hydration mismatch); flips to
- * `true` after mount if the viewport is wide enough.
- */
 const useIsDesktop = () => {
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -53,7 +39,6 @@ const useIsDesktop = () => {
 export const HeroCanvas = () => {
   const isDesktop = useIsDesktop();
 
-  // Phones: render nothing — the three.js chunk is never imported.
   if (!isDesktop) return null;
 
   return (

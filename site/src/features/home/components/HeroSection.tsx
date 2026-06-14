@@ -3,13 +3,8 @@ import { Button } from '@/components/ui/Button';
 import { H1 } from '@/components/ui/H1';
 import { HeroCanvas } from './HeroCanvas';
 
-/**
- * Server-rendered hero shell: H1, subtitle and CTAs land in the initial HTML
- * (SEO + instant LCP). The 3D canvas hydrates later on the client.
- */
 export const HeroSection = () => (
   <section className="relative w-full bg-brand-navy-dark overflow-hidden">
-    {/* Decorative accents */}
     <div className="absolute top-0 right-0 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl -mr-48 -mt-48" aria-hidden />
     <div className="absolute bottom-0 left-0 w-72 h-72 bg-brand-accent-two/10 rounded-full blur-3xl -ml-36 -mb-36" aria-hidden />
 

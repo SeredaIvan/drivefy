@@ -16,7 +16,6 @@ const CountUp = ({ target, suffix, start }: { target: number; suffix: string; st
 
     const tick = (now: number) => {
       const progress = Math.min((now - startedAt) / DURATION_MS, 1);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       setValue(Math.round(target * eased));
       if (progress < 1) raf = requestAnimationFrame(tick);
@@ -28,10 +27,6 @@ const CountUp = ({ target, suffix, start }: { target: number; suffix: string; st
 
   const format = (n: number) => `${n.toLocaleString('uk-UA')}${suffix}`;
 
-  // Breakpoint-based sizes (NOT vw — viewport units include the scrollbar gutter
-  // and can transiently overflow <body> before layout settles). max-w-full keeps
-  // the number bounded to its grid cell. An invisible placeholder reserves the
-  // final width so the count-up animation can't reflow the layout while it runs.
   return (
     <span className="relative inline-block max-w-full font-bold text-brand-accent tabular-nums leading-none text-[28px] sm:text-[40px] md:text-[52px]">
       <span aria-hidden className="invisible">

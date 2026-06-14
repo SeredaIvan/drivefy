@@ -4,11 +4,6 @@ import { CarCard } from '@/components/CarCard';
 import { Button } from '@/components/ui/Button';
 import { AnimatedBlock } from './AnimatedBlock';
 
-/**
- * Async Server Component: cars are fetched on the server (cached 10 min via
- * revalidate) and arrive as ready HTML — no client-side spinner on first paint.
- * Rendered inside <Suspense> so it streams in after the hero.
- */
 export const PopularCars = async () => {
   const cars = await getPopularCars(6);
 
