@@ -8,6 +8,7 @@ import { CarCard } from '@/components/CarCard';
 import { selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
 import Link from "next/link";
 import { Button } from '@/components/ui/Button';
+import { H1 } from '@/components/ui/H1';
 import { CarList } from '@/features/rentals/components/CarList';
 
 const FavoritesPage = () => {
@@ -34,9 +35,9 @@ const FavoritesPage = () => {
       <div className="min-h-screen bg-[#F8F9FB] flex flex-col">
         <div className="bg-white border-b border-gray-100">
           <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
-            <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+            <H1 className="text-[32px] md:text-[48px]">
               Збережені авто
-            </h1>
+            </H1>
           </div>
         </div>
         
@@ -80,9 +81,9 @@ const FavoritesPage = () => {
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
           <div className="flex flex-col gap-2">
-            <h1 className="text-[32px] md:text-[48px] font-bold text-brand-navy leading-tight">
+            <H1 className="text-[32px] md:text-[48px]">
               Збережені <span className="text-brand-accent">автомобілі</span>
-            </h1>
+            </H1>
             <p className="text-gray-500 text-lg md:text-xl max-w-2xl">
               Список автомобілів, які вам сподобалися. Ви можете повернутися до них у будь-який час.
             </p>

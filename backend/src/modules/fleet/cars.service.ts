@@ -1,7 +1,7 @@
 import { RentalStatus, CarStatus, DisabledRangeType } from '@common/enums';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, Includeable } from 'sequelize';
+import { Op, Includeable, literal } from 'sequelize';
 import { Car } from '../../models/car.model';
 import { CarBrand } from '../../models/car-brand.model';
 import { CarModel } from '../../models/car-model.model';
@@ -80,12 +80,15 @@ export class CarsService {
       maxEngineCapacity,
       popularSort,
       search,
+      startDate,
+      endDate,
       sortBy,
       sortOrder = 'DESC',
     } = query;
     const offset = (page - 1) * limit;
 
     const where: any = {};
+    let availabilityReplacements: Record<string, string> | undefined;
 
     // Helper to combine singular and plural ID filters
     const getFilterIds = (plural?: any[], singular?: any): number[] | undefined => {
@@ -143,6 +146,61 @@ export class CarsService {
       where.engineCapacity = {};
       if (minEngineCapacity) where.engineCapacity[Op.gte] = minEngineCapacity;
       if (maxEngineCapacity) where.engineCapacity[Op.lte] = maxEngineCapacity;
+    }
+
+    // 6. Date availability — exclude cars busy in [startDate, endDate]. Applied
+    // only when BOTH dates are given. Mirrors `assertDatesBookable` semantics:
+    // non-cancelled rentals and maintenance windows block the day-inclusive
+    // range, and the insurance must still be valid through the end date.
+    //
+    // Comparisons stay on the raw timestamptz columns (index-friendly) but use
+    // an exclusive next-day upper bound so day-granularity is correct: an
+    // existing booking conflicts when `start < endDate+1day && end >= startDate`.
+    if (startDate && endDate) {
+      const startDay = new Date(`${startDate}T00:00:00.000Z`);
+      const endDay = new Date(`${endDate}T00:00:00.000Z`);
+      if (Number.isNaN(startDay.getTime()) || Number.isNaN(endDay.getTime())) {
+        throw new BadRequestException('Invalid availability dates');
+      }
+      if (endDay < startDay) {
+        throw new BadRequestException('endDate must be on or after startDate');
+      }
+
+      const endNext = new Date(endDay);
+      endNext.setUTCDate(endNext.getUTCDate() + 1);
+      const endNextStr = endNext.toISOString().slice(0, 10);
+
+      const busyCarIds = literal(`(
+        SELECT "carId" FROM "rentals"
+          WHERE "status" != :cancelledStatus
+            AND "start_date" < :availEndNext
+            AND "end_date" >= :availStart
+        UNION
+        SELECT "carId" FROM "maintenance_records"
+          WHERE "dateStart" < :availEndNext
+            AND "dateEnd" >= :availStart
+      )`);
+
+      const idCondition = where.id && typeof where.id === 'object' ? where.id : {};
+      idCondition[Op.notIn] = busyCarIds;
+      where.id = idCondition;
+
+      // Insurance must cover the whole rental window (null = no expiry on record).
+      where[Op.and] = [
+        ...(where[Op.and] ?? []),
+        {
+          [Op.or]: [
+            { insuranceExpiryDate: null },
+            { insuranceExpiryDate: { [Op.gte]: endDate } },
+          ],
+        },
+      ];
+
+      availabilityReplacements = {
+        cancelledStatus: RentalStatus.CANCELLED,
+        availStart: startDate,
+        availEndNext: endNextStr,
+      };
     }
 
     const include: Includeable[] = [
@@ -215,6 +273,7 @@ export class CarsService {
       include,
       distinct: true,
       order,
+      ...(availabilityReplacements ? { replacements: availabilityReplacements } : {}),
     });
 
     return {
@@ -223,6 +282,11 @@ export class CarsService {
       page,
       limit,
     };
+  }
+
+  /** Total number of cars in the catalog. Used by the homepage stats bar. */
+  async count(): Promise<number> {
+    return this.carModel.count();
   }
 
   async findOne(id: string): Promise<Car> {

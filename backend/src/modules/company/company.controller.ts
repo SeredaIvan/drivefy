@@ -53,6 +53,12 @@ export class CompanyController {
     return this.companyService.findOne(user.companyId);
   }
 
+  @Get('count')
+  @ApiOperation({ summary: 'Get total partner company count' })
+  async count() {
+    return { count: await this.companyService.count() };
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a company by id' })
   findOne(@Param('id', ParseIntPipe) id: number) {

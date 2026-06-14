@@ -41,6 +41,12 @@ export class CityController {
     return this.cityService.findPopular(limit ? Number(limit) : 10);
   }
 
+  @Get('count')
+  @ApiOperation({ summary: 'Get total city count' })
+  async count() {
+    return { count: await this.cityService.count() };
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a city by id' })
   findOne(@Param('id', ParseIntPipe) id: number) {

@@ -1,6 +1,6 @@
 import { CarStatus } from '@common/enums';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsInt, IsEnum } from 'class-validator';
+import { IsOptional, IsString, IsInt, IsEnum, IsDateString } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
 import { BaseQueryDto } from '../../../common/dto/base-query.dto';
@@ -87,4 +87,18 @@ export class FindCarsQueryDto extends BaseQueryDto {
   @IsOptional()
   @IsString()
   popularSort?: 'viewsCount' | 'ordersCount';
+
+  @ApiPropertyOptional({
+    description: 'Availability window start (YYYY-MM-DD). Used together with endDate to exclude cars busy in that range.',
+  })
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Availability window end (YYYY-MM-DD). Used together with startDate to exclude cars busy in that range.',
+  })
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
 }

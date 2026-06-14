@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
+import { H1 } from '@/components/ui/H1';
 
 export default function PartnersOwnersPage() {
   return (
@@ -13,14 +14,14 @@ export default function PartnersOwnersPage() {
         
         <div className="container mx-auto px-6 relative z-10 max-w-[1440px]">
           <div className="max-w-[800px] flex flex-col gap-6">
-            <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
+            <H1 white>
               Розвивайте свій бізнес з <span className="text-brand-accent">Drivefy</span>
-            </h1>
+            </H1>
             <p className="text-[18px] md:text-[22px] text-gray-300 leading-relaxed">
               Приєднуйтесь до найбільшої мережі прокату авто в Україні. Ми надаємо платформу, 
               інструменти управління та потік клієнтів для вашого автопарку.
             </p>
-            <div className="flex flex-wrap gap-4 mt-4">
+            <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-4">
               <Button 
                 link="/register/owner" 
                 width="240px" 

@@ -3,6 +3,7 @@ import { FilterState } from '../hooks/useCarFilters';
 import { ICity, ICarBrand, IFuelType, ITransmissionType, ICarType } from "@common";
 import { PriceRangeInput } from '@/components/ui/PriceRangeInput';
 import { Select } from '@/components/ui/Select';
+import { DateRangePicker } from '@/components/ui/DateRangePicker';
 
 interface CarFiltersPanelProps {
   filters: FilterState;
@@ -22,6 +23,8 @@ interface CarFiltersPanelProps {
   onCloseMobile: () => void;
   lockedFilters?: (keyof FilterState)[];
 }
+
+const today = new Date().toISOString().split('T')[0];
 
 export const CarFiltersPanel: React.FC<CarFiltersPanelProps> = ({
   filters,
@@ -99,6 +102,20 @@ export const CarFiltersPanel: React.FC<CarFiltersPanelProps> = ({
                   onChange={(val) => updateFilter('cityId', val)}
                 />
               )}
+
+              {/* Rental Date Range */}
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-brand-navy">Дати оренди</label>
+                <DateRangePicker
+                  startDate={filters.startDate || ''}
+                  endDate={filters.endDate || ''}
+                  minDate={today}
+                  onChange={(s, e) => {
+                    updateFilter('startDate', s);
+                    updateFilter('endDate', e);
+                  }}
+                />
+              </div>
 
               {/* Brand Filter */}
               <div className="flex flex-col gap-2">

@@ -16,6 +16,7 @@ import {
 } from '@ant-design/icons';
 import dynamic from 'next/dynamic';
 import { ContactButton } from '@/components/ui/ContactButton';
+import { H1 } from '@/components/ui/H1';
 
 // Dynamic Leaflet Map Component (Client-side only)
 const CarMap = dynamic(() => import('./CarMap'), { 
@@ -65,9 +66,9 @@ export const CarHero: React.FC<CarHeroProps> = ({ car }) => {
               <Tag color="orange">{car.status.toUpperCase()}</Tag>
             )}
           </div>
-          <h1 className="text-[32px] md:text-[44px] font-bold text-brand-navy leading-tight">
+          <H1 className="text-[32px] md:text-[44px]">
             {car.carBrand?.name} {car.carModel?.name}
-          </h1>
+          </H1>
           <p className="text-gray-400 text-lg">Рік випуску: {car.year}</p>
         </div>
 

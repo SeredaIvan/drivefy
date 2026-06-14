@@ -1,66 +1,70 @@
-'use client';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { HeroSection } from '@/features/home/components/HeroSection';
+import { CitySearch } from '@/features/home/components/CitySearch';
+import { PopularCars, PopularCarsSkeleton } from '@/features/home/components/PopularCars';
+import { HowItWorks } from '@/features/home/components/HowItWorks';
+import { WhyDrivefy } from '@/features/home/components/WhyDrivefy';
+import { StatsBar } from '@/features/home/components/StatsBar';
+import { PartnersCTA } from '@/features/home/components/PartnersCTA';
+import {
+  getCarsCount,
+  getCitiesCount,
+  getCompaniesCount,
+  getReviewsAverage,
+} from '@/services/server/stats';
 
-import { useSelector } from 'react-redux';
-import { selectCurrentUser, selectIsAuthenticated } from '@/store/auth.slice';
+export const metadata: Metadata = {
+  title: 'Drivefy — оренда авто по всій Україні | Бронювання онлайн',
+  description:
+    'Орендуйте автомобіль онлайн за хвилину: сотні перевірених авто від надійних партнерів у 25+ містах України. Чесні ціни, страховка, безпечна оплата карткою.',
+  keywords: ['оренда авто', 'прокат автомобілів', 'оренда машини Україна', 'car rental Ukraine', 'Drivefy'],
+  openGraph: {
+    title: 'Drivefy — оренда авто по всій Україні',
+    description:
+      'Сотні перевірених автомобілів від надійних партнерів. Бронюйте онлайн за хвилину.',
+    type: 'website',
+    locale: 'uk_UA',
+    siteName: 'Drivefy',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  alternates: {
+    canonical: '/',
+  },
+};
 
-export default function Home() {
-  const user = useSelector(selectCurrentUser);
-  const isAuthenticated = useSelector(selectIsAuthenticated);
+export default async function Home() {
+  const [carsCount, citiesCount, companiesCount, reviewsAverage] = await Promise.all([
+    getCarsCount(),
+    getCitiesCount(),
+    getCompaniesCount(),
+    getReviewsAverage(),
+  ]);
 
   return (
-    <div className="flex flex-col items-center min-h-screen p-8 bg-brand-light-gray">
-      <main className="flex flex-col gap-12 items-center w-full max-w-[1440px]">
-        {/* User Info Section */}
-        <section className="w-full bg-white p-8 rounded-[24px] shadow-sm border border-gray-100">
-          {isAuthenticated && user ? (
-            <div className="flex flex-col gap-2">
-              <h2 className="text-[28px] font-bold text-brand-navy">
-                Вітаємо, {user.name || 'Користувач'}! 👋
-              </h2>
-              <div className="flex flex-wrap gap-4 mt-2">
-                <div className="bg-brand-light-gray px-4 py-2 rounded-lg">
-                  <span className="text-gray-500 text-sm block">Email</span>
-                  <span className="font-semibold text-brand-navy">{user.email}</span>
-                </div>
-                <div className="bg-brand-light-gray px-4 py-2 rounded-lg">
-                  <span className="text-gray-500 text-sm block">Роль</span>
-                  <span className="font-semibold text-brand-accent capitalize">{user.role}</span>
-                </div>
-                <div className="bg-brand-light-gray px-4 py-2 rounded-lg">
-                  <span className="text-gray-500 text-sm block">ID користувача</span>
-                  <span className="font-semibold text-brand-navy">#{user.id}</span>
-                </div>
-                {user.phone && (
-                  <div className="bg-brand-light-gray px-4 py-2 rounded-lg">
-                    <span className="text-gray-500 text-sm block">Телефон</span>
-                    <span className="font-semibold text-brand-navy">{user.phone}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-4">
-              <h2 className="text-[28px] font-bold text-brand-navy mb-2">
-                Ласкаво просимо до Drivefy!
-              </h2>
-              <p className="text-gray-500">
-                Увійдіть в акаунт, щоб отримати повний доступ до всіх функцій сервісу.
-              </p>
-            </div>
-          )}
-        </section>
+    <div className="flex flex-col bg-white">
+      <HeroSection />
 
-        <section className="w-full flex flex-col gap-8 items-center">
-          <h1 className="text-4xl font-bold text-brand-navy">
-            Доступні автомобілі
-          </h1>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Real cars will be loaded here */}
-            <p className="col-span-full text-gray-500 italic">Тут незабаром з&apos;являться реальні автомобілі...</p>
-          </div>
-        </section>
-      </main>
+      <div className="container mx-auto px-6 max-w-[1200px] relative">
+        <CitySearch />
+      </div>
+
+      <Suspense fallback={<PopularCarsSkeleton />}>
+        <PopularCars />
+      </Suspense>
+
+      <HowItWorks />
+      <WhyDrivefy />
+      <StatsBar
+        carsCount={carsCount}
+        citiesCount={citiesCount}
+        companiesCount={companiesCount}
+        satisfiedPercent={reviewsAverage.satisfiedPercent}
+      />
+      <PartnersCTA />
     </div>
   );
 }

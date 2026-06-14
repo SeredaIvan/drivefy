@@ -13,6 +13,8 @@ export interface FilterState {
   minEngineCapacity?: number;
   maxEngineCapacity?: number;
   popularSort?: 'viewsCount' | 'ordersCount';
+  startDate?: string;
+  endDate?: string;
 }
 
 export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (keyof FilterState)[]) => {
@@ -68,6 +70,12 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
     if (popularSort && (popularSort === 'viewsCount' || popularSort === 'ordersCount')) {
       initialState.popularSort = popularSort as any;
     }
+
+    const startDate = searchParams.get('startDate');
+    if (startDate && !lockedFilters?.includes('startDate')) initialState.startDate = startDate;
+
+    const endDate = searchParams.get('endDate');
+    if (endDate && !lockedFilters?.includes('endDate')) initialState.endDate = endDate;
 
     return initialState;
   });
@@ -157,6 +165,8 @@ export const useCarFilters = (initialFilters?: FilterState, lockedFilters?: (key
         maxPrice: undefined,
         minEngineCapacity: undefined,
         maxEngineCapacity: undefined,
+        startDate: undefined,
+        endDate: undefined,
       };
       // Preserve locked filters
       lockedFilters?.forEach(key => {
