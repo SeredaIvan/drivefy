@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { IReview } from '@/services/server/reviews';
-import { StarFilled } from '@ant-design/icons';
+import { StarDisplay } from './StarDisplay';
 import { ReviewCard } from './ReviewCard';
 
 interface ReviewListProps {
@@ -34,10 +34,8 @@ export const ReviewList: React.FC<ReviewListProps> = ({ reviews, targetId, type 
           <div className="flex items-center gap-6 bg-gray-50 px-6 py-4 rounded-2xl">
             <div className="flex flex-col items-center">
               <span className="text-[32px] font-extrabold text-brand-navy leading-none">{averageRating}</span>
-              <div className="flex items-center gap-0.5 mt-1">
-                {[...Array(5)].map((_, i) => (
-                  <StarFilled key={i} className={i < Math.round(Number(averageRating)) ? 'text-yellow-400 text-xs' : 'text-gray-200 text-xs'} />
-                ))}
+              <div className="mt-1">
+                <StarDisplay rating={Number(averageRating)} size={16} />
               </div>
               <span className="text-[10px] text-gray-400 font-bold uppercase mt-1">{reviews.length} відгуків</span>
             </div>

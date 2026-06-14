@@ -1,4 +1,4 @@
-import { CarStatus, RentalStatus } from '@common/enums';
+import { CarStatus, RentalStatus, UserRole } from '@common/enums';
 import {
   Injectable,
   NotFoundException,
@@ -151,6 +151,21 @@ export class RentalsService {
     if (!rental) {
       throw new NotFoundException(`Rental with ID ${id} not found`);
     }
+    return rental;
+  }
+
+  async findOneForUser(id: number, user: AuthUser): Promise<Rental> {
+    const rental = await this.findOne(id);
+
+    const isClient = rental.clientId === user.id;
+    const isCompanyStaff =
+      user.companyId != null && rental.car?.companyId === user.companyId;
+    const isAdmin = user.role === UserRole.ADMIN;
+
+    if (!isClient && !isCompanyStaff && !isAdmin) {
+      throw new ForbiddenException('Доступ заборонено');
+    }
+
     return rental;
   }
 

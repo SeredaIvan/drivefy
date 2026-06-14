@@ -97,15 +97,18 @@ export class RentalsController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get a rental by id',
-    description: 'Returns a single rental record by its ID.',
+    description: 'Returns the rental only if the requester is the client, belongs to the car company, or is an admin.',
   })
   @ApiParam({ name: 'id', description: 'Rental ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'The found rental record.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Rental not found.' })
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.rentalsService.findOne(id);
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Access denied.' })
+  findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
+    return this.rentalsService.findOneForUser(id, user);
   }
 
   @Patch(':id')

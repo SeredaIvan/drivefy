@@ -66,6 +66,7 @@ export interface ICar {
   insurancePolicyNumber?: string;
   insuranceExpiryDate?: string;
   manualConfirmation?: boolean;
+  averageRating?: number | null;
 
   carBrand?: ICarBrand;
   carModel?: ICarModel;
