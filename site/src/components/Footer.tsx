@@ -45,7 +45,6 @@ export const Footer = () => {
           <h4 className="text-[18px] font-bold text-white">Швидкі посилання</h4>
           <nav className="flex flex-col gap-4">
             <Link href="/rent" className="text-gray-400 hover:text-brand-accent transition-colors">Оренда авто</Link>
-            <Link href="/business" className="text-gray-400 hover:text-brand-accent transition-colors">Для бізнесу</Link>
             <Link href="/about" className="text-gray-400 hover:text-brand-accent transition-colors">Про нас</Link>
             <Link href="/blog" className="text-gray-400 hover:text-brand-accent transition-colors">Блог</Link>
           </nav>
@@ -55,8 +54,6 @@ export const Footer = () => {
         <div className="flex flex-col gap-6">
           <h4 className="text-[18px] font-bold text-white">Інформація</h4>
           <nav className="flex flex-col gap-4">
-            <Link href="/privacy" className="text-gray-400 hover:text-brand-accent transition-colors">Політика конфіденційності</Link>
-            <Link href="/terms" className="text-gray-400 hover:text-brand-accent transition-colors">Умови використання</Link>
             <Link href="/faq" className="text-gray-400 hover:text-brand-accent transition-colors">Питання та відповіді</Link>
             <Link href="/contacts" className="text-gray-400 hover:text-brand-accent transition-colors">Контакти</Link>
           </nav>

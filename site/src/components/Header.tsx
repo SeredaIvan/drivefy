@@ -80,10 +80,6 @@ export async function Header() {
             <CitiesNav />
           </Suspense>
 
-          <NavLink href="/business">
-            Для бізнесу
-          </NavLink>
-
           <Dropdown label="Стати партнером" options={partnerOptions} />
 
           <NavLink href="/about">
