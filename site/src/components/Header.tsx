@@ -76,7 +76,7 @@ export async function Header() {
             <CitiesNav />
           </Suspense>
 
-          <NavLink href="/partners/owners">Стати партнером</NavLink>
+            <NavLink href="/partners/owners">Стати партнером</NavLink>
 
           <NavLink href="/about">Про нас</NavLink>
 

@@ -55,21 +55,9 @@ export const Footer = () => {
         <div className="flex flex-col gap-6">
           <h4 className="text-[18px] font-bold text-white">Швидкі посилання</h4>
           <nav className="flex flex-col gap-4">
-            <Link href="/rent" className="text-gray-400 hover:text-brand-accent transition-colors">
-              Оренда авто
-            </Link>
-            <Link
-              href="/business"
-              className="text-gray-400 hover:text-brand-accent transition-colors"
-            >
-              Для бізнесу
-            </Link>
-            <Link href="/about" className="text-gray-400 hover:text-brand-accent transition-colors">
-              Про нас
-            </Link>
-            <Link href="/blog" className="text-gray-400 hover:text-brand-accent transition-colors">
-              Блог
-            </Link>
+            <Link href="/rent" className="text-gray-400 hover:text-brand-accent transition-colors">Оренда авто</Link>
+            <Link href="/about" className="text-gray-400 hover:text-brand-accent transition-colors">Про нас</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-brand-accent transition-colors">Блог</Link>
           </nav>
         </div>
 
@@ -77,24 +65,8 @@ export const Footer = () => {
         <div className="flex flex-col gap-6">
           <h4 className="text-[18px] font-bold text-white">Інформація</h4>
           <nav className="flex flex-col gap-4">
-            <Link
-              href="/privacy"
-              className="text-gray-400 hover:text-brand-accent transition-colors"
-            >
-              Політика конфіденційності
-            </Link>
-            <Link href="/terms" className="text-gray-400 hover:text-brand-accent transition-colors">
-              Умови використання
-            </Link>
-            <Link href="/faq" className="text-gray-400 hover:text-brand-accent transition-colors">
-              Питання та відповіді
-            </Link>
-            <Link
-              href="/contacts"
-              className="text-gray-400 hover:text-brand-accent transition-colors"
-            >
-              Контакти
-            </Link>
+            <Link href="/faq" className="text-gray-400 hover:text-brand-accent transition-colors">Питання та відповіді</Link>
+            <Link href="/contacts" className="text-gray-400 hover:text-brand-accent transition-colors">Контакти</Link>
           </nav>
         </div>
 
@@ -119,12 +91,7 @@ export const Footer = () => {
 
       {/* Bottom Bar */}
       <div className="max-w-[1600px] mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-500 text-sm">
-        <p className="!text-gray-500 text-sm font-normal">
-          © {currentYear} Drivefy. Всі права захищено.
-        </p>
-        <div className="flex gap-6">
-          <span>Розроблено з ❤️ для вашого комфорту</span>
-        </div>
+        <p className="!text-gray-500 text-sm font-normal">© {currentYear} Drivefy. Всі права захищено.</p>
       </div>
     </footer>
   );
