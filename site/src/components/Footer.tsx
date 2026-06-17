@@ -81,9 +81,6 @@ export const Footer = () => {
       {/* Bottom Bar */}
       <div className="max-w-[1600px] mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-500 text-sm">
         <p className="!text-gray-500 text-sm font-normal">© {currentYear} Drivefy. Всі права захищено.</p>
-        <div className="flex gap-6">
-          <span>Розроблено з ❤️ для вашого комфорту</span>
-        </div>
       </div>
     </footer>
   );
