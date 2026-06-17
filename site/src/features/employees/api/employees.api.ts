@@ -42,6 +42,14 @@ export const employeesApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.USER],
     }),
+    updateProfile: builder.mutation<IApiResponse<IEmployee>, Partial<IEmployee> & { password?: string }>({
+      query: (body) => ({
+        url: '/users/profile',
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: [ApiTagTypes.USER],
+    }),
   }),
   overrideExisting: false,
 });
@@ -51,4 +59,5 @@ export const {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
   useDeleteEmployeeMutation,
+  useUpdateProfileMutation,
 } = employeesApi;

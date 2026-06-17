@@ -116,6 +116,13 @@ export class User extends Model<UserAttributes, UserCreationAttributes> implemen
   })
   stripeCustomerId: string;
 
+  @Column({
+    type: DataType.STRING(255),
+    field: 'avatar_url',
+    allowNull: true,
+  })
+  avatarUrl: string;
+
   @HasMany(() => Rental, 'clientId')
   rentals: Rental[];
 

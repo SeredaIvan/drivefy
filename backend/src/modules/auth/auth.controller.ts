@@ -1,6 +1,7 @@
 import { Controller, Request, Post, UseGuards, Body, Res, Get } from '@nestjs/common';
 import * as express from 'express';
 import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
 import { LocalAuthGuard } from './local-auth.guard';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
@@ -11,7 +12,10 @@ import { RegisterOwnerWithCompanyDto } from './dto/register-owner-with-company.d
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private usersService: UsersService,
+  ) {}
 
   @UseGuards(LocalAuthGuard)
   @Post('login')
@@ -61,7 +65,14 @@ export class AuthController {
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponse({ status: 200, description: 'Returns current user data' })
   async getMe(@Request() req) {
-    // req.user is populated by JwtStrategy
-    return req.user;
+    // req.user is populated by JwtStrategy from the JWT payload, which does not
+    // include mutable fields like avatarUrl. Load fresh data from the DB so the
+    // client always gets the current profile (e.g. after an avatar change).
+    const user = await this.usersService.findOne(req.user.id);
+    if (!user) {
+      return req.user;
+    }
+    const { password, ...result } = user.get({ plain: true });
+    return result;
   }
 }

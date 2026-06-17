@@ -6,9 +6,10 @@ import { PickupPoint } from '../../models/pickup-point.model';
 import { City } from '../../models/city.model';
 import { CompanyService } from './company.service';
 import { CompanyController } from './company.controller';
+import { FilesModule } from '../files/files.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([Company, User, PickupPoint, City])],
+  imports: [SequelizeModule.forFeature([Company, User, PickupPoint, City]), FilesModule],
   providers: [CompanyService],
   controllers: [CompanyController],
   exports: [CompanyService],

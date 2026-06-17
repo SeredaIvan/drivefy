@@ -23,6 +23,7 @@ import { InsuranceController } from './insurance.controller';
 import { FuelTypeController } from './fuel-type.controller';
 import { TransmissionTypeController } from './transmission-type.controller';
 import { LocationModule } from '../location/location.module';
+import { FilesModule } from '../files/files.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { LocationModule } from '../location/location.module';
       TransmissionType,
     ]),
     LocationModule,
+    FilesModule,
   ],
   providers: [
     CarsService,

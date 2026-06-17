@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser, AuthUser } from '../../decorators/current-user.decorator';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserQueryDto } from './dto/user-query.dto';
 
 @ApiTags('Users')
@@ -32,6 +33,12 @@ export class UsersController {
       throw new ForbiddenException('User is not associated with any company');
     }
     return user.companyId;
+  }
+
+  @Patch('profile')
+  @ApiOperation({ summary: 'Update the authenticated user profile' })
+  async updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateProfile(user.id, dto);
   }
 
   @Get('company-employees')

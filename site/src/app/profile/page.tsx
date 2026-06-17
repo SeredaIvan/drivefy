@@ -9,7 +9,14 @@ import { ProfileInfo, ProfileSidebar } from '@/features/users/components/Profile
 
 export default function ProfilePage() {
   const user = useSelector(selectCurrentUser);
-  const { handleLogout, isLoggingOut } = useProfileLogic();
+  const {
+    handleLogout,
+    isLoggingOut,
+    handleUpdateProfile,
+    isUpdating,
+    handleAvatarUpload,
+    isUploading,
+  } = useProfileLogic();
 
   if (!user) {
     return (
@@ -26,7 +33,13 @@ export default function ProfilePage() {
         <h1 className="text-4xl font-bold text-brand-navy">Мій профіль</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <ProfileInfo user={user} />
+          <ProfileInfo
+            user={user}
+            onUpdate={handleUpdateProfile}
+            isUpdating={isUpdating}
+            onAvatarUpload={handleAvatarUpload}
+            isAvatarUploading={isUploading}
+          />
           <ProfileSidebar onLogout={handleLogout} isLoggingOut={isLoggingOut} />
         </div>
       </div>
