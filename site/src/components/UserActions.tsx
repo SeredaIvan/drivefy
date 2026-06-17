@@ -14,6 +14,7 @@ import { IUser } from '@common';
 import { NavLink } from './ui/NavLink';
 import { HeartOutlined, UserOutlined } from '@ant-design/icons';
 import { selectFavoritesItems, selectIsFavoritesRehydrated } from '@/store/favorites.slice';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 
 interface Props {
   initialUser?: Partial<IUser> | null;
@@ -60,10 +61,21 @@ export const UserActions = ({ initialUser = null }: Props) => {
         {renderFavorites()}
         <Link
           href="/profile"
-          className="w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105 border-[2px] border-[#171717]"
+          className="w-12 h-12 flex items-center justify-center bg-gray-50 hover:bg-gray-100 rounded-full transition-all hover:scale-105 border-[2px] border-[#171717] overflow-hidden"
           title="Профіль"
         >
-          <UserOutlined className="text-[22px] text-brand-navy" />
+          {currentUser.avatarUrl ? (
+            <Image
+              src={getFullImageUrl(currentUser.avatarUrl)}
+              alt="Профіль"
+              width={48}
+              height={48}
+              unoptimized
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <UserOutlined className="text-[22px] text-brand-navy" />
+          )}
         </Link>
       </div>
     );

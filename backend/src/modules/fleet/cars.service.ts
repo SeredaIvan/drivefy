@@ -17,12 +17,14 @@ import { MaintenanceRecord } from '../../models/maintenance-record.model';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 import { FindCarsQueryDto } from './dto/find-cars-query.dto';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class CarsService {
   constructor(
     @InjectModel(Car)
     private carModel: typeof Car,
+    private filesService: FilesService,
   ) {}
 
   private validateInsurance(status: CarStatus, data: any) {
@@ -324,12 +326,24 @@ export class CarsService {
 
     this.validateInsurance(newStatus, mergedData);
 
-    return car.update(updateCarDto);
+    const previousImages = car.images ?? [];
+    const updated = await car.update(updateCarDto);
+
+    // Delete image files that were removed from the gallery (best-effort).
+    if (updateCarDto.images) {
+      const removed = previousImages.filter((p) => !updateCarDto.images!.includes(p));
+      await this.filesService.deleteFiles(removed);
+    }
+
+    return updated;
   }
 
   async remove(id: string): Promise<void> {
     const car = await this.findOne(id);
+    const orphaned = [...(car.images ?? []), car.imageUrl];
     await car.destroy();
+    // Clean up all image files belonging to the deleted car (best-effort).
+    await this.filesService.deleteFiles(orphaned);
   }
 
   async updateStatus(id: string, status: CarStatus): Promise<Car> {

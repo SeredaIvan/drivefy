@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { IUser } from '@common';
 import { Button } from './ui/Button';
+import { getFullImageUrl } from '@/common/utils/image.utils';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -84,8 +85,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           {/* User Profile Summary (if logged in) */}
           {user && (
             <div className="bg-gray-50 p-4 rounded-2xl flex items-center gap-3">
-              <div className="w-10 h-10 bg-brand-accent/10 rounded-full flex items-center justify-center text-brand-accent font-bold">
-                {user.name?.[0] || 'U'}
+              <div className="w-10 h-10 bg-brand-accent/10 rounded-full flex items-center justify-center text-brand-accent font-bold overflow-hidden">
+                {user.avatarUrl ? (
+                  <Image
+                    src={getFullImageUrl(user.avatarUrl)}
+                    alt="Avatar"
+                    width={40}
+                    height={40}
+                    unoptimized
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  user.name?.[0] || 'U'
+                )}
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-brand-navy text-sm">

@@ -8,6 +8,7 @@ export interface IUser {
   role: UserRole;
   phone: string;
   companyId?: number;
+  avatarUrl?: string;
 }
 
 export interface IEmployee extends IUser {
