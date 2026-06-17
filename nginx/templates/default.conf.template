@@ -16,15 +16,10 @@ ssl_session_timeout 1d;
 ssl_session_cache shared:MozSSL:10m;
 ssl_session_tickets off;
 
-# --- HTTP: serve the ACME challenge, redirect everything else to HTTPS ---
+# --- HTTP -> HTTPS redirect (certs are issued on the host via certbot --standalone) ---
 server {
     listen 80;
     server_name ${DOMAIN} www.${DOMAIN};
-
-    # Let's Encrypt webroot challenge (must stay on plain HTTP).
-    location /.well-known/acme-challenge/ {
-        root /var/www/certbot;
-    }
 
     # Force HTTPS and the apex host.
     location / {
