@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { Card, Col, Row, Statistic, Segmented, Empty } from 'antd';
@@ -377,25 +378,48 @@ export default function WorkspacePage() {
               <Empty description="Відгуків ще немає" />
             ) : (
               <div className="flex flex-col gap-4 max-h-[460px] overflow-y-auto pr-1">
-                {reviews.map((r) => (
-                  <div
-                    key={r.id}
-                    className="flex flex-col gap-1.5 pb-4 border-b border-gray-50 last:border-0 last:pb-0"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-brand-navy text-sm truncate">
-                        {r.author?.name} {r.author?.surname}
-                      </span>
-                      <StarDisplay rating={r.rating} size={13} />
+                {reviews.map((r) => {
+                  const content = (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-brand-navy text-sm truncate">
+                          {r.author?.name} {r.author?.surname}
+                        </span>
+                        <StarDisplay rating={r.rating} size={13} />
+                      </div>
+                      {(r.car?.carBrand?.name || r.car?.carModel?.name) && (
+                        <span className="text-[11px] text-gray-400 font-medium">
+                          {r.car?.carBrand?.name} {r.car?.carModel?.name}
+                        </span>
+                      )}
+                      {r.comment && (
+                        <p className="text-sm text-gray-600 leading-snug">{r.comment}</p>
+                      )}
+                      {r.rentalId && (
+                        <span className="text-[11px] font-semibold text-brand-accent mt-0.5">
+                          Бронювання #{r.rentalId} →
+                        </span>
+                      )}
+                    </>
+                  );
+
+                  return r.rentalId ? (
+                    <Link
+                      key={r.id}
+                      href={`/workspace/rentals?rentalId=${r.rentalId}`}
+                      className="flex flex-col gap-1.5 pb-4 border-b border-gray-50 last:border-0 last:pb-0 -mx-2 px-2 py-1 rounded-lg hover:bg-gray-50 transition-colors"
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <div
+                      key={r.id}
+                      className="flex flex-col gap-1.5 pb-4 border-b border-gray-50 last:border-0 last:pb-0"
+                    >
+                      {content}
                     </div>
-                    {(r.car?.carBrand?.name || r.car?.carModel?.name) && (
-                      <span className="text-[11px] text-gray-400 font-medium">
-                        {r.car?.carBrand?.name} {r.car?.carModel?.name}
-                      </span>
-                    )}
-                    {r.comment && <p className="text-sm text-gray-600 leading-snug">{r.comment}</p>}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </Card>

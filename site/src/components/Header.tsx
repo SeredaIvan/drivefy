@@ -50,11 +50,6 @@ export async function Header() {
   );
   const cityOptions = await getCityOptions();
 
-  const partnerOptions = [
-    { label: 'Для власників авто', href: '/partners/owners' },
-    { label: 'Для СТО', href: '/partners/service' },
-  ];
-
   return (
     <header className="w-full py-[17px] border-b border-gray-100 flex items-center justify-center bg-white px-4 md:px-6 sticky top-0 z-[90]">
       <div className="max-w-[1440px] w-full flex items-center justify-between">
@@ -81,9 +76,7 @@ export async function Header() {
             <CitiesNav />
           </Suspense>
 
-          <NavLink href="/business">Для бізнесу</NavLink>
-
-          <Dropdown label="Стати партнером" options={partnerOptions} />
+          <NavLink href="/partners/owners">Стати партнером</NavLink>
 
           <NavLink href="/about">Про нас</NavLink>
 
