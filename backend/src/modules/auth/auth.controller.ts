@@ -17,6 +17,26 @@ export class AuthController {
     private usersService: UsersService,
   ) {}
 
+  /**
+   * Auth cookie options. `secure` must reflect the real transport: a `Secure`
+   * cookie is silently dropped by the browser over plain HTTP. Behind a non-TLS
+   * reverse proxy set `COOKIE_SECURE=false`; otherwise it defaults to the old
+   * NODE_ENV-based behaviour.
+   */
+  private cookieOptions(): express.CookieOptions {
+    const secure =
+      process.env.COOKIE_SECURE !== undefined
+        ? process.env.COOKIE_SECURE === 'true'
+        : process.env.NODE_ENV === 'production';
+
+    return {
+      httpOnly: true,
+      secure,
+      sameSite: 'lax',
+      path: '/',
+    };
+  }
+
   @UseGuards(LocalAuthGuard)
   @Post('login')
   @ApiOperation({ summary: 'User login' })
@@ -29,10 +49,7 @@ export class AuthController {
   ) {
     const result = await this.authService.login(req.user);
     res.cookie('token', result.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
+      ...this.cookieOptions(),
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
     return { user: req.user };
@@ -55,7 +72,8 @@ export class AuthController {
   @Post('logout')
   @ApiOperation({ summary: 'User logout' })
   async logout(@Res({ passthrough: true }) res: express.Response) {
-    res.clearCookie('token');
+    // clearCookie must use matching attributes (path/secure/sameSite) to delete it.
+    res.clearCookie('token', this.cookieOptions());
     return { message: 'Success' };
   }
 
