@@ -97,26 +97,14 @@ services:
       DOMAIN: ${DOMAIN}
     volumes:
       - ./nginx/templates:/etc/nginx/templates:ro
-      - ./certbot/conf:/etc/letsencrypt:ro
-      - ./certbot/www:/var/www/certbot:ro
-    # Render the ${DOMAIN} template first (the image only auto-runs envsubst when
-    # the command starts with `nginx`, which ours doesn't), then reload every 6h
-    # so renewed certificates are picked up without downtime.
-    command: /bin/sh -c "/docker-entrypoint.d/20-envsubst-on-templates.sh; while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g 'daemon off;'"
+      # Certificates are issued on the host with `certbot --standalone` and
+      # mounted read-only. nginx reads them at /etc/letsencrypt/live/$DOMAIN/.
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - frontend
       - backend
     networks:
       - internal
-
-  certbot:
-    image: certbot/certbot
-    restart: unless-stopped
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    # Attempt renewal twice a day; certbot only renews when near expiry.
-    entrypoint: /bin/sh -c "trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;"
 
 volumes:
   postgres_data:
