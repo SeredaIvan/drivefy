@@ -25,14 +25,9 @@ if [ -d "$DATA_PATH/conf/live/$DOMAIN" ]; then
   case "$resp" in [Yy]*) ;; *) echo "Aborted."; exit 0 ;; esac
 fi
 
-echo "### Downloading recommended TLS parameters ..."
+# SSL parameters are inlined directly in nginx/templates/default.conf.template,
+# so there is no need to download options-ssl-nginx.conf / ssl-dhparams.pem.
 mkdir -p "$DATA_PATH/conf" "$DATA_PATH/www"
-if [ ! -e "$DATA_PATH/conf/options-ssl-nginx.conf" ] || [ ! -e "$DATA_PATH/conf/ssl-dhparams.pem" ]; then
-  curl -sfL "https://raw.githubusercontent.com/certbot/certbot/master/certbot-nginx/src/certbot_nginx/_internal/tls_configs/options-ssl-nginx.conf" \
-    > "$DATA_PATH/conf/options-ssl-nginx.conf"
-  curl -sfL "https://raw.githubusercontent.com/certbot/certbot/master/certbot/certbot/ssl-dhparams.pem" \
-    > "$DATA_PATH/conf/ssl-dhparams.pem"
-fi
 
 echo "### Creating a dummy certificate so nginx can start ..."
 LIVE_PATH="/etc/letsencrypt/live/$DOMAIN"
