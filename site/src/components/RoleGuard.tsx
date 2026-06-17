@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { selectCurrentUser, selectIsAuthenticated } from '@/store/auth.slice';
-import { UserRole } from "@common";
+import { UserRole } from '@common';
 import { RootState } from '@/store';
 
 interface RoleGuardProps {
@@ -16,10 +16,10 @@ interface RoleGuardProps {
 /**
  * A centralized guard component that restricts access based on user roles.
  */
-export const RoleGuard: React.FC<RoleGuardProps> = ({ 
-  children, 
-  allowedRoles, 
-  redirectTo = '/' 
+export const RoleGuard: React.FC<RoleGuardProps> = ({
+  children,
+  allowedRoles,
+  redirectTo = '/',
 }) => {
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -55,9 +55,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
   if (!isHydrated || (isAuthenticated && user && !rolesArray.includes(user.role as UserRole))) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-brand-light-gray">
-        <div className="animate-pulse text-brand-navy font-bold text-xl">
-          Перевірка доступу...
-        </div>
+        <div className="animate-pulse text-brand-navy font-bold text-xl">Перевірка доступу...</div>
       </div>
     );
   }

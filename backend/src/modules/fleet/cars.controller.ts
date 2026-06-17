@@ -69,6 +69,16 @@ export class CarsController {
     return this.carsService.findPopularByCity(cityId, limit);
   }
 
+  @Get('count')
+  @ApiOperation({
+    summary: 'Get total car count',
+    description: 'Returns the total number of cars in the catalog.',
+  })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Total car count.' })
+  async count() {
+    return { count: await this.carsService.count() };
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a car by id',

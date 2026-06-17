@@ -6,9 +6,50 @@ upstream frontend {
     server frontend:3001;
 }
 
+# Modern SSL settings (Mozilla "intermediate"), inlined so there is no
+# dependency on downloading certbot's options-ssl-nginx.conf. Applied to every
+# server block below since this file is included in the http context.
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_prefer_server_ciphers off;
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
+ssl_session_timeout 1d;
+ssl_session_cache shared:MozSSL:10m;
+ssl_session_tickets off;
+
+# --- HTTP -> HTTPS redirect (certs are issued on the host via certbot --standalone) ---
 server {
     listen 80;
-    server_name _;
+    server_name ${DOMAIN} www.${DOMAIN};
+
+    # Force HTTPS and the apex host.
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+# --- HTTPS: www -> apex redirect (needs www in the certificate SAN) ---
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+
+    return 301 https://${DOMAIN}$request_uri;
+}
+
+# --- HTTPS ---
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+
+    # HSTS: force HTTPS for 1 year (only sent over HTTPS).
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     client_max_body_size 50M;
 

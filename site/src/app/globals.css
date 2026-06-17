@@ -1,25 +1,36 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --color-brand-light-gray: #F2F3F3;
+  --color-brand-light-gray: #f2f3f3;
   --color-brand-slate: #374151;
   --color-brand-navy-dark: #111827;
-  --color-brand-navy: #1F2937;
-  --color-brand-white: #FAFAFA;
-  --color-brand-black: #0F1115;
-  --color-brand-accent: #F97316;
-  --color-brand-accent-two: #F59E0B;
-  --color-brand-warn: #EF4444;
+  --color-brand-navy: #1f2937;
+  --color-brand-white: #fafafa;
+  --color-brand-black: #0f1115;
+  --color-brand-accent: #f97316;
+  --color-brand-accent-two: #f59e0b;
+  --color-brand-warn: #ef4444;
 
   @keyframes logo-gradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
   }
 }
 
 .animate-logo-hover {
-  background: linear-gradient(-45deg, var(--color-brand-accent), var(--color-brand-accent-two), var(--color-brand-accent));
+  background: linear-gradient(
+    -45deg,
+    var(--color-brand-accent),
+    var(--color-brand-accent-two),
+    var(--color-brand-accent)
+  );
   background-size: 200% 200%;
   animation: logo-gradient 3s ease infinite;
 }
@@ -34,16 +45,13 @@ body {
   color: var(--foreground);
 }
 
-h1 {
-  @apply text-brand-navy font-bold leading-tight;
-}
-
 p {
   @apply text-gray-500 font-medium;
 }
 
 @layer base {
   h1 {
+    @apply text-brand-navy font-bold leading-tight;
     font-size: clamp(2rem, 5vw, 3rem);
   }
 }

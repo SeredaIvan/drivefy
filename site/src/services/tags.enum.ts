@@ -9,4 +9,7 @@ export enum ApiTagTypes {
   PAYMENT = 'Payment',
   PAYMENT_METHOD = 'PaymentMethod',
   FINE = 'Fine',
+  REVIEW = 'Review',
+  STATISTICS = 'Statistics',
+  EXPENSE = 'Expense',
 }

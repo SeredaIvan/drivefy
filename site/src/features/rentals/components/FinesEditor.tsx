@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button, Input, InputNumber, List, Popconfirm, Form, App, Tag } from 'antd';
+import { Button, InputNumber, Popconfirm, Form, App, Tag } from 'antd';
+import { Input } from '@/components/ui/Input';
 import { HistoryOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { formatApiError, IFine } from '@common';
 import {
@@ -26,22 +27,39 @@ export const FinesEditor: React.FC<FinesEditorProps> = ({ rentalId }) => {
   const [form] = Form.useForm();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [historyFineId, setHistoryFineId] = useState<number | null>(null);
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState<number | null>(null);
+  const [errors, setErrors] = useState<{ description?: string; amount?: string }>({});
 
   const total = fines.reduce((sum, f) => sum + parseFloat(f.amount || '0'), 0);
 
   const startEdit = (fine: IFine) => {
     setEditingId(fine.id);
-    form.setFieldsValue({ description: fine.description, amount: parseFloat(fine.amount) });
+    setDescription(fine.description);
+    setAmount(parseFloat(fine.amount));
+    setErrors({});
   };
 
   const resetForm = () => {
     setEditingId(null);
-    form.resetFields();
+    setDescription('');
+    setAmount(null);
+    setErrors({});
   };
 
-  const onFinish = async (values: { description: string; amount: number }) => {
+  const validate = () => {
+    const next: typeof errors = {};
+    if (!description.trim()) next.description = 'Вкажіть опис';
+    if (amount == null || amount <= 0) next.amount = 'Вкажіть суму';
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
     try {
-      const body = { description: values.description, amount: values.amount.toString() };
+      const body = { description: description.trim(), amount: amount!.toString() };
       if (editingId) {
         await updateFine({ id: editingId, body }).unwrap();
         message.success('Штраф оновлено');
@@ -69,52 +87,90 @@ export const FinesEditor: React.FC<FinesEditorProps> = ({ rentalId }) => {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="font-bold text-brand-navy">Штрафи</span>
-        {fines.length > 0 && (
-          <Tag color="red">Разом: ${total.toFixed(2)}</Tag>
-        )}
+        {fines.length > 0 && <Tag color="red">Разом: ${total.toFixed(2)}</Tag>}
       </div>
 
-      <List
-        size="small"
-        loading={isLoading}
-        dataSource={fines}
-        locale={{ emptyText: 'Штрафів немає' }}
-        renderItem={(fine) => (
-          <List.Item
-            actions={[
-              <Button key="hist" type="text" size="small" icon={<HistoryOutlined />} onClick={() => setHistoryFineId(fine.id)} />,
-              <Button key="edit" type="text" size="small" icon={<EditOutlined />} onClick={() => startEdit(fine)} />,
-              <Popconfirm key="del" title="Видалити штраф?" onConfirm={() => onDelete(fine.id)} okText="Так" cancelText="Ні">
-                <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-              </Popconfirm>,
-            ]}
-          >
-            <div className="flex flex-col">
-              <span className="text-brand-navy">{fine.description}</span>
-              <span className="text-xs text-gray-400">${parseFloat(fine.amount).toFixed(2)}</span>
+      {/* Fine list */}
+      {isLoading ? (
+        <div className="text-sm text-gray-400 py-2">Завантаження…</div>
+      ) : fines.length === 0 ? (
+        <div className="text-sm text-gray-400 py-2">Штрафів немає</div>
+      ) : (
+        <div className="flex flex-col divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+          {fines.map((fine) => (
+            <div
+              key={fine.id}
+              className="flex items-center justify-between px-4 py-3 bg-white hover:bg-gray-50 transition-colors"
+            >
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm text-brand-navy truncate">{fine.description}</span>
+                <span className="text-xs text-gray-400">${parseFloat(fine.amount).toFixed(2)}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0 ml-2">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<HistoryOutlined />}
+                  onClick={() => setHistoryFineId(fine.id)}
+                />
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<EditOutlined />}
+                  onClick={() => startEdit(fine)}
+                />
+                <Popconfirm
+                  title="Видалити штраф?"
+                  onConfirm={() => onDelete(fine.id)}
+                  okText="Так"
+                  cancelText="Ні"
+                >
+                  <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+                </Popconfirm>
+              </div>
             </div>
-          </List.Item>
-        )}
-      />
-
-      <Form form={form} layout="vertical" onFinish={onFinish} className="bg-gray-50 p-3 rounded-xl">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Form.Item name="description" rules={[{ required: true, message: 'Вкажіть опис' }]} className="m-0 flex-1">
-            <Input placeholder="Опис порушення" />
-          </Form.Item>
-          <Form.Item name="amount" rules={[{ required: true, message: 'Сума' }]} className="m-0 w-full sm:w-32">
-            <InputNumber placeholder="Сума" min={0} step={0.01} className="w-full" prefix="$" />
-          </Form.Item>
+          ))}
         </div>
-        <div className="flex gap-2 mt-2">
+      )}
+
+      {/* Form */}
+      <form onSubmit={onSubmit} className="bg-gray-50 p-3 rounded-xl flex flex-col gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input
+            placeholder="Опис порушення"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            error={errors.description}
+            containerClassName="flex-1"
+          />
+          <div className="flex flex-col gap-1.5 w-full sm:w-36">
+            <InputNumber
+              placeholder="Сума"
+              min={0}
+              step={0.01}
+              value={amount}
+              onChange={(v) => setAmount(v)}
+              className="w-full h-[48px]"
+              prefix="$"
+            />
+            {errors.amount && (
+              <span className="text-[12px] font-medium text-brand-warn ml-1">{errors.amount}</span>
+            )}
+          </div>
+        </div>
+        <div className="flex gap-2">
           <Button type="primary" htmlType="submit" loading={creating || updating}>
             {editingId ? 'Зберегти' : 'Додати штраф'}
           </Button>
           {editingId && <Button onClick={resetForm}>Скасувати</Button>}
         </div>
-      </Form>
+      </form>
 
-      <FineHistoryDrawer fineId={historyFineId} open={historyFineId != null} onClose={() => setHistoryFineId(null)} />
+      <FineHistoryDrawer
+        fineId={historyFineId}
+        open={historyFineId != null}
+        onClose={() => setHistoryFineId(null)}
+      />
     </div>
   );
 };

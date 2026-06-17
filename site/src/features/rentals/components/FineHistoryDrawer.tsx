@@ -28,13 +28,16 @@ export const FineHistoryDrawer: React.FC<FineHistoryDrawerProps> = ({ fineId, op
   });
 
   return (
-    <Drawer title={`Історія штрафу #${fineId ?? ''}`} open={open} onClose={onClose} width={420}>
+    <Drawer title={`Історія штрафу #${fineId ?? ''}`} open={open} onClose={onClose} size={420}>
       {!isFetching && history.length === 0 ? (
         <Empty description="Історія відсутня" />
       ) : (
         <Timeline
           items={history.map((h) => {
-            const meta = ACTION_META[String(h.action)] ?? { label: String(h.action), color: 'default' };
+            const meta = ACTION_META[String(h.action)] ?? {
+              label: String(h.action),
+              color: 'default',
+            };
             const who = h.changedBy ? `${h.changedBy.name} ${h.changedBy.surname}` : 'Невідомо';
             return {
               color: meta.color,
@@ -52,7 +55,9 @@ export const FineHistoryDrawer: React.FC<FineHistoryDrawerProps> = ({ fineId, op
                       <div key={field} className="text-sm">
                         <span className="font-semibold">{FIELD_LABELS[field] ?? field}: </span>
                         {change?.before !== undefined && (
-                          <span className="line-through text-gray-400 mr-1">{String(change.before)}</span>
+                          <span className="line-through text-gray-400 mr-1">
+                            {String(change.before)}
+                          </span>
                         )}
                         {change?.after !== undefined && (
                           <span className="text-brand-navy">{String(change.after)}</span>

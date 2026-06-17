@@ -1,6 +1,31 @@
-import { RentalStatus, FineHistoryAction } from '@common/enums';
+import { RentalStatus, FineHistoryAction, ExpenseCategory } from '@common/enums';
 import { IUser } from './users';
 import { ICar } from './cars';
+
+export interface IExpense {
+  id: number;
+  carId: string;
+  rentalId?: number | null;
+  category: ExpenseCategory;
+  description?: string | null;
+  amount: string;
+  date: string;
+  createdBy?: number | null;
+  car?: ICar;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface IReview {
+  id: number;
+  carId: string;
+  rentalId?: number;
+  createdBy: number;
+  rating: number;
+  comment?: string;
+  date: string;
+  author?: { name: string; surname: string };
+}
 
 export interface IFine {
   id: number;
@@ -44,4 +69,5 @@ export interface IRental {
   car?: ICar;
   employee?: IUser;
   fines?: IFine[];
+  reviews?: IReview[];
 }

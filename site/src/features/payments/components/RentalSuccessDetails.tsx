@@ -55,10 +55,13 @@ export const RentalSuccessDetails: React.FC<RentalSuccessDetailsProps> = ({
         </div>
         {(brand || model) && (
           <div className="flex justify-between">
-            <span className="text-gray-400">Автомобіль</span>
-            <span className="font-bold text-brand-navy">
+            <span className="text-gray-400">Транспорт</span>
+            <Link
+              href={`/cars/${rental.carId}`}
+              className="font-bold text-brand-navy hover:text-brand-accent transition-colors underline decoration-dotted underline-offset-4"
+            >
               {brand} {model}
-            </span>
+            </Link>
           </div>
         )}
         <div className="flex justify-between">
@@ -71,10 +74,13 @@ export const RentalSuccessDetails: React.FC<RentalSuccessDetailsProps> = ({
         {pickup && (
           <div className="flex justify-between">
             <span className="text-gray-400">Пункт видачі</span>
-            <span className="font-bold text-brand-navy text-right">
+            <Link
+              href={`/pickup/${pickup.id}`}
+              className="font-bold text-brand-navy hover:text-brand-accent transition-colors underline decoration-dotted underline-offset-4 text-right"
+            >
               {pickup.name}
               {pickup.city?.name ? `, ${pickup.city.name}` : ''}
-            </span>
+            </Link>
           </div>
         )}
         <div className="flex justify-between border-t border-gray-100 pt-3">

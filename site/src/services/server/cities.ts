@@ -1,5 +1,5 @@
 import { fetchWithAuth } from './base';
-import { ICollectionResponse } from "@common";
+import { ICollectionResponse } from '@common';
 
 export async function getPopularCities(limit = 5) {
   const data = await fetchWithAuth<ICollectionResponse<any>>('/cities/popular', {
@@ -7,7 +7,7 @@ export async function getPopularCities(limit = 5) {
     revalidate: 86400,
     tags: ['cities'],
   });
-  
+
   return data?.items || [];
 }
 
@@ -16,6 +16,6 @@ export async function getAllCities() {
     revalidate: 86400,
     tags: ['cities'],
   });
-  
+
   return data?.items || [];
 }

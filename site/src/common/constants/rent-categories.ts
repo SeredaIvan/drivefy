@@ -2,7 +2,7 @@ export enum RentCarCategory {
   ECONOMY = 'economy',
   BUSINESS = 'business',
   PREMIUM = 'premium',
-/*  MINIVAN = 'minivan',
+  /*  MINIVAN = 'minivan',
   MICROBUS = 'microbus',*/
 }
 
@@ -31,7 +31,7 @@ export const RENT_CAR_CATEGORIES: Record<RentCarCategory, IRentCarCategoryInfo> 
     name: 'Преміум',
     minPrice: 81,
   },
-/*  [RentCarCategory.MINIVAN]: {
+  /*  [RentCarCategory.MINIVAN]: {
     id: RentCarCategory.MINIVAN,
     name: 'Мінівен',
     // Could also filter by typeId if backend has one for minivan

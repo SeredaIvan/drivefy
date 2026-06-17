@@ -1,13 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Typography } from 'antd';
 import { useRentalsLogic } from '../hooks/useRentalsLogic';
+import { useGetRentalByIdQuery } from '../api/rentals.api';
 import { RentalsTable } from './RentalsTable';
 import { RentalsFilterPanel } from './RentalsFilterPanel';
 import { RentalDetailsModal } from './RentalDetailsModal';
-import { IPaginatedResponse } from "@common";
-import { IRental } from "@common";
+import { IPaginatedResponse } from '@common';
+import { IRental } from '@common';
 
 const { Title } = Typography;
 
@@ -16,11 +17,26 @@ interface RentalsManagementProps {
   searchParams: any;
 }
 
-export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialData, searchParams }) => {
-  const {
-    state,
-    handlers
-  } = useRentalsLogic();
+export const RentalsManagement: React.FC<RentalsManagementProps> = ({
+  initialData,
+  searchParams,
+}) => {
+  const { state, handlers } = useRentalsLogic();
+
+  // Deep-link support: `?rentalId=` (e.g. from the dashboard's recent reviews)
+  // fetches that rental and opens the details modal automatically.
+  const deepLinkId = searchParams?.rentalId ? Number(searchParams.rentalId) : undefined;
+  const { data: deepLinkRental } = useGetRentalByIdQuery(deepLinkId as number, {
+    skip: !deepLinkId || Number.isNaN(deepLinkId),
+  });
+  const openedRef = useRef<number | null>(null);
+  useEffect(() => {
+    const rental = deepLinkRental?.data;
+    if (rental && openedRef.current !== rental.id) {
+      openedRef.current = rental.id;
+      handlers.showDetails(rental);
+    }
+  }, [deepLinkRental, handlers]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +54,7 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialDat
         onCarFilter={handlers.handleCarFilter}
       />
 
-      <RentalsTable 
+      <RentalsTable
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
@@ -46,7 +62,7 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({ initialDat
         onChange={handlers.handleTableChange}
       />
 
-      <RentalDetailsModal 
+      <RentalDetailsModal
         visible={state.isModalVisible}
         rental={state.selectedRental}
         isLoading={state.isLoading}

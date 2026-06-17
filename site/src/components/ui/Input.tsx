@@ -6,20 +6,16 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   containerClassName?: string;
 }
 
-export const Input: React.FC<InputProps> = ({ 
-  label, 
-  error, 
-  className = '', 
+export const Input: React.FC<InputProps> = ({
+  label,
+  error,
+  className = '',
   containerClassName = '',
-  ...props 
+  ...props
 }) => {
   return (
     <div className={`flex flex-col gap-1.5 w-full ${containerClassName}`}>
-      {label && (
-        <label className="text-[14px] font-semibold text-brand-navy ml-1">
-          {label}
-        </label>
-      )}
+      {label && <label className="text-[14px] font-semibold text-brand-navy ml-1">{label}</label>}
       <input
         className={`
           w-full h-[48px] px-4 
@@ -36,11 +32,7 @@ export const Input: React.FC<InputProps> = ({
         `}
         {...props}
       />
-      {error && (
-        <span className="text-[12px] font-medium text-brand-warn ml-1">
-          {error}
-        </span>
-      )}
+      {error && <span className="text-[12px] font-medium text-brand-warn ml-1">{error}</span>}
     </div>
   );
 };

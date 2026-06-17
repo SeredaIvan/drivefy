@@ -3,16 +3,16 @@ import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
-import { 
-  useCreateEmployeeMutation, 
-  useUpdateEmployeeMutation, 
-  useDeleteEmployeeMutation 
+import {
+  useCreateEmployeeMutation,
+  useUpdateEmployeeMutation,
+  useDeleteEmployeeMutation,
 } from '../api/employees.api';
 import { useGetCompanyPickupPointsQuery } from '@/services/features/pickup-points.api';
 import { EmployeeService } from '../services/employee.service';
-import { IEmployee, formatApiError, ICreateEmployeeRequest } from "@common";
+import { IEmployee, formatApiError, ICreateEmployeeRequest } from '@common';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from "@common";
+import { WorkspaceEntityType } from '@common';
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -53,15 +53,19 @@ export const useEmployeesLogic = () => {
   };
 
   const handleTableChange = (
-    pagination: TablePaginationConfig, 
-    _filters: any, 
-    sorter: SorterResult<IEmployee> | SorterResult<IEmployee>[]
+    pagination: TablePaginationConfig,
+    _filters: any,
+    sorter: SorterResult<IEmployee> | SorterResult<IEmployee>[],
   ) => {
     const s = Array.isArray(sorter) ? sorter[0] : sorter;
     updateUrl({
       page: pagination.current,
       limit: pagination.pageSize,
-      sortBy: s.order ? (Array.isArray(s.field) ? s.field.join('.') : (s.field as string)) : undefined,
+      sortBy: s.order
+        ? Array.isArray(s.field)
+          ? s.field.join('.')
+          : (s.field as string)
+        : undefined,
       sortOrder: s.order === 'ascend' ? 'ASC' : s.order === 'descend' ? 'DESC' : undefined,
     });
   };
@@ -135,6 +139,6 @@ export const useEmployeesLogic = () => {
       handleSearch,
       handleRoleFilter,
       handleTableChange,
-    }
+    },
   };
 };

@@ -14,6 +14,7 @@ import {
 import { RentalService } from '../services/rental.service';
 import { QrScanner } from './QrScanner';
 import { FinesEditor } from './FinesEditor';
+import { ExpensesEditor } from './ExpensesEditor';
 
 /** Extracts the rental id from a `drivefy:rental:<id>` QR payload or a bare number. */
 function parseRentalId(text: string): number | null {
@@ -147,12 +148,18 @@ export const HandoverPanel: React.FC = () => {
               </div>
               <div>
                 <div className="text-xs uppercase text-gray-400 font-bold">Сума</div>
-                <div className="font-bold text-brand-navy">${parseFloat(rental.total_amount).toFixed(2)}</div>
+                <div className="font-bold text-brand-navy">
+                  ${parseFloat(rental.total_amount).toFixed(2)}
+                </div>
               </div>
             </div>
 
             <div className="flex gap-2">
-              {rental.isPaid ? <Tag color="success">Оплачено</Tag> : <Tag color="warning">Не оплачено</Tag>}
+              {rental.isPaid ? (
+                <Tag color="success">Оплачено</Tag>
+              ) : (
+                <Tag color="warning">Не оплачено</Tag>
+              )}
               {rental.needsConfirmation && (
                 <Tag color={rental.isConfirmed ? 'green' : 'orange'}>
                   {rental.isConfirmed ? 'Підтверджено' : 'Очікує підтвердження'}
@@ -164,13 +171,22 @@ export const HandoverPanel: React.FC = () => {
 
             {/* Status-aware handover action */}
             {rental.status === RentalStatus.AWAITING_PICKUP && (
-              <Button type="primary" size="large" loading={issuing} onClick={() => doAction('issue')}>
-                Видати авто клієнту
-              </Button>
+              <div className="flex flex-col gap-4">
+                <ExpensesEditor carId={rental.carId} rentalId={rental.id} />
+                <Button
+                  type="primary"
+                  size="large"
+                  loading={issuing}
+                  onClick={() => doAction('issue')}
+                >
+                  Видати авто клієнту
+                </Button>
+              </div>
             )}
 
             {rental.status === RentalStatus.ACTIVE && (
               <div className="flex flex-col gap-4">
+                <ExpensesEditor carId={rental.carId} rentalId={rental.id} />
                 <FinesEditor rentalId={rental.id} />
                 <Button
                   type="primary"
@@ -192,7 +208,8 @@ export const HandoverPanel: React.FC = () => {
               </p>
             )}
 
-            {(rental.status === RentalStatus.COMPLETED || rental.status === RentalStatus.CANCELLED) && (
+            {(rental.status === RentalStatus.COMPLETED ||
+              rental.status === RentalStatus.CANCELLED) && (
               <p className="text-gray-500">Ця оренда вже завершена або скасована.</p>
             )}
           </div>

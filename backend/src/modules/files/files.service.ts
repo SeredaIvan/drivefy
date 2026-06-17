@@ -53,4 +53,38 @@ export class FilesService {
 
     return uploadedPaths;
   }
+
+  /**
+   * Best-effort deletion of previously uploaded files by their web paths
+   * (e.g. "/uploads/users/2026/06/17/abc.webp"). Missing files and other
+   * errors are swallowed so that cleanup never breaks the parent request.
+   * A path-traversal guard ensures only files inside `uploads/` are removed.
+   */
+  async deleteFiles(relativePaths: (string | null | undefined)[]): Promise<void> {
+    const uploadsRoot = path.resolve(process.cwd(), 'uploads');
+
+    await Promise.all(
+      relativePaths
+        .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+        .map(async (relativePath) => {
+          // Strip leading slashes and resolve against the project root.
+          const normalized = relativePath.replace(/^\/+/, '');
+          const absolute = path.resolve(process.cwd(), normalized);
+
+          // Guard against path traversal — only delete inside uploads/.
+          if (absolute !== uploadsRoot && !absolute.startsWith(uploadsRoot + path.sep)) {
+            return;
+          }
+
+          try {
+            await fs.unlink(absolute);
+          } catch (err: any) {
+            // ENOENT (already gone) is fine; ignore everything else too.
+            if (err?.code !== 'ENOENT') {
+              // Intentionally not rethrowing: cleanup is best-effort.
+            }
+          }
+        }),
+    );
+  }
 }

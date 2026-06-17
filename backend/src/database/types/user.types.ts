@@ -15,6 +15,7 @@ export interface UserAttributes {
   updatedDate: Date;
   password?: string;
   stripeCustomerId?: string;
+  avatarUrl?: string;
 }
 
 export interface UserCreationAttributes extends Optional<

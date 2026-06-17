@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Form, Input, Select, Button } from 'antd';
-import { IEmployee, UserRole } from "@common";
-import { ICreateEmployeeRequest } from "@common";
+import { IEmployee, UserRole } from '@common';
+import { ICreateEmployeeRequest } from '@common';
 
 const { Option } = Select;
 
@@ -33,48 +33,69 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
       destroyOnHidden
       width={600}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        className="mt-4"
-      >
+      <Form form={form} layout="vertical" onFinish={onFinish} className="mt-4">
         <div className="grid grid-cols-2 gap-4">
-          <Form.Item name="name" label="Ім'я" rules={[{ required: true, message: 'Введіть ім\'я' }]}>
+          <Form.Item name="name" label="Ім'я" rules={[{ required: true, message: "Введіть ім'я" }]}>
             <Input placeholder="Іван" />
           </Form.Item>
-          <Form.Item name="surname" label="Прізвище" rules={[{ required: true, message: 'Введіть прізвище' }]}>
+          <Form.Item
+            name="surname"
+            label="Прізвище"
+            rules={[{ required: true, message: 'Введіть прізвище' }]}
+          >
             <Input placeholder="Іванов" />
           </Form.Item>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Введіть коректний email' }]}>
+          <Form.Item
+            name="email"
+            label="Email"
+            rules={[{ required: true, type: 'email', message: 'Введіть коректний email' }]}
+          >
             <Input placeholder="example@mail.com" disabled={!!editingEmployee} />
           </Form.Item>
-          <Form.Item name="phone" label="Телефон" rules={[{ required: true, message: 'Введіть номер телефону' }]}>
+          <Form.Item
+            name="phone"
+            label="Телефон"
+            rules={[{ required: true, message: 'Введіть номер телефону' }]}
+          >
             <Input placeholder="+380..." />
           </Form.Item>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Form.Item name="role" label="Роль у системі" rules={[{ required: true, message: 'Оберіть роль' }]}>
+          <Form.Item
+            name="role"
+            label="Роль у системі"
+            rules={[{ required: true, message: 'Оберіть роль' }]}
+          >
             <Select placeholder="Оберіть роль">
               <Option value={UserRole.ADMIN}>Адміністратор</Option>
               <Option value={UserRole.EMPLOYEE}>Менеджер</Option>
             </Select>
           </Form.Item>
-          <Form.Item name="pickupPointId" label="Локація (Точка видачі)" rules={[{ required: true, message: 'Оберіть локацію' }]}>
+          <Form.Item
+            name="pickupPointId"
+            label="Локація (Точка видачі)"
+            rules={[{ required: true, message: 'Оберіть локацію' }]}
+          >
             <Select placeholder="Оберіть точку видачі">
-              {pickupPoints.map(p => (
-                <Option key={p.id} value={p.id}>{p.name || p.address}</Option>
+              {pickupPoints.map((p) => (
+                <Option key={p.id} value={p.id}>
+                  {p.name || p.address}
+                </Option>
               ))}
             </Select>
           </Form.Item>
         </div>
 
         {!editingEmployee && (
-          <Form.Item name="password" label="Пароль" rules={[{ required: true, message: 'Вкажіть пароль' }]}>
+          <Form.Item
+            name="password"
+            label="Пароль"
+            rules={[{ required: true, message: 'Вкажіть пароль' }]}
+          >
             <Input.Password placeholder="••••••••" />
           </Form.Item>
         )}

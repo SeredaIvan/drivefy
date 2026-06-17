@@ -1,8 +1,8 @@
 import { useGetCitiesQuery } from '@/features/locations/api/locations.api';
 import { useGetPopularCarsByCityQuery } from '@/features/fleet/api/cars.api';
 import { LocationService } from '@/features/locations/services/location.service';
-import { ICity } from "@common";
-import { ICar } from "@common";
+import { ICity } from '@common';
+import { ICar } from '@common';
 
 interface UseCityRentLogicProps {
   cityParam: string;
@@ -10,20 +10,24 @@ interface UseCityRentLogicProps {
   initialCars?: ICar[];
 }
 
-export const useCityRentLogic = ({ cityParam, initialCity, initialCars = [] }: UseCityRentLogicProps) => {
+export const useCityRentLogic = ({
+  cityParam,
+  initialCity,
+  initialCars = [],
+}: UseCityRentLogicProps) => {
   // 1. Get all cities to find the ID, fallback to initialCity if present
   const { data: citiesData } = useGetCitiesQuery(undefined, {
-    skip: !!initialCity
+    skip: !!initialCity,
   });
-  
+
   const cities = citiesData?.items || (initialCity ? [initialCity] : []);
-  
+
   // 2. Find the city object
   const city = initialCity || LocationService.findCityInList(cities, cityParam);
-  
+
   // 3. Get cars for this city, fallback to initialCars
   const { data: carsData, isLoading } = useGetPopularCarsByCityQuery(city?.id as number, {
-    skip: !city?.id || initialCars.length > 0
+    skip: !city?.id || initialCars.length > 0,
   });
 
   const cars = carsData?.items || initialCars;
@@ -34,6 +38,6 @@ export const useCityRentLogic = ({ cityParam, initialCity, initialCars = [] }: U
       cars,
       isLoading,
     },
-    formatCityName: LocationService.formatCityName
+    formatCityName: LocationService.formatCityName,
   };
 };

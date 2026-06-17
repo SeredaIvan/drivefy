@@ -3,9 +3,9 @@ import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { selectIsOwner } from '@/store/auth.slice';
-import { 
-  useCreatePickupPointMutation, 
-  useUpdatePickupPointMutation, 
+import {
+  useCreatePickupPointMutation,
+  useUpdatePickupPointMutation,
   useDeletePickupPointMutation,
   useGetCompanyPickupPointsForMapQuery,
   useGetCitiesQuery,
@@ -13,7 +13,7 @@ import {
   ICreatePickupPointRequest,
 } from '../api/locations.api';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType, formatApiError } from "@common";
+import { WorkspaceEntityType, formatApiError } from '@common';
 import debounce from 'lodash.debounce';
 import { geocodingService, GeocodingResult } from '@/services/geocodingService/geocoding.service';
 import { UkraineCitiesService } from '@/services/ukraine-cities.service';
@@ -31,13 +31,13 @@ export const usePickupPointsLogic = () => {
   const [createPoint, { isLoading: isCreating }] = useCreatePickupPointMutation();
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePickupPointMutation();
   const [deletePoint] = useDeletePickupPointMutation();
-  
+
   const { data: mapData } = useGetCompanyPickupPointsForMapQuery();
   const mapPoints = mapData?.items || [];
 
   const { data: dbCitiesData } = useGetCitiesQuery();
   const dbCities = dbCitiesData?.items || [];
-  
+
   const sortedCities = useMemo(() => UkraineCitiesService.getSortedCities(), []);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -62,38 +62,40 @@ export const usePickupPointsLogic = () => {
   };
 
   const syncMapWithAddress = useMemo(
-    () => debounce(async (cityName?: string, address?: string) => {
-      if (!cityName) return;
-      try {
-        const results = await geocodingService.searchWithCityBias(cityName, address);
-        if (results && results.length > 0) {
-          form.setFieldValue('mapLocation', results[0].value);
+    () =>
+      debounce(async (cityName?: string, address?: string) => {
+        if (!cityName) return;
+        try {
+          const results = await geocodingService.searchWithCityBias(cityName, address);
+          if (results && results.length > 0) {
+            form.setFieldValue('mapLocation', results[0].value);
+          }
+        } catch (error) {
+          console.error('Failed to sync map with address:', error);
         }
-      } catch (error) {
-        console.error('Failed to sync map with address:', error);
-      }
-    }, 1000),
-    [form]
+      }, 1000),
+    [form],
   );
 
   const updateFormCity = (cityName?: string, shouldSyncMap = true) => {
     if (!cityName) return;
 
-    const matchedDbCity = dbCities.find(c => 
-      c.name.toLowerCase().trim() === cityName.toLowerCase().trim() ||
-      c.name.toLowerCase().includes(cityName.toLowerCase()) || 
-      cityName.toLowerCase().includes(c.name.toLowerCase())
+    const matchedDbCity = dbCities.find(
+      (c) =>
+        c.name.toLowerCase().trim() === cityName.toLowerCase().trim() ||
+        c.name.toLowerCase().includes(cityName.toLowerCase()) ||
+        cityName.toLowerCase().includes(c.name.toLowerCase()),
     );
 
     if (matchedDbCity) {
       form.setFieldsValue({
         cityId: matchedDbCity.id,
-        cityName: matchedDbCity.name
+        cityName: matchedDbCity.name,
       });
     } else {
       form.setFieldsValue({
         cityName: cityName,
-        cityId: undefined
+        cityId: undefined,
       });
     }
 
@@ -103,9 +105,9 @@ export const usePickupPointsLogic = () => {
   };
 
   const handleTableChange = (
-    pagination: TablePaginationConfig, 
-    _filters: any, 
-    sorter: SorterResult<IPickupPoint> | SorterResult<IPickupPoint>[]
+    pagination: TablePaginationConfig,
+    _filters: any,
+    sorter: SorterResult<IPickupPoint> | SorterResult<IPickupPoint>[],
   ) => {
     const s = Array.isArray(sorter) ? sorter[0] : sorter;
     updateUrl({
@@ -118,7 +120,11 @@ export const usePickupPointsLogic = () => {
 
   const handleSearch = (value: string) => updateUrl({ search: value, page: 1 });
   const handleCityFilter = (value: string) => updateUrl({ city: value || undefined, page: 1 });
-  const handleSalonFilter = (value: string) => updateUrl({ isSalon: value === 'salon' ? 'true' : value === 'point' ? 'false' : undefined, page: 1 });
+  const handleSalonFilter = (value: string) =>
+    updateUrl({
+      isSalon: value === 'salon' ? 'true' : value === 'point' ? 'false' : undefined,
+      page: 1,
+    });
 
   const handleGeocoderSelect = (result: GeocodingResult) => {
     form.setFieldValue('mapLocation', result.value);
@@ -212,6 +218,6 @@ export const usePickupPointsLogic = () => {
       handleLocationSelect,
       updateFormCity,
       syncMapWithAddress,
-    }
+    },
   };
 };

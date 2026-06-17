@@ -5,7 +5,10 @@ import { IApiError } from '../types/api';
  * Extracts error message from API error and formats it as a React node
  * if there are multiple errors, or a string if there's only one.
  */
-export const formatApiError = (err: unknown, fallback = 'Відбулася помилка'): string | React.ReactNode => {
+export const formatApiError = (
+  err: unknown,
+  fallback = 'Відбулася помилка',
+): string | React.ReactNode => {
   const apiError = err as IApiError;
   const message = apiError?.data?.message;
 

@@ -1,9 +1,9 @@
-import { CarStatus, RentalStatus } from '@common/enums';
+import { CarStatus, RentalStatus, UserRole } from '@common/enums';
 import {
-  Injectable,
-  NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { WhereOptions } from 'sequelize';
@@ -154,6 +154,20 @@ export class RentalsService {
     return rental;
   }
 
+  async findOneForUser(id: number, user: AuthUser): Promise<Rental> {
+    const rental = await this.findOne(id);
+
+    const isClient = rental.clientId === user.id;
+    const isCompanyStaff = user.companyId != null && rental.car?.companyId === user.companyId;
+    const isAdmin = user.role === UserRole.ADMIN;
+
+    if (!isClient && !isCompanyStaff && !isAdmin) {
+      throw new ForbiddenException('Доступ заборонено');
+    }
+
+    return rental;
+  }
+
   async create(createRentDto: CreateRentDto): Promise<Rental> {
     // Validate by dates (booked / maintenance / insurance), not by current status.
     await this.fleetService.assertDatesBookable(
@@ -162,9 +176,7 @@ export class RentalsService {
       createRentDto.end_date,
     );
 
-    const rental = await this.rentalModel.create(createRentDto as any);
-
-    return rental;
+    return await this.rentalModel.create(createRentDto as any);
   }
 
   /**
@@ -179,7 +191,7 @@ export class RentalsService {
     const days = this.diffDays(dto.start_date, dto.end_date);
     const breakdown = await this.priceCalculator.calculateRentalPrice(dto.carId, days);
 
-    const rental = await this.rentalModel.create({
+    return await this.rentalModel.create({
       carId: dto.carId,
       clientId,
       start_date: dto.start_date,
@@ -190,8 +202,6 @@ export class RentalsService {
       needsConfirmation: !!car.manualConfirmation,
       isConfirmed: false,
     });
-
-    return rental;
   }
 
   /** Company approves a reservation that requires manual confirmation. */

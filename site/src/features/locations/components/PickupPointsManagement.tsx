@@ -8,12 +8,16 @@ import { usePickupPointsLogic } from '../hooks/usePickupPointsLogic';
 import { PickupPointsTable } from './PickupPointsTable';
 import { PickupPointsFilterPanel } from './PickupPointsFilterPanel';
 import { PickupPointModal } from './PickupPointModal';
-import { IPaginatedResponse } from "@common";
+import { IPaginatedResponse } from '@common';
 import { IPickupPoint } from '../api/locations.api';
 
 const PickupPointsMap = dynamic(() => import('@/components/ui/PickupPointsMap'), {
   ssr: false,
-  loading: () => <div className="h-[400px] w-full bg-gray-100 animate-pulse rounded-2xl flex items-center justify-center">Завантаження карти об'єктів...</div>
+  loading: () => (
+    <div className="h-[400px] w-full bg-gray-100 animate-pulse rounded-2xl flex items-center justify-center">
+      Завантаження карти об'єктів...
+    </div>
+  ),
 });
 
 const { Title } = Typography;
@@ -23,12 +27,11 @@ interface PickupPointsManagementProps {
   searchParams: any;
 }
 
-export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({ initialData, searchParams }) => {
-  const {
-    state,
-    forms,
-    handlers
-  } = usePickupPointsLogic();
+export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({
+  initialData,
+  searchParams,
+}) => {
+  const { state, forms, handlers } = usePickupPointsLogic();
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,10 +41,10 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({ 
           <p className="text-gray-500">Керуйте локаціями, де клієнти можуть забрати авто</p>
         </div>
         {state.isOwner && (
-          <Button 
-            type="primary" 
-            icon={<PlusOutlined />} 
-            size="large" 
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            size="large"
             onClick={() => handlers.showModal()}
           >
             Додати точку
@@ -51,7 +54,7 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({ 
 
       <PickupPointsMap points={state.mapPoints} />
 
-      <PickupPointsFilterPanel 
+      <PickupPointsFilterPanel
         searchParams={searchParams}
         sortedCities={state.sortedCities}
         onSearch={handlers.handleSearch}
@@ -59,7 +62,7 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({ 
         onSalonFilter={handlers.handleSalonFilter}
       />
 
-      <PickupPointsTable 
+      <PickupPointsTable
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
@@ -69,7 +72,7 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({ 
         onChange={handlers.handleTableChange}
       />
 
-      <PickupPointModal 
+      <PickupPointModal
         visible={state.isModalVisible}
         editingPoint={state.editingPoint}
         form={forms.form}

@@ -21,15 +21,23 @@ export const finesApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getFinesByRental: builder.query<IFine[], number>({
       query: (rentalId) => ({ url: '/fines', params: { rentalId } }),
+      transformResponse: (res: { items: IFine[] } | IFine[]) =>
+        Array.isArray(res) ? res : (res.items ?? []),
       providesTags: [ApiTagTypes.FINE],
     }),
     getCompanyFines: builder.query<IFineWithRental[], void>({
       query: () => '/fines/company',
+      transformResponse: (res: { items: IFineWithRental[] } | IFineWithRental[]) =>
+        Array.isArray(res) ? res : (res.items ?? []),
       providesTags: [ApiTagTypes.FINE],
     }),
     getFineHistory: builder.query<IFineHistory[], number>({
       query: (fineId) => `/fines/${fineId}/history`,
-      providesTags: (result, error, fineId) => [{ type: ApiTagTypes.FINE, id: `history-${fineId}` }],
+      transformResponse: (res: { items: IFineHistory[] } | IFineHistory[]) =>
+        Array.isArray(res) ? res : (res.items ?? []),
+      providesTags: (result, error, fineId) => [
+        { type: ApiTagTypes.FINE, id: `history-${fineId}` },
+      ],
     }),
     createFine: builder.mutation<IFine, ICreateFineRequest>({
       query: (body) => ({ url: '/fines', method: 'POST', body }),

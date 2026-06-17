@@ -1,4 +1,4 @@
-import { RentalStatus, ICar } from "@common";
+import { RentalStatus, ICar } from '@common';
 import dayjs from 'dayjs';
 
 export class RentalService {
@@ -28,11 +28,11 @@ export class RentalService {
   static calculateDays(startDate: string | Date, endDate: string | Date): number {
     const start = dayjs(startDate);
     const end = dayjs(endDate);
-    
+
     if (!start.isValid() || !end.isValid() || end.isBefore(start)) {
       return 0;
     }
-    
+
     // Add 1 because same day rental counts as 1 day
     return end.diff(start, 'day') + 1;
   }
@@ -43,7 +43,7 @@ export class RentalService {
   static calculateTotalPrice(dailyPrice: string | number, days: number): number {
     const price = typeof dailyPrice === 'string' ? parseFloat(dailyPrice) : dailyPrice;
     if (isNaN(price) || days <= 0) return 0;
-    
+
     return price * days;
   }
 
@@ -53,7 +53,7 @@ export class RentalService {
   static getDurationSummary(startDate: string, endDate: string): string {
     const days = this.calculateDays(startDate, endDate);
     if (days === 0) return 'Невірна тривалість';
-    
+
     if (days === 1) return '1 день';
     if (days >= 2 && days <= 4) return `${days} дні`;
     return `${days} днів`;

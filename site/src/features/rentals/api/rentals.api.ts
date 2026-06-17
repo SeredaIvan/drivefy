@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IRental, RentalStatus } from "@common";
-import { IPaginatedResponse, IApiResponse, ISearchQuery } from "@common";
+import { IRental, RentalStatus } from '@common';
+import { IPaginatedResponse, IApiResponse, ISearchQuery } from '@common';
 
 export interface ICreateRentalRequest {
   clientId: number;
@@ -61,7 +61,10 @@ export const rentalsApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.RENTAL, ApiTagTypes.CAR],
     }),
-    updateRental: builder.mutation<IApiResponse<IRental>, { id: number; body: Partial<ICreateRentalRequest> }>({
+    updateRental: builder.mutation<
+      IApiResponse<IRental>,
+      { id: number; body: Partial<ICreateRentalRequest> }
+    >({
       query: ({ id, body }) => ({
         url: `/rentals/${id}`,
         method: 'PATCH',

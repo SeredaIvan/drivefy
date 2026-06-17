@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Button, Descriptions, Tag, Divider } from 'antd';
-import { IRental, RentalStatus } from "@common";
+import { IRental, RentalStatus } from '@common';
 import { RentalService } from '../services/rental.service';
 import { ContactButton } from '@/components/ui/ContactButton';
 import dayjs from 'dayjs';
@@ -42,7 +42,9 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
       <div className="flex flex-col gap-4 mt-4">
         <Descriptions bordered column={2} size="small">
           <Descriptions.Item label="Клієнт" span={2}>
-            <span className="font-medium">{rental.client?.name} {rental.client?.surname}</span>
+            <span className="font-medium">
+              {rental.client?.name} {rental.client?.surname}
+            </span>
             <br />
             <span className="text-gray-500">{rental.client?.email}</span>
             {rental.client?.phone && (
@@ -53,7 +55,9 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           </Descriptions.Item>
 
           <Descriptions.Item label="Автомобіль" span={2}>
-            <span className="font-medium">{rental.car?.carBrand?.name} {rental.car?.carModel?.name} ({rental.car?.year})</span>
+            <span className="font-medium">
+              {rental.car?.carBrand?.name} {rental.car?.carModel?.name} ({rental.car?.year})
+            </span>
             <br />
             <span className="text-gray-500">Держ. номер: {rental.car?.licensePlate}</span>
           </Descriptions.Item>
@@ -61,7 +65,7 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           <Descriptions.Item label="Початок">
             {dayjs(rental.start_date).format('DD.MM.YYYY HH:mm')}
           </Descriptions.Item>
-          
+
           <Descriptions.Item label="Кінець">
             {dayjs(rental.end_date).format('DD.MM.YYYY HH:mm')}
           </Descriptions.Item>
@@ -69,9 +73,11 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           <Descriptions.Item label="Тривалість">
             {RentalService.getDurationSummary(rental.start_date, rental.end_date)}
           </Descriptions.Item>
-          
+
           <Descriptions.Item label="Сума до сплати">
-            <span className="font-bold text-lg text-brand-navy">${parseFloat(rental.total_amount).toFixed(2)}</span>
+            <span className="font-bold text-lg text-brand-navy">
+              ${parseFloat(rental.total_amount).toFixed(2)}
+            </span>
           </Descriptions.Item>
 
           <Descriptions.Item label="Оплата" span={rental.needsConfirmation ? 1 : 2}>
@@ -99,23 +105,33 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           <Button onClick={onCancel}>Закрити</Button>
 
           {/* Manual-confirmation reservations awaiting company approval */}
-          {rental.needsConfirmation && !rental.isConfirmed && rental.status === RentalStatus.PENDING && (
-            <>
-              <Button danger onClick={() => onAction('reject', rental.id)} loading={isLoading}>
-                Відхилити бронь
-              </Button>
-              <Button type="primary" onClick={() => onAction('confirm', rental.id)} loading={isLoading}>
-                Підтвердити бронь
-              </Button>
-            </>
-          )}
+          {rental.needsConfirmation &&
+            !rental.isConfirmed &&
+            rental.status === RentalStatus.PENDING && (
+              <>
+                <Button danger onClick={() => onAction('reject', rental.id)} loading={isLoading}>
+                  Відхилити бронь
+                </Button>
+                <Button
+                  type="primary"
+                  onClick={() => onAction('confirm', rental.id)}
+                  loading={isLoading}
+                >
+                  Підтвердити бронь
+                </Button>
+              </>
+            )}
 
           {rental.status === RentalStatus.AWAITING_PICKUP && (
             <>
               <Button danger onClick={() => onAction('cancel', rental.id)} loading={isLoading}>
                 Скасувати
               </Button>
-              <Button type="primary" onClick={() => onAction('issue', rental.id)} loading={isLoading}>
+              <Button
+                type="primary"
+                onClick={() => onAction('issue', rental.id)}
+                loading={isLoading}
+              >
                 Видати авто
               </Button>
             </>

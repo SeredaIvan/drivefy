@@ -12,9 +12,9 @@ import {
   useIssueRentalMutation,
   useReturnRentalMutation,
 } from '../api/rentals.api';
-import { IRental, formatApiError } from "@common";
+import { IRental, formatApiError } from '@common';
 import { revalidateWorkspace } from '@/services/server/workspace-revalidate';
-import { WorkspaceEntityType } from "@common";
+import { WorkspaceEntityType } from '@common';
 import type { TablePaginationConfig } from 'antd';
 import type { SorterResult } from 'antd/es/table/interface';
 
@@ -55,15 +55,19 @@ export const useRentalsLogic = () => {
   };
 
   const handleTableChange = (
-    pagination: TablePaginationConfig, 
-    _filters: any, 
-    sorter: SorterResult<IRental> | SorterResult<IRental>[]
+    pagination: TablePaginationConfig,
+    _filters: any,
+    sorter: SorterResult<IRental> | SorterResult<IRental>[],
   ) => {
     const s = Array.isArray(sorter) ? sorter[0] : sorter;
     updateUrl({
       page: pagination.current,
       limit: pagination.pageSize,
-      sortBy: s.order ? (Array.isArray(s.field) ? s.field.join('.') : (s.field as string)) : undefined,
+      sortBy: s.order
+        ? Array.isArray(s.field)
+          ? s.field.join('.')
+          : (s.field as string)
+        : undefined,
       sortOrder: s.order === 'ascend' ? 'ASC' : s.order === 'descend' ? 'DESC' : undefined,
     });
   };
@@ -138,6 +142,6 @@ export const useRentalsLogic = () => {
       handleStatusFilter,
       handleCarFilter,
       handleTableChange,
-    }
+    },
   };
 };

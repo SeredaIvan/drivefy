@@ -185,7 +185,9 @@ export default function CompanySettingsPage() {
             </Button>
 
             <p className="text-xs text-gray-400 text-center leading-relaxed">
-              PNG, JPG, WebP<br />Рекомендований розмір: 256×256 px
+              PNG, JPG, WebP
+              <br />
+              Рекомендований розмір: 256×256 px
             </p>
           </div>
         </div>

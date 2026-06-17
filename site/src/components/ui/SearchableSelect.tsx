@@ -11,11 +11,11 @@ interface SearchableSelectProps extends Omit<SelectProps, 'options' | 'onSearch'
   loadOptions: (query: string) => Promise<GeocodingResult[]>;
 }
 
-export const SearchableSelect: React.FC<SearchableSelectProps> = ({ 
-  onLocationSelect, 
-  placeholder = "Пошук адреси...",
+export const SearchableSelect: React.FC<SearchableSelectProps> = ({
+  onLocationSelect,
+  placeholder = 'Пошук адреси...',
   loadOptions,
-  ...props 
+  ...props
 }) => {
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState<GeocodingResult[]>([]);
@@ -46,17 +46,20 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   }, [loadOptions]);
 
   const handleSelect = (value: string) => {
-    const selected = options.find(opt => opt.value === value);
+    const selected = options.find((opt) => opt.value === value);
     if (selected && onLocationSelect) {
       onLocationSelect(selected);
     }
   };
 
-  const antdOptions = useMemo(() => 
-    options.map(opt => ({
-      label: opt.label,
-      value: opt.value,
-    })), [options]);
+  const antdOptions = useMemo(
+    () =>
+      options.map((opt) => ({
+        label: opt.label,
+        value: opt.value,
+      })),
+    [options],
+  );
 
   return (
     <Select
@@ -73,4 +76,3 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     />
   );
 };
-

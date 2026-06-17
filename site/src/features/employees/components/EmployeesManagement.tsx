@@ -7,8 +7,8 @@ import { useEmployeesLogic } from '../hooks/useEmployeesLogic';
 import { EmployeesTable } from './EmployeesTable';
 import { EmployeesFilterPanel } from './EmployeesFilterPanel';
 import { EmployeeModal } from './EmployeeModal';
-import { IPaginatedResponse } from "@common";
-import { IEmployee } from "@common";
+import { IPaginatedResponse } from '@common';
+import { IEmployee } from '@common';
 
 const { Title } = Typography;
 
@@ -17,13 +17,11 @@ interface EmployeesManagementProps {
   searchParams: any;
 }
 
-export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({ initialData, searchParams }) => {
-  const {
-    state,
-    data,
-    forms,
-    handlers
-  } = useEmployeesLogic();
+export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
+  initialData,
+  searchParams,
+}) => {
+  const { state, data, forms, handlers } = useEmployeesLogic();
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,10 +31,10 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({ initia
           <p className="text-gray-500">Керуйте командою вашої компанії</p>
         </div>
         {state.isOwner && (
-          <Button 
-            type="primary" 
-            icon={<PlusOutlined />} 
-            size="large" 
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            size="large"
             onClick={() => handlers.showModal()}
           >
             Додати працівника
@@ -44,13 +42,13 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({ initia
         )}
       </div>
 
-      <EmployeesFilterPanel 
+      <EmployeesFilterPanel
         searchParams={searchParams}
         onSearch={handlers.handleSearch}
         onRoleFilter={handlers.handleRoleFilter}
       />
 
-      <EmployeesTable 
+      <EmployeesTable
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
@@ -60,7 +58,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({ initia
         onChange={handlers.handleTableChange}
       />
 
-      <EmployeeModal 
+      <EmployeeModal
         visible={state.isModalVisible}
         editingEmployee={state.editingEmployee}
         form={forms.form}

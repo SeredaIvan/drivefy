@@ -23,6 +23,11 @@ export class CityService {
     return this.cityModel.findAll({ include: { all: true } });
   }
 
+  /** Total number of cities. Used by the homepage stats bar. */
+  async count(): Promise<number> {
+    return this.cityModel.count();
+  }
+
   async findPopular(limit = 10): Promise<City[]> {
     return this.cityModel.findAll({
       order: [['viewsCount', 'DESC']],

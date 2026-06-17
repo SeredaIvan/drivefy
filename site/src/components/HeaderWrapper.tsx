@@ -10,13 +10,9 @@ import { usePathname } from 'next/navigation';
  */
 export const HeaderWrapper = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  
+
   // Hide main header for all workspace routes
   const isWorkspace = pathname?.startsWith('/workspace');
 
-  return (
-    <>
-      {!isWorkspace && children}
-    </>
-  );
+  return <>{!isWorkspace && children}</>;
 };

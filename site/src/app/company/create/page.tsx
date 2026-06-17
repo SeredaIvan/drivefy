@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '@/store/auth.slice';
-import { formatApiError } from "@common";
+import { formatApiError } from '@common';
 
 export default function CreateCompanyPage() {
   const [formData, setFormData] = useState({
@@ -17,14 +17,14 @@ export default function CreateCompanyPage() {
     address: '',
   });
   const [error, setError] = useState<string | React.ReactNode>('');
-  
+
   const router = useRouter();
   const user = useSelector(selectCurrentUser);
   const [createCompany, { isLoading }] = useCreateCompanyMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,9 +54,7 @@ export default function CreateCompanyPage() {
     <div className="flex items-center justify-center min-h-[calc(100vh-80px)] bg-brand-light-gray p-4 py-12">
       <div className="w-full max-w-[550px] bg-white rounded-[24px] shadow-sm border border-gray-100 p-8 md:p-10">
         <div className="flex flex-col items-center mb-8">
-          <h1 className="text-[32px] font-bold text-brand-navy mb-2">
-            Зареєструвати компанію
-          </h1>
+          <h1 className="text-[32px] font-bold text-brand-navy mb-2">Зареєструвати компанію</h1>
           <p className="text-gray-500 text-center">
             Станьте партнером Drivefy та керуйте власним автопарком
           </p>
@@ -104,8 +102,8 @@ export default function CreateCompanyPage() {
             </div>
           )}
 
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             isLoading={isLoading}
             className="w-full h-[56px] text-[18px] font-bold mt-4"
           >

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { PickupPointsManagement } from '@/features/locations/components/PickupPointsManagement';
-import { IPaginatedResponse } from "@common";
+import { IPaginatedResponse } from '@common';
 import { IPickupPoint } from '@/services/features/pickup-points.api';
 
 interface PickupPointsClientProps {
@@ -11,10 +11,5 @@ interface PickupPointsClientProps {
 }
 
 export default function PickupPointsClient({ initialData, searchParams }: PickupPointsClientProps) {
-  return (
-    <PickupPointsManagement 
-      initialData={initialData} 
-      searchParams={searchParams} 
-    />
-  );
+  return <PickupPointsManagement initialData={initialData} searchParams={searchParams} />;
 }

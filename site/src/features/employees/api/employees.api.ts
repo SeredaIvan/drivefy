@@ -1,7 +1,7 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { IPaginatedResponse, ICreateEmployeeRequest, IApiResponse, ISearchQuery } from "@common";
-import { IEmployee } from "@common";
+import { IPaginatedResponse, ICreateEmployeeRequest, IApiResponse, ISearchQuery } from '@common';
+import { IEmployee } from '@common';
 
 export interface IUserQuery extends ISearchQuery {
   role?: string;
@@ -24,7 +24,10 @@ export const employeesApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.USER],
     }),
-    updateEmployee: builder.mutation<IApiResponse<IEmployee>, { id: number; body: Partial<ICreateEmployeeRequest> }>({
+    updateEmployee: builder.mutation<
+      IApiResponse<IEmployee>,
+      { id: number; body: Partial<ICreateEmployeeRequest> }
+    >({
       query: ({ id, body }) => ({
         url: `/users/employee/${id}`,
         method: 'PATCH',
@@ -39,6 +42,14 @@ export const employeesApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.USER],
     }),
+    updateProfile: builder.mutation<IApiResponse<IEmployee>, Partial<IEmployee> & { password?: string }>({
+      query: (body) => ({
+        url: '/users/profile',
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: [ApiTagTypes.USER],
+    }),
   }),
   overrideExisting: false,
 });
@@ -48,4 +59,5 @@ export const {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
   useDeleteEmployeeMutation,
+  useUpdateProfileMutation,
 } = employeesApi;

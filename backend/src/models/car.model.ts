@@ -265,6 +265,14 @@ export class Car extends Model<CarAttributes, CarCreationAttributes> implements 
   })
   manualConfirmation: boolean;
 
+  @ApiPropertyOptional({ example: 4.7, description: 'Average rating from reviews (1–5)' })
+  @Column({
+    type: DataType.DECIMAL(3, 2),
+    allowNull: true,
+    defaultValue: null,
+  })
+  averageRating: number | null;
+
   @HasMany(() => Rental)
   rentals: Rental[];
 

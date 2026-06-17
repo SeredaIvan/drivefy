@@ -8,6 +8,7 @@ import { PickupPoint } from '../../models/pickup-point.model';
 import { City } from '../../models/city.model';
 
 import { CreateCompanyDto } from './dto/create-company.dto';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class CompanyService {
@@ -17,6 +18,7 @@ export class CompanyService {
     @InjectModel(User)
     private userModel: typeof User,
     private sequelize: Sequelize,
+    private filesService: FilesService,
   ) {}
 
   async findAll(): Promise<Company[]> {
@@ -38,6 +40,11 @@ export class CompanyService {
     }
 
     return companies;
+  }
+
+  /** Total number of partner companies. Used by the homepage stats bar. */
+  async count(): Promise<number> {
+    return this.companyModel.count();
   }
 
   async findOne(id: number): Promise<Company> {
@@ -79,11 +86,23 @@ export class CompanyService {
 
   async update(id: number, dto: Partial<CreateCompanyDto>): Promise<Company> {
     const company = await this.findOne(id);
-    return company.update(dto);
+    const previousLogoUrl = company.logoUrl;
+
+    const updated = await company.update(dto);
+
+    // Remove the replaced logo file from disk (best-effort).
+    if (dto.logoUrl && previousLogoUrl && previousLogoUrl !== dto.logoUrl) {
+      await this.filesService.deleteFiles([previousLogoUrl]);
+    }
+
+    return updated;
   }
 
   async remove(id: number): Promise<void> {
     const company = await this.findOne(id);
+    const logoUrl = company.logoUrl;
     await company.destroy();
+    // Clean up the company logo file (best-effort).
+    await this.filesService.deleteFiles([logoUrl]);
   }
 }

@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { ICollectionResponse, IApiResponse } from "@common";
+import { ICollectionResponse, IApiResponse } from '@common';
 import { ICompany } from '@/common/types/companies';
 
 export interface ICreateCompanyRequest {
@@ -35,7 +35,10 @@ export const companiesApi = api.injectEndpoints({
       }),
       invalidatesTags: [ApiTagTypes.COMPANY, ApiTagTypes.USER],
     }),
-    updateCompany: builder.mutation<IApiResponse<ICompany>, { id: number; data: IUpdateCompanyRequest }>({
+    updateCompany: builder.mutation<
+      IApiResponse<ICompany>,
+      { id: number; data: IUpdateCompanyRequest }
+    >({
       query: ({ id, data }) => ({
         url: `/companies/${id}`,
         method: 'PATCH',

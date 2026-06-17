@@ -5,15 +5,18 @@ import { User } from '../../models/user.model';
 
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserQueryDto } from './dto/user-query.dto';
 import { Op, Sequelize, WhereOptions } from 'sequelize';
 import * as bcrypt from 'bcrypt';
+import { FilesService } from '../files/files.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User)
     private userModel: typeof User,
+    private filesService: FilesService,
   ) {}
 
   async findOne(id: number): Promise<User | null> {
@@ -104,6 +107,31 @@ export class UsersService {
     }
 
     await user.update(updateData);
+    const { password, ...result } = user.get({ plain: true });
+    return result as any;
+  }
+
+  async updateProfile(id: number, dto: UpdateProfileDto): Promise<User> {
+    const user = await this.findOne(id);
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    const previousAvatarUrl = user.avatarUrl;
+
+    const updateData: any = { ...dto };
+
+    if (dto.password) {
+      updateData.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    await user.update(updateData);
+
+    // Remove the replaced avatar file from disk (best-effort).
+    if (dto.avatarUrl && previousAvatarUrl && previousAvatarUrl !== dto.avatarUrl) {
+      await this.filesService.deleteFiles([previousAvatarUrl]);
+    }
+
     const { password, ...result } = user.get({ plain: true });
     return result as any;
   }

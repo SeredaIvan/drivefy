@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { IPickupPoint } from '@common/types/locations';
-import { ICollectionResponse } from "@common";
+import { ICollectionResponse } from '@common';
 
 // Fix for default marker icons in Leaflet + Next.js
 const salonIcon = L.divIcon({
@@ -36,21 +36,23 @@ interface PickupPointsMapProps {
   zoom?: number;
 }
 
-function MapController({ points, centerPoint }: { points: IPickupPoint[], centerPoint?: string }) {
+function MapController({ points, centerPoint }: { points: IPickupPoint[]; centerPoint?: string }) {
   const map = useMap();
 
   useEffect(() => {
     if (centerPoint) {
-      const parts = centerPoint.split(',').map(p => parseFloat(p.trim()));
+      const parts = centerPoint.split(',').map((p) => parseFloat(p.trim()));
       if (parts.length === 2) {
         map.flyTo([parts[0], parts[1]], 14);
       }
     } else if (points && points.length > 0) {
-      const bounds = L.latLngBounds(points.map(p => {
-        const coords = p.mapLocation?.split(',').map(c => parseFloat(c.trim()));
-        return coords && coords.length === 2 ? [coords[0], coords[1]] : [50.4501, 30.5234];
-      }) as L.LatLngExpression[]);
-      
+      const bounds = L.latLngBounds(
+        points.map((p) => {
+          const coords = p.mapLocation?.split(',').map((c) => parseFloat(c.trim()));
+          return coords && coords.length === 2 ? [coords[0], coords[1]] : [50.4501, 30.5234];
+        }) as L.LatLngExpression[],
+      );
+
       map.fitBounds(bounds, { padding: [50, 50] });
     }
   }, [points, centerPoint, map]);
@@ -67,24 +69,30 @@ export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: Picku
   }, [points]);
 
   const markers = useMemo(() => {
-    return pointsList.map(point => {
+    return pointsList.map((point) => {
       if (!point.mapLocation) return null;
-      const coords = point.mapLocation.split(',').map(c => parseFloat(c.trim()));
+      const coords = point.mapLocation.split(',').map((c) => parseFloat(c.trim()));
       if (coords.length !== 2 || isNaN(coords[0]) || isNaN(coords[1])) return null;
 
       return (
-        <Marker 
-          key={point.id} 
-          position={[coords[0], coords[1]]} 
+        <Marker
+          key={point.id}
+          position={[coords[0], coords[1]]}
           icon={point.isSalon ? salonIcon : parkingIcon}
         >
           <Popup>
             <div className="p-1">
               <h3 className="font-bold text-base mb-1">{point.name}</h3>
-              <p className="text-gray-600 text-sm mb-1">{point.city?.name}, {point.address}</p>
-              {point.phone && <p className="text-brand-accent text-sm font-medium">{point.phone}</p>}
+              <p className="text-gray-600 text-sm mb-1">
+                {point.city?.name}, {point.address}
+              </p>
+              {point.phone && (
+                <p className="text-brand-accent text-sm font-medium">{point.phone}</p>
+              )}
               <div className="mt-2">
-                <span className={`text-xs px-2 py-1 rounded-md font-medium ${point.isSalon ? 'bg-brand-accent/10 text-brand-accent' : 'bg-brand-navy/10 text-brand-navy'}`}>
+                <span
+                  className={`text-xs px-2 py-1 rounded-md font-medium ${point.isSalon ? 'bg-brand-accent/10 text-brand-accent' : 'bg-brand-navy/10 text-brand-navy'}`}
+                >
                   {point.isSalon ? 'Автосалон' : 'Точка видачі'}
                 </span>
               </div>
@@ -97,9 +105,9 @@ export default function PickupPointsMap({ points, centerPoint, zoom = 6 }: Picku
 
   return (
     <div className="h-[400px] w-full rounded-2xl overflow-hidden border border-gray-100 shadow-sm relative z-0 mb-6">
-      <MapContainer 
-        center={initialCenter} 
-        zoom={zoom} 
+      <MapContainer
+        center={initialCenter}
+        zoom={zoom}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
       >

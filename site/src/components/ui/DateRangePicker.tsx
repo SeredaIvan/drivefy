@@ -20,7 +20,7 @@ export interface IDisabledRange {
 
 interface DateRangePickerProps {
   startDate: string; // YYYY-MM-DD
-  endDate: string;   // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
   onChange: (start: string, end: string) => void;
   minDate?: string;
   maxDate?: string;
@@ -44,10 +44,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const startD = useMemo(() => startDate ? dayjs(startDate) : null, [startDate]);
-  const endD = useMemo(() => endDate ? dayjs(endDate) : null, [endDate]);
-  const minD = useMemo(() => minDate ? dayjs(minDate) : dayjs().startOf('day'), [minDate]);
-  const maxD = useMemo(() => maxDate ? dayjs(maxDate) : null, [maxDate]);
+  const startD = useMemo(() => (startDate ? dayjs(startDate) : null), [startDate]);
+  const endD = useMemo(() => (endDate ? dayjs(endDate) : null), [endDate]);
+  const minD = useMemo(() => (minDate ? dayjs(minDate) : dayjs().startOf('day')), [minDate]);
+  const maxD = useMemo(() => (maxDate ? dayjs(maxDate) : null), [maxDate]);
 
   useEffect(() => {
     if (isOpen && startD) {
@@ -69,13 +69,13 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     if (date.isBefore(minD, 'day')) return true;
     // Block dates after the insurance expiry (or any provided max date).
     if (maxD && date.isAfter(maxD, 'day')) return true;
-    return disabledRanges.some(range => {
+    return disabledRanges.some((range) => {
       return date.isBetween(dayjs(range.dateFrom), dayjs(range.dateTo), 'day', '[]');
     });
   };
 
   const isRangeValid = (start: dayjs.Dayjs, end: dayjs.Dayjs) => {
-    return !disabledRanges.some(range => {
+    return !disabledRanges.some((range) => {
       const rStart = dayjs(range.dateFrom);
       const rEnd = dayjs(range.dateTo);
       return start.isSameOrBefore(rEnd, 'day') && end.isSameOrAfter(rStart, 'day');
@@ -120,7 +120,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
     const firstDayOfWeek = startOfMonth.day();
     const prevMonth = startOfMonth.subtract(1, 'day');
-    for (let i = (firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1); i >= 1; i--) {
+    for (let i = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1; i >= 1; i--) {
       days.push({ date: startOfMonth.subtract(i, 'day'), isCurrentMonth: false });
     }
 
@@ -142,7 +142,9 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   return (
     <div className={`flex flex-col gap-1.5 relative ${className}`} ref={containerRef}>
-      <label className="text-[14px] font-bold text-brand-navy ml-1 uppercase tracking-wider">Дата бронювання</label>
+      <label className="text-[14px] font-bold text-brand-navy ml-1 uppercase tracking-wider">
+        Дата бронювання
+      </label>
       {/* z-[1000] lifts the buttons above the overlay (z-[999]) when calendar is open */}
       <div className={`grid grid-cols-2 gap-2 ${isOpen ? 'relative z-[1000]' : ''}`}>
         {/* Start Date Button */}
@@ -150,12 +152,17 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <span className="text-[10px] text-gray-400 font-bold ml-1 uppercase">Від</span>
           <button
             type="button"
-            onClick={() => { setIsOpen(true); setSelectionPhase('start'); }}
+            onClick={() => {
+              setIsOpen(true);
+              setSelectionPhase('start');
+            }}
             className={`h-[52px] px-4 rounded-[8px] border-2 flex items-center justify-between bg-white transition-all
               ${isOpen && selectionPhase === 'start' ? 'border-brand-accent shadow-[0_0_0_4px_rgba(245,158,11,0.1)]' : 'border-brand-accent-two hover:border-brand-accent'}
             `}
           >
-            <span className={`text-[16px] font-bold ${startDate ? 'text-brand-navy' : 'text-gray-400'}`}>
+            <span
+              className={`text-[16px] font-bold ${startDate ? 'text-brand-navy' : 'text-gray-400'}`}
+            >
               {startDate ? dayjs(startDate).format('DD.MM.YYYY') : 'Оберіть дату'}
             </span>
           </button>
@@ -166,12 +173,17 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <span className="text-[10px] text-gray-400 font-bold ml-1 uppercase">До</span>
           <button
             type="button"
-            onClick={() => { setIsOpen(true); setSelectionPhase('end'); }}
+            onClick={() => {
+              setIsOpen(true);
+              setSelectionPhase('end');
+            }}
             className={`h-[52px] px-4 rounded-[8px] border-2 flex items-center justify-between bg-white transition-all
               ${isOpen && selectionPhase === 'end' ? 'border-brand-accent shadow-[0_0_0_4px_rgba(245,158,11,0.1)]' : 'border-brand-accent-two hover:border-brand-accent'}
             `}
           >
-            <span className={`text-[16px] font-bold ${endDate ? 'text-brand-navy' : 'text-gray-400'}`}>
+            <span
+              className={`text-[16px] font-bold ${endDate ? 'text-brand-navy' : 'text-gray-400'}`}
+            >
               {endDate ? dayjs(endDate).format('DD.MM.YYYY') : 'Оберіть дату'}
             </span>
           </button>
@@ -184,30 +196,45 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           {/* Full-page dim — no blur, shows on all screen sizes. z-[999] is below the
               buttons wrapper (z-[1000]) and calendar (z-[1001]) so they stay interactive. */}
           <div className="fixed inset-0 bg-black/30 z-[999]" onClick={() => setIsOpen(false)} />
-          <div className={`
+          <div
+            className={`
             fixed inset-x-4 top-1/2 -translate-y-1/2 lg:translate-y-0
             lg:absolute lg:inset-auto lg:top-[calc(100%+8px)] lg:left-0 lg:right-0
             z-[1001] w-auto max-w-[340px] mx-auto lg:w-full lg:mx-0
             bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 
             animate-in fade-in zoom-in-95 duration-200 origin-center lg:origin-top
-          `}>
+          `}
+          >
             {/* Header */}
             <div className="flex items-center justify-between mb-4 px-1">
-              <button type="button" onClick={() => changeMonth(-1)} className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full">
+              <button
+                type="button"
+                onClick={() => changeMonth(-1)}
+                className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full"
+              >
                 <LeftOutlined className="text-[10px] text-gray-500" />
               </button>
               <span className="font-extrabold text-brand-navy uppercase tracking-widest text-[12px]">
                 {viewDate.format('MMMM YYYY')}
               </span>
-              <button type="button" onClick={() => changeMonth(1)} className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full">
+              <button
+                type="button"
+                onClick={() => changeMonth(1)}
+                className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full"
+              >
                 <RightOutlined className="text-[10px] text-gray-500" />
               </button>
             </div>
 
             {/* Weekdays */}
             <div className="grid grid-cols-7 mb-2">
-              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(d => (
-                <span key={d} className="text-[10px] font-black text-gray-400 text-center uppercase tracking-tighter">{d}</span>
+              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map((d) => (
+                <span
+                  key={d}
+                  className="text-[10px] font-black text-gray-400 text-center uppercase tracking-tighter"
+                >
+                  {d}
+                </span>
               ))}
             </div>
 
@@ -216,19 +243,28 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               {daysInMonth.map((day, i) => {
                 const isStart = startD?.isSame(day.date, 'day');
                 const isEnd = endD?.isSame(day.date, 'day');
-                const isHover = selectionPhase === 'end' && startD && hoverDate && day.date.isAfter(startD, 'day') && day.date.isSameOrBefore(hoverDate, 'day');
-                const isBetweenSelected = startD && endD && day.date.isAfter(startD, 'day') && day.date.isBefore(endD, 'day');
+                const isHover =
+                  selectionPhase === 'end' &&
+                  startD &&
+                  hoverDate &&
+                  day.date.isAfter(startD, 'day') &&
+                  day.date.isSameOrBefore(hoverDate, 'day');
+                const isBetweenSelected =
+                  startD &&
+                  endD &&
+                  day.date.isAfter(startD, 'day') &&
+                  day.date.isBefore(endD, 'day');
                 const isInRange = isBetweenSelected || isHover;
                 const isDisabled = isDateDisabled(day.date);
 
                 // Determine background styles for the wrapper to create connected segments
-                let wrapperClass = "w-full h-10 flex items-center justify-center relative ";
+                let wrapperClass = 'w-full h-10 flex items-center justify-center relative ';
                 if (isInRange && !isStart && !isEnd) {
-                  wrapperClass += "bg-brand-accent/15";
+                  wrapperClass += 'bg-brand-accent/15';
                 } else if (isStart && (endD || hoverDate)) {
-                  wrapperClass += "bg-gradient-to-r from-transparent to-brand-accent/15";
+                  wrapperClass += 'bg-gradient-to-r from-transparent to-brand-accent/15';
                 } else if (isEnd && startD) {
-                  wrapperClass += "bg-gradient-to-l from-transparent to-brand-accent/15";
+                  wrapperClass += 'bg-gradient-to-l from-transparent to-brand-accent/15';
                 }
 
                 return (
@@ -256,9 +292,15 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             <div className="mt-4 pt-4 border-t border-gray-50 flex justify-between px-1">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-brand-accent/15 border border-brand-accent/30" />
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Вибраний період</span>
+                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  Вибраний період
+                </span>
               </div>
-              <button type="button" onClick={() => setIsOpen(false)} className="text-[11px] font-bold text-brand-navy uppercase tracking-wider hover:text-brand-accent">
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="text-[11px] font-bold text-brand-navy uppercase tracking-wider hover:text-brand-accent"
+              >
                 Закрити
               </button>
             </div>

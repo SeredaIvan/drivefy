@@ -3,7 +3,7 @@
  */
 export const makePhoneCall = (phoneNumber: string): void => {
   if (!phoneNumber) return;
-  
+
   // Remove all non-numeric characters except the leading '+'
   const cleanNumber = phoneNumber.replace(/(?!^\+)\D/g, '');
   window.location.href = `tel:${cleanNumber}`;
