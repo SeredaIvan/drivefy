@@ -21,8 +21,17 @@ export class CompanyService {
     private filesService: FilesService,
   ) {}
 
+  /** Payout details are private to the company owner — never returned publicly. */
+  private static readonly PAYOUT_FIELDS = [
+    'payoutMethod',
+    'payoutCardNumber',
+    'payoutIban',
+    'payoutCardHolder',
+  ];
+
   async findAll(): Promise<Company[]> {
     const companies = await this.companyModel.findAll({
+      attributes: { exclude: CompanyService.PAYOUT_FIELDS },
       include: [
         {
           model: PickupPoint,
@@ -47,8 +56,9 @@ export class CompanyService {
     return this.companyModel.count();
   }
 
-  async findOne(id: number): Promise<Company> {
+  async findOne(id: number, includePayout = false): Promise<Company> {
     const company = await this.companyModel.findByPk(id, {
+      attributes: includePayout ? undefined : { exclude: CompanyService.PAYOUT_FIELDS },
       include: [
         {
           model: PickupPoint,
@@ -67,6 +77,11 @@ export class CompanyService {
     company.setDataValue('carsCount', count);
 
     return company;
+  }
+
+  /** Owner-only view that includes private payout details. */
+  async findMine(id: number): Promise<Company> {
+    return this.findOne(id, true);
   }
 
   async create(dto: CreateCompanyDto): Promise<Company> {

@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiTagTypes } from '@/services/tags.enum';
-import { ICollectionResponse, IApiResponse } from '@common';
+import { ICollectionResponse, IApiResponse, PayoutMethod } from '@common';
 import { ICompany } from '@/common/types/companies';
 
 export interface ICreateCompanyRequest {
@@ -15,6 +15,10 @@ export interface IUpdateCompanyRequest {
   address?: string;
   phone?: string;
   logoUrl?: string;
+  payoutMethod?: PayoutMethod;
+  payoutCardNumber?: string;
+  payoutIban?: string;
+  payoutCardHolder?: string;
 }
 
 export const companiesApi = api.injectEndpoints({

@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Form, Input, Button, Spin, message } from 'antd';
+import { Form, Input, Button, Spin, Segmented, message } from 'antd';
 import { SaveOutlined, CameraOutlined } from '@ant-design/icons';
 import { useGetMyCompanyQuery, useUpdateCompanyMutation } from '@/services/features/companies.api';
 import { getFullImageUrl } from '@/common/utils/image.utils';
+import { PayoutMethod } from '@common';
 
 export default function CompanySettingsPage() {
   const [form] = Form.useForm();
@@ -18,6 +19,7 @@ export default function CompanySettingsPage() {
   const [updateCompany, { isLoading: isSaving }] = useUpdateCompanyMutation();
 
   const company = companyData?.data;
+  const payoutMethod: PayoutMethod = Form.useWatch('payoutMethod', form) ?? PayoutMethod.CARD;
 
   useEffect(() => {
     if (company) {
@@ -25,6 +27,10 @@ export default function CompanySettingsPage() {
         name: company.name,
         address: company.address ?? '',
         phone: company.phone ?? '',
+        payoutMethod: company.payoutMethod ?? PayoutMethod.CARD,
+        payoutCardNumber: company.payoutCardNumber ?? '',
+        payoutIban: company.payoutIban ?? '',
+        payoutCardHolder: company.payoutCardHolder ?? '',
       });
       setLogoUrl(company.logoUrl);
       setLogoPreview(company.logoUrl ? getFullImageUrl(company.logoUrl) : null);
@@ -66,12 +72,35 @@ export default function CompanySettingsPage() {
     }
   };
 
-  const handleSubmit = async (values: { name: string; address: string; phone: string }) => {
+  const handleSubmit = async (values: {
+    name: string;
+    address: string;
+    phone: string;
+    payoutMethod?: PayoutMethod;
+    payoutCardNumber?: string;
+    payoutIban?: string;
+    payoutCardHolder?: string;
+  }) => {
     if (!company?.id) return;
+    const method = values.payoutMethod ?? PayoutMethod.CARD;
     try {
       await updateCompany({
         id: company.id,
-        data: { name: values.name, address: values.address, phone: values.phone, logoUrl },
+        data: {
+          name: values.name,
+          address: values.address,
+          phone: values.phone,
+          logoUrl,
+          payoutMethod: method,
+          // Keep only the value matching the selected method; clear the other.
+          payoutCardNumber:
+            method === PayoutMethod.CARD ? values.payoutCardNumber?.trim() || undefined : undefined,
+          payoutIban:
+            method === PayoutMethod.IBAN
+              ? values.payoutIban?.trim().replace(/\s/g, '') || undefined
+              : undefined,
+          payoutCardHolder: values.payoutCardHolder?.trim() || undefined,
+        },
       }).unwrap();
       message.success('Налаштування збережено');
     } catch {
@@ -128,6 +157,69 @@ export default function CompanySettingsPage() {
               name="phone"
             >
               <Input placeholder="+380..." size="large" />
+            </Form.Item>
+
+            {/* Payout details — settled manually by the platform */}
+            <div className="mt-2 mb-4 pt-6 border-t border-gray-100">
+              <h3 className="font-bold text-brand-navy">Реквізити для виплат</h3>
+              <p className="text-xs text-gray-400 mt-1">
+                Платформа перераховує вашу частку (без комісії сервісу) на ці реквізити. Дані бачите
+                лише ви.
+              </p>
+            </div>
+
+            <Form.Item name="payoutMethod" initialValue={PayoutMethod.CARD}>
+              <Segmented
+                options={[
+                  { label: 'Картка', value: PayoutMethod.CARD },
+                  { label: 'IBAN', value: PayoutMethod.IBAN },
+                ]}
+              />
+            </Form.Item>
+
+            {payoutMethod === PayoutMethod.CARD ? (
+              <Form.Item
+                label={<span className="font-semibold text-brand-navy">Номер картки</span>}
+                name="payoutCardNumber"
+                rules={[
+                  {
+                    pattern: /^[0-9 ]{12,23}$/,
+                    message: 'Введіть коректний номер картки (лише цифри)',
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="0000 0000 0000 0000"
+                  size="large"
+                  inputMode="numeric"
+                  autoComplete="off"
+                />
+              </Form.Item>
+            ) : (
+              <Form.Item
+                label={<span className="font-semibold text-brand-navy">IBAN</span>}
+                name="payoutIban"
+                normalize={(v?: string) => v?.toUpperCase()}
+                rules={[
+                  {
+                    pattern: /^[A-Z]{2}[0-9A-Z\s]{13,32}$/,
+                    message: 'Введіть коректний IBAN (напр. UA21...)',
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="UA21 3223 1300 0002 6007 2335 6600 1"
+                  size="large"
+                  autoComplete="off"
+                />
+              </Form.Item>
+            )}
+
+            <Form.Item
+              label={<span className="font-semibold text-brand-navy">Власник рахунку</span>}
+              name="payoutCardHolder"
+            >
+              <Input placeholder="IVAN PETRENKO" size="large" autoComplete="off" />
             </Form.Item>
 
             <Button

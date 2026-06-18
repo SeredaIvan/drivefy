@@ -50,7 +50,7 @@ export class CompanyController {
     if (!user.companyId) {
       throw new ForbiddenException('User is not associated with any company');
     }
-    return this.companyService.findOne(user.companyId);
+    return this.companyService.findMine(user.companyId);
   }
 
   @Get('count')
