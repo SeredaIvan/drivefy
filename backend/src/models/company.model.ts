@@ -1,5 +1,6 @@
 import { Table, Column, Model, DataType, HasMany } from 'sequelize-typescript';
-import { CompanyAttributes, CompanyCreationAttributes } from '../database/types/company.types';
+import { PayoutMethod } from '@common/enums';
+import { CompanyAttributes, CompanyCreationAttributes } from '../database/types';
 import { Car } from './car.model';
 import { PickupPoint } from './pickup-point.model';
 
@@ -45,6 +46,36 @@ export class Company
     allowNull: true,
   })
   email: string;
+
+  // --- Manual payout details (no Stripe Connect) ---
+
+  @Column({
+    type: DataType.STRING(8),
+    field: 'payout_method',
+    allowNull: true,
+  })
+  payoutMethod: PayoutMethod;
+
+  @Column({
+    type: DataType.STRING(32),
+    field: 'payout_card_number',
+    allowNull: true,
+  })
+  payoutCardNumber: string;
+
+  @Column({
+    type: DataType.STRING(34),
+    field: 'payout_iban',
+    allowNull: true,
+  })
+  payoutIban: string;
+
+  @Column({
+    type: DataType.STRING(255),
+    field: 'payout_card_holder',
+    allowNull: true,
+  })
+  payoutCardHolder: string;
 
   @Column(DataType.VIRTUAL)
   carsCount: number;

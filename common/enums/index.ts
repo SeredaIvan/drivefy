@@ -59,3 +59,8 @@ export enum ExpenseCategory {
   INSURANCE = 'insurance',
   OTHER = 'other',
 }
+
+export enum PayoutMethod {
+  CARD = 'card',
+  IBAN = 'iban',
+}
