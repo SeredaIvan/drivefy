@@ -1,13 +1,19 @@
 stages:
   - lint
-  # - test
   - build
+  - test
   - deploy
 
+workflow:
+  rules:
+    # Disable pipelines on Merge Request creation/updates to avoid duplicates
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    # Run pipelines on standard branch pushes
+    - if: $CI_PIPELINE_SOURCE == "push"
+
 # ─────────────────────────────────────────────
-# LINT — runs on every branch and on master.
-# Fails the pipeline on any ESLint error
-# (warnings do not fail).
+# LINT — runs on every branch if files changed, and always on master
 # ─────────────────────────────────────────────
 lint:backend:
   stage: lint
@@ -21,10 +27,10 @@ lint:backend:
     - npm ci
     - npm run lint
   rules:
+    - if: $CI_COMMIT_BRANCH == "master"
     - changes:
         - backend/**/*
         - common/**/*
-    - if: $CI_COMMIT_BRANCH == "master"
 
 lint:frontend:
   stage: lint
@@ -38,16 +44,13 @@ lint:frontend:
     - npm ci
     - npm run lint
   rules:
+    - if: $CI_COMMIT_BRANCH == "master"
     - changes:
         - site/**/*
         - common/**/*
-    - if: $CI_COMMIT_BRANCH == "master"
 
 # ─────────────────────────────────────────────
-# BUILD CHECK — on every branch EXCEPT master:
-# verify both images build successfully, nothing
-# is deployed. Uses the host Docker daemon via the
-# mounted /var/run/docker.sock (no dind, no registry).
+# BUILD — runs on every branch if files changed, and always on master
 # ─────────────────────────────────────────────
 build:backend:
   stage: build
@@ -55,39 +58,57 @@ build:backend:
   script:
     - docker build --target production -f backend/Dockerfile .
   rules:
-    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "master"
+    - if: $CI_COMMIT_BRANCH == "master"
+    - changes:
+        - backend/**/*
+        - common/**/*
+        - backend/Dockerfile
 
 build:frontend:
   stage: build
   image: docker:26
   script:
-    - docker build --target production
-        --build-arg NEXT_PUBLIC_API_URL=http://localhost/api
-        -f site/Dockerfile site
+    - docker build --target production --build-arg NEXT_PUBLIC_API_URL=http://localhost/api -f site/Dockerfile site
   rules:
-    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "master"
+    - if: $CI_COMMIT_BRANCH == "master"
+    - changes:
+        - site/**/*
+        - common/**/*
+        - site/Dockerfile
 
 # ─────────────────────────────────────────────
-# TEST (disabled for now)
+# TEST — runs ONLY on master
 # ─────────────────────────────────────────────
-# test:backend:
-#   stage: test
-#   image: node:20-alpine
-#   cache:
-#     key: backend-$CI_COMMIT_REF_SLUG
-#     paths:
-#       - backend/node_modules/
-#   script:
-#     - cd backend && npm ci && npm run test
-#   rules:
-#     - changes:
-#         - backend/**/*
+test:backend:
+  stage: test
+  image: node:20-alpine
+  cache:
+    key: backend-test
+    paths:
+      - backend/node_modules/
+  script:
+    - cd backend
+    - npm ci
+    - npm run test
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+
+test:frontend:
+  stage: test
+  image: node:20-alpine
+  cache:
+    key: frontend-test
+    paths:
+      - site/node_modules/
+  script:
+    - cd site
+    - npm ci
+    - npm run test
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
 
 # ─────────────────────────────────────────────
-# DEPLOY — runner lives on the same VPS as the app.
-# No container registry on git.ztu.edu.ua, so we SSH
-# to the host, pull latest code, rebuild images locally,
-# run DB migrations, restart the stack.
+# DEPLOY — runs ONLY on master
 # ─────────────────────────────────────────────
 deploy:production:
   stage: deploy
@@ -113,5 +134,5 @@ deploy:production:
   environment:
     name: production
     url: https://$DEPLOY_HOST
-  only:
-    - master
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
