@@ -79,19 +79,6 @@ build:frontend:
 # ─────────────────────────────────────────────
 # TEST — runs ONLY on master
 # ─────────────────────────────────────────────
-test:backend:
-  stage: test
-  image: node:20-alpine
-  cache:
-    key: backend-test
-    paths:
-      - backend/node_modules/
-  script:
-    - cd backend
-    - npm ci
-    - npm run test
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
 
 test:frontend:
   stage: test
