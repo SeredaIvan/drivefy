@@ -39,7 +39,7 @@ interface CarDetailsModalProps {
   onEdit: (car: ICar) => void;
   onInsuranceEdit: (car: ICar) => void;
   onAddMaintenance: (car: ICar) => void;
-  isOwner: boolean;
+  canManage: boolean;
 }
 
 const CustomArrow = ({ type, onClick }: { type: 'left' | 'right'; onClick?: () => void }) => (
@@ -58,7 +58,7 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
   onEdit,
   onInsuranceEdit,
   onAddMaintenance,
-  isOwner,
+  canManage,
 }) => {
   const { data: disabledRanges, isLoading } = useGetCarDisabledRangesQuery(car?.id as string, {
     skip: !car?.id || !isOpen,
@@ -129,8 +129,8 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
     >
       <div className="flex flex-col gap-6 pt-4">
         {/* Actions */}
-        {isOwner && (
-          <Space>
+        <Space>
+          {canManage && (
             <Button
               icon={<EditOutlined />}
               onClick={() => {
@@ -140,26 +140,26 @@ export const CarDetailsModal: React.FC<CarDetailsModalProps> = ({
             >
               Редагувати
             </Button>
-            <Button
-              icon={<SafetyCertificateOutlined />}
-              onClick={() => {
-                onClose();
-                onInsuranceEdit(car);
-              }}
-            >
-              Страховка
-            </Button>
-            <Button
-              icon={<ToolOutlined />}
-              onClick={() => {
-                onClose();
-                onAddMaintenance(car);
-              }}
-            >
-              Додати ТО
-            </Button>
-          </Space>
-        )}
+          )}
+          <Button
+            icon={<SafetyCertificateOutlined />}
+            onClick={() => {
+              onClose();
+              onInsuranceEdit(car);
+            }}
+          >
+            Страховка
+          </Button>
+          <Button
+            icon={<ToolOutlined />}
+            onClick={() => {
+              onClose();
+              onAddMaintenance(car);
+            }}
+          >
+            Додати ТО
+          </Button>
+        </Space>
 
         {images.length === 0 ? (
           <div className="w-full rounded-xl overflow-hidden bg-gray-50 border border-gray-200 flex items-center justify-center p-8">

@@ -11,6 +11,8 @@ interface RentalDetailsModalProps {
   visible: boolean;
   rental: IRental | null;
   isLoading: boolean;
+  /** Owner/admin — may confirm/reject/issue/return/cancel. Employees view only. */
+  canManage: boolean;
   onCancel: () => void;
   onAction: (action: RentalAction, id: number) => void;
 }
@@ -19,6 +21,7 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
   visible,
   rental,
   isLoading,
+  canManage,
   onCancel,
   onAction,
 }) => {
@@ -105,7 +108,8 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
           <Button onClick={onCancel}>Закрити</Button>
 
           {/* Manual-confirmation reservations awaiting company approval */}
-          {rental.needsConfirmation &&
+          {canManage &&
+            rental.needsConfirmation &&
             !rental.isConfirmed &&
             rental.status === RentalStatus.PENDING && (
               <>
@@ -122,7 +126,7 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
               </>
             )}
 
-          {rental.status === RentalStatus.AWAITING_PICKUP && (
+          {canManage && rental.status === RentalStatus.AWAITING_PICKUP && (
             <>
               <Button danger onClick={() => onAction('cancel', rental.id)} loading={isLoading}>
                 Скасувати
@@ -137,7 +141,7 @@ export const RentalDetailsModal: React.FC<RentalDetailsModalProps> = ({
             </>
           )}
 
-          {rental.status === RentalStatus.ACTIVE && (
+          {canManage && rental.status === RentalStatus.ACTIVE && (
             <>
               <Button danger onClick={() => onAction('cancel', rental.id)} loading={isLoading}>
                 Скасувати оренду

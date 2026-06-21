@@ -44,6 +44,8 @@ export class UsersController {
   @Get('company-employees')
   @ApiOperation({ summary: 'Get all employees of the current user company' })
   async getCompanyEmployees(@CurrentUser() user: AuthUser, @Query() query: UserQueryDto) {
+    // All staff (including employees) may view the company roster; creating,
+    // editing and deleting staff is restricted in the mutation endpoints below.
     const companyId = this.resolveCompanyId(user);
     return this.usersService.findAllEmployeesByCompany(companyId, query);
   }

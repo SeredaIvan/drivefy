@@ -12,7 +12,8 @@ interface PickupPointsTableProps {
   data: IPickupPoint[];
   total: number;
   searchParams: any;
-  isOwner: boolean;
+  /** Owner/admin — may edit or delete locations. */
+  canManage: boolean;
   onEdit: (point: IPickupPoint) => void;
   onDelete: (id: number) => void;
   onChange: (pagination: any, filters: any, sorter: any) => void;
@@ -22,7 +23,7 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
   data,
   total,
   searchParams,
-  isOwner,
+  canManage,
   onEdit,
   onDelete,
   onChange,
@@ -79,7 +80,7 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
       key: 'actions',
       render: (_: unknown, record: IPickupPoint) => (
         <Space size="middle">
-          {isOwner && (
+          {canManage ? (
             <>
               <Button type="text" icon={<EditOutlined />} onClick={() => onEdit(record)} />
               <Popconfirm
@@ -91,8 +92,9 @@ export const PickupPointsTable: React.FC<PickupPointsTableProps> = ({
                 <Button type="text" danger icon={<DeleteOutlined />} />
               </Popconfirm>
             </>
+          ) : (
+            <span className="text-gray-400 text-xs">Тільки перегляд</span>
           )}
-          {!isOwner && <span className="text-gray-400 text-xs">Тільки перегляд</span>}
         </Space>
       ),
     },

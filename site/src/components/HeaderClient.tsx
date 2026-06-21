@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
-import { selectCurrentUser, selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+import { selectCurrentUser, selectIsAuthInitialized } from '@/store/auth.slice';
+import { usePermission, Permission } from '@/common/permissions';
 import { useProfileLogic } from '@/features/users/hooks/useProfileLogic';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { ICity, IUser } from '@common';
@@ -26,7 +27,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const userStore = useSelector(selectCurrentUser);
-  const isStaffStore = useSelector(selectIsStaff);
+  const isStaffStore = usePermission(Permission.ACCESS_WORKSPACE);
   const isInitialized = useSelector(selectIsAuthInitialized);
 
   const favoritesCount = useSelector(selectFavoritesItems).length;

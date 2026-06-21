@@ -40,7 +40,7 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({
           <Title level={2}>Точки видачі</Title>
           <p className="text-gray-500">Керуйте локаціями, де клієнти можуть забрати авто</p>
         </div>
-        {state.isOwner && (
+        {state.canManage && (
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -66,7 +66,7 @@ export const PickupPointsManagement: React.FC<PickupPointsManagementProps> = ({
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
-        isOwner={state.isOwner}
+        canManage={state.canManage}
         onEdit={handlers.showModal}
         onDelete={handlers.handleDelete}
         onChange={handlers.handleTableChange}

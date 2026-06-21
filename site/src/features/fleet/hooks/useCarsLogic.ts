@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
+import { selectCurrentUser } from '@/store/auth.slice';
+import { usePermission, Permission } from '@/common/permissions';
 import {
   useCreateCarMutation,
   useUpdateCarMutation,
@@ -34,7 +35,9 @@ export const useCarsLogic = () => {
   const currentSearchParams = useSearchParams();
 
   const user = useSelector(selectCurrentUser);
-  const isOwner = useSelector(selectIsOwner);
+  // Owner + admin may manage the fleet (create/edit/delete cars); employees
+  // keep operational access (insurance, ТО, expenses) handled elsewhere.
+  const canManage = usePermission(Permission.MANAGE_FLEET);
 
   const [createCar, { isLoading: isCreating }] = useCreateCarMutation();
   const [updateCar, { isLoading: isUpdating }] = useUpdateCarMutation();
@@ -257,7 +260,7 @@ export const useCarsLogic = () => {
       selectedBrandId,
       selectedStatus,
       user,
-      isOwner,
+      canManage,
     },
     data: {
       brands,
