@@ -35,7 +35,7 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       title: 'Автомобіль',
       key: 'car',
       render: (_, record) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <span className="font-medium text-brand-navy">
             {record.car?.carBrand?.name} {record.car?.carModel?.name}
           </span>
@@ -47,7 +47,7 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       title: 'Клієнт',
       key: 'client',
       render: (_, record) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <span className="font-medium">
             {record.client?.name} {record.client?.surname}
           </span>
@@ -59,7 +59,7 @@ export const RentalsTable: React.FC<RentalsTableProps> = ({
       title: 'Період',
       key: 'period',
       render: (_, record) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <span className="text-sm">
             {dayjs(record.start_date).format('DD.MM.YY')} -{' '}
             {dayjs(record.end_date).format('DD.MM.YY')}

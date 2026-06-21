@@ -1,6 +1,6 @@
 import { RentalStatus } from '@common/enums';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsInt, IsEnum, Min, IsUUID } from 'class-validator';
+import { IsOptional, IsInt, IsEnum, Min, IsUUID, IsString, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class FindRentsQueryDto {
@@ -44,4 +44,22 @@ export class FindRentsQueryDto {
   @IsOptional()
   @Type(() => Boolean)
   isPaid?: boolean;
+
+  @ApiPropertyOptional({ description: 'Free-text search: rental id, client (name/phone), car (brand/model/plate)' })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiPropertyOptional({
+    description: 'Field to sort by',
+    enum: ['id', 'start_date', 'end_date', 'total_amount', 'status', 'createdAt'],
+  })
+  @IsOptional()
+  @IsIn(['id', 'start_date', 'end_date', 'total_amount', 'status', 'createdAt'])
+  sortBy?: string;
+
+  @ApiPropertyOptional({ description: 'Sort direction', enum: ['ASC', 'DESC'] })
+  @IsOptional()
+  @IsIn(['ASC', 'DESC'])
+  sortOrder?: 'ASC' | 'DESC';
 }
