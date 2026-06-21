@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
+import { selectCurrentUser } from '@/store/auth.slice';
+import { usePermission, Permission } from '@/common/permissions';
 import {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
@@ -23,7 +24,9 @@ export const useEmployeesLogic = () => {
   const currentSearchParams = useSearchParams();
 
   const user = useSelector(selectCurrentUser);
-  const isOwner = useSelector(selectIsOwner);
+  // Owner + admin may manage staff (the backend further restricts admins from
+  // editing other admins/owners and from creating admins).
+  const canManage = usePermission(Permission.MANAGE_EMPLOYEES);
 
   const [createEmployee, { isLoading: isCreating }] = useCreateEmployeeMutation();
   const [updateEmployee, { isLoading: isUpdating }] = useUpdateEmployeeMutation();
@@ -124,7 +127,7 @@ export const useEmployeesLogic = () => {
       isCreating,
       isUpdating,
       editingEmployee,
-      isOwner,
+      canManage,
       user,
     },
     data: {

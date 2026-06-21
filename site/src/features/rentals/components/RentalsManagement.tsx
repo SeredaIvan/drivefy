@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { Typography } from 'antd';
+import { usePermission, Permission } from '@/common/permissions';
 import { useRentalsLogic } from '../hooks/useRentalsLogic';
 import { useGetRentalByIdQuery } from '../api/rentals.api';
 import { RentalsTable } from './RentalsTable';
@@ -22,6 +23,9 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({
   searchParams,
 }) => {
   const { state, handlers } = useRentalsLogic();
+  // Employees may view rentals but not act on them (issue/return is done on the
+  // dedicated Handover screen); owners/admins get the full action set here.
+  const canManage = usePermission(Permission.MANAGE_RENTALS);
 
   // Deep-link support: `?rentalId=` (e.g. from the dashboard's recent reviews)
   // fetches that rental and opens the details modal automatically.
@@ -66,6 +70,7 @@ export const RentalsManagement: React.FC<RentalsManagementProps> = ({
         visible={state.isModalVisible}
         rental={state.selectedRental}
         isLoading={state.isLoading}
+        canManage={canManage}
         onCancel={handlers.closeDetails}
         onAction={handlers.handleAction}
       />

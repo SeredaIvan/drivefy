@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { selectIsStaff, selectIsAuthInitialized } from '@/store/auth.slice';
+import { selectIsAuthInitialized } from '@/store/auth.slice';
+import { usePermission, Permission } from '@/common/permissions';
 import { NavLink } from './ui/NavLink';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
  */
 export const StaffActions = ({ initialIsStaff = false }: Props) => {
   const [mounted, setMounted] = useState(false);
-  const isStaffStore = useSelector(selectIsStaff);
+  const isStaffStore = usePermission(Permission.ACCESS_WORKSPACE);
   const isInitialized = useSelector(selectIsAuthInitialized);
 
   useEffect(() => {

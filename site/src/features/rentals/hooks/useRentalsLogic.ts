@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { selectCurrentUser, selectIsOwner } from '@/store/auth.slice';
+import { selectCurrentUser } from '@/store/auth.slice';
 import {
   useUpdateRentalMutation,
   useCancelRentalMutation,
@@ -25,7 +25,6 @@ export const useRentalsLogic = () => {
   const currentSearchParams = useSearchParams();
 
   const user = useSelector(selectCurrentUser);
-  const isOwner = useSelector(selectIsOwner);
 
   const [updateRental, { isLoading: isUpdating }] = useUpdateRentalMutation();
   const [cancelRental, { isLoading: isCancelling }] = useCancelRentalMutation();
@@ -123,7 +122,6 @@ export const useRentalsLogic = () => {
     state: {
       isModalVisible,
       selectedRental,
-      isOwner,
       user,
       isLoading:
         isUpdating ||

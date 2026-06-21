@@ -30,7 +30,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           <Title level={2}>Персонал</Title>
           <p className="text-gray-500">Керуйте командою вашої компанії</p>
         </div>
-        {state.isOwner && (
+        {state.canManage && (
           <Button
             type="primary"
             icon={<PlusOutlined />}

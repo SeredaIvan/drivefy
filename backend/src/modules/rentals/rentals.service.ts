@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { WhereOptions } from 'sequelize';
+import { Op, WhereOptions } from 'sequelize';
 import { Rental } from '../../models/rental.model';
 import { User } from '../../models/user.model';
 import { Car } from '../../models/car.model';
@@ -74,7 +74,7 @@ export class RentalsService {
   async findAll(
     query: FindRentsQueryDto,
   ): Promise<{ items: any[]; total: number; page: number; limit: number }> {
-    const { page = 1, limit = 30, clientId, carId, status, isPaid, companyId } = query;
+    const { page = 1, limit = 30, clientId, carId, status, isPaid, companyId, search } = query;
     const offset = (page - 1) * limit;
 
     const where: WhereOptions = {};
@@ -92,6 +92,30 @@ export class RentalsService {
       where.isPaid = isPaid;
     }
 
+    // Free-text search across rental id, client (name/surname/phone) and car
+    // (brand/model/plate). Association columns use Sequelize's `$path$` syntax.
+    const term = search?.trim();
+    if (term) {
+      const like = { [Op.iLike]: `%${term}%` };
+      const or: any[] = [
+        { '$client.name$': like },
+        { '$client.surname$': like },
+        { '$client.phone$': like },
+        { '$car.licensePlate$': like },
+        { '$car.carBrand.name$': like },
+        { '$car.carModel.name$': like },
+      ];
+      const asId = Number(term.replace(/^#/, ''));
+      if (Number.isInteger(asId) && asId > 0) {
+        or.push({ id: asId });
+      }
+      (where as any)[Op.or] = or;
+    }
+
+    // Whitelisted in the DTO; default to newest first.
+    const sortBy = query.sortBy ?? 'id';
+    const sortOrder = query.sortOrder ?? 'DESC';
+
     const { rows, count } = await this.rentalModel.findAndCountAll({
       where,
       limit,
@@ -103,6 +127,10 @@ export class RentalsService {
           model: Car,
           as: 'car',
           ...(companyId ? { where: { companyId }, required: true } : {}),
+          include: [
+            { model: CarBrand, as: 'carBrand' },
+            { model: CarModel, as: 'carModel' },
+          ],
         },
         { model: User, as: 'employee' },
         { model: Fine, as: 'fines' },
@@ -110,7 +138,10 @@ export class RentalsService {
         { model: Review, as: 'reviews' },
       ],
       distinct: true,
-      order: [['id', 'DESC']],
+      // `subQuery: false` lets the `$association$` search clauses resolve against
+      // the joined tables while still paginating correctly.
+      subQuery: false,
+      order: [[sortBy, sortOrder]],
     });
 
     return {

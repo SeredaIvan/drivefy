@@ -20,7 +20,7 @@ interface FleetTableProps {
   data: ICar[];
   total: number;
   searchParams: any;
-  isOwner: boolean;
+  canManage: boolean;
   onEdit: (car: ICar) => void;
   onDelete: (id: string) => void;
   onInsuranceEdit: (car: ICar) => void;
@@ -33,7 +33,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
   data,
   total,
   searchParams,
-  isOwner,
+  canManage,
   onEdit,
   onDelete,
   onInsuranceEdit,
@@ -174,7 +174,7 @@ export const FleetTable: React.FC<FleetTableProps> = ({
                 <Button type="text" icon={<DollarOutlined />} />
               </Tooltip>
             </Dropdown>
-            {isOwner && (
+            {canManage && (
               <>
                 <Button type="text" icon={<EditOutlined />} onClick={() => onEdit(record)} />
                 <Popconfirm

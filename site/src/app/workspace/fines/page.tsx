@@ -13,6 +13,7 @@ import {
   App,
   Popconfirm,
 } from 'antd';
+import { usePermission, Permission } from '@/common/permissions';
 import { HistoryOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { formatApiError } from '@common';
@@ -28,6 +29,8 @@ const { Title } = Typography;
 
 export default function FinesPage() {
   const { message } = App.useApp();
+  // Employees may review fines and their history, but not edit or delete them.
+  const canManage = usePermission(Permission.MANAGE_FINES);
   const { data: fines = [], isLoading } = useGetCompanyFinesQuery();
   const [updateFine, { isLoading: updating }] = useUpdateFineMutation();
   const [deleteFine] = useDeleteFineMutation();
@@ -118,15 +121,24 @@ export default function FinesPage() {
             icon={<HistoryOutlined />}
             onClick={() => setHistoryFineId(f.id)}
           />
-          <Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEdit(f)} />
-          <Popconfirm
-            title="Видалити штраф?"
-            onConfirm={() => onDelete(f.id)}
-            okText="Так"
-            cancelText="Ні"
-          >
-            <Button type="text" size="small" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
+          {canManage && (
+            <>
+              <Button
+                type="text"
+                size="small"
+                icon={<EditOutlined />}
+                onClick={() => openEdit(f)}
+              />
+              <Popconfirm
+                title="Видалити штраф?"
+                onConfirm={() => onDelete(f.id)}
+                okText="Так"
+                cancelText="Ні"
+              >
+                <Button type="text" size="small" danger icon={<DeleteOutlined />} />
+              </Popconfirm>
+            </>
+          )}
         </div>
       ),
     },

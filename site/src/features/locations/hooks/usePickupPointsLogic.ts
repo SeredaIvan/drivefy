@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Form, App } from 'antd';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { selectIsOwner } from '@/store/auth.slice';
+import { usePermission, Permission } from '@/common/permissions';
 import {
   useCreatePickupPointMutation,
   useUpdatePickupPointMutation,
@@ -26,7 +25,8 @@ export const usePickupPointsLogic = () => {
   const pathname = usePathname();
   const currentSearchParams = useSearchParams();
 
-  const isOwner = useSelector(selectIsOwner);
+  // Owner + admin may manage locations; employees get read-only access.
+  const canManage = usePermission(Permission.MANAGE_LOCATIONS);
 
   const [createPoint, { isLoading: isCreating }] = useCreatePickupPointMutation();
   const [updatePoint, { isLoading: isUpdating }] = useUpdatePickupPointMutation();
@@ -199,7 +199,7 @@ export const usePickupPointsLogic = () => {
       isCreating,
       isUpdating,
       editingPoint,
-      isOwner,
+      canManage,
       watchedCityName,
       mapPoints,
       sortedCities,

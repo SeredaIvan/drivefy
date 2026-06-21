@@ -44,7 +44,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
   const { state, data, forms, handlers } = useCarsLogic();
 
   const {
-    isOwner,
+    canManage,
     editingCar,
     isModalVisible,
     isDetailsModalVisible,
@@ -122,7 +122,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
           <Title level={2}>Автомобілі</Title>
           <p className="text-gray-500">Керуйте автопарком вашої компанії</p>
         </div>
-        {isOwner && (
+        {canManage && (
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -149,7 +149,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
         data={initialData.items}
         total={initialData.total}
         searchParams={searchParams}
-        isOwner={isOwner}
+        canManage={canManage}
         onEdit={handlers.showModal}
         onDelete={handlers.handleDelete}
         onInsuranceEdit={handlers.showInsuranceModal}
@@ -172,7 +172,7 @@ export const FleetManagement: React.FC<FleetManagementProps> = ({ initialData, s
         onEdit={handlers.showModal}
         onInsuranceEdit={handlers.showInsuranceModal}
         onAddMaintenance={handlers.showMaintenanceModal}
-        isOwner={isOwner}
+        canManage={canManage}
       />
 
       <MaintenanceModal

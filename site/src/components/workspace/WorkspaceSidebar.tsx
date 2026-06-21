@@ -3,9 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useSelector } from 'react-redux';
 import { NavLink } from '@/components/ui/NavLink';
-import { selectIsOwner, selectIsAdmin } from '@/store/auth.slice';
+import { usePermissions, Permission } from '@/common/permissions';
 
 interface WorkspaceSidebarProps {
   /** Called when a navigation link is clicked — used to close the mobile drawer. */
@@ -15,9 +14,8 @@ interface WorkspaceSidebarProps {
 const linkClass = 'flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition-all';
 
 export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }) => {
-  const isOwner = useSelector(selectIsOwner);
-  const isAdmin = useSelector(selectIsAdmin);
-  const canManageTeam = isOwner || isAdmin;
+  // Navigation visibility is resolved through the central permission catalogue.
+  const { can } = usePermissions();
 
   const item = (label: string) => (isActive: boolean) => (
     <span
@@ -42,7 +40,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }
       </div>
 
       <nav className="flex-1 p-6 flex flex-col gap-2 overflow-y-auto">
-        {canManageTeam && (
+        {can(Permission.VIEW_DASHBOARD) && (
           <NavLink
             href="/workspace"
             className={linkClass}
@@ -53,17 +51,16 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }
           </NavLink>
         )}
 
-        {canManageTeam && (
-          <NavLink
-            href="/workspace/employees"
-            className={linkClass}
-            activeClassName="bg-white/10"
-            exact={false}
-            onClick={onNavigate}
-          >
-            {item('Співробітники')}
-          </NavLink>
-        )}
+        {/* All staff may view the roster; managing it is gated inside the page. */}
+        <NavLink
+          href="/workspace/employees"
+          className={linkClass}
+          activeClassName="bg-white/10"
+          exact={false}
+          onClick={onNavigate}
+        >
+          {item('Співробітники')}
+        </NavLink>
 
         <NavLink
           href="/workspace/pickup-points"
@@ -115,17 +112,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }
           {item('Штрафи')}
         </NavLink>
 
-        <NavLink
-          href="/workspace/analytics"
-          className={linkClass}
-          activeClassName="bg-white/10"
-          exact={false}
-          onClick={onNavigate}
-        >
-          {item('Аналітика')}
-        </NavLink>
-
-        {isOwner && (
+        {can(Permission.MANAGE_COMPANY) && (
           <NavLink
             href="/workspace/settings"
             className={linkClass}
@@ -138,24 +125,6 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({ onNavigate }
         )}
 
         <div className="mt-auto pt-6 border-t border-white/5 flex flex-col gap-2">
-          <NavLink
-            href="/account/bookings"
-            className={linkClass}
-            activeClassName="bg-white/10"
-            onClick={onNavigate}
-          >
-            {item('Мої бронювання')}
-          </NavLink>
-
-          <NavLink
-            href="/account/finances"
-            className={linkClass}
-            activeClassName="bg-white/10"
-            onClick={onNavigate}
-          >
-            {item('Фінанси')}
-          </NavLink>
-
           <Link href="/" onClick={onNavigate} className={`${linkClass} text-sm text-gray-400`}>
             Повернутися на сайт
           </Link>
