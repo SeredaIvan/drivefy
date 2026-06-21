@@ -135,8 +135,7 @@ export class FineService {
 
   async create(dto: CreateFineDto, user: AuthUser): Promise<Fine> {
     await this.assertRentalCompany(dto.rentalId, user);
-
-    const fine = await this.fineModel.create(dto as any);
+    const fine = await this.fineModel.create(dto);
 
     await this.recordHistory(
       FineHistoryAction.CREATE,
@@ -168,8 +167,7 @@ export class FineService {
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException('Немає змін для збереження');
     }
-
-    await fine.update(dto as any);
+    await fine.update(dto);
     await this.recordHistory(FineHistoryAction.UPDATE, fine.id, fine.rentalId, changes, user);
 
     return fine;

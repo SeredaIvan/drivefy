@@ -45,7 +45,9 @@ export class FindRentsQueryDto {
   @Type(() => Boolean)
   isPaid?: boolean;
 
-  @ApiPropertyOptional({ description: 'Free-text search: rental id, client (name/phone), car (brand/model/plate)' })
+  @ApiPropertyOptional({
+    description: 'Free-text search: rental id, client (name/phone), car (brand/model/plate)',
+  })
   @IsOptional()
   @IsString()
   search?: string;
