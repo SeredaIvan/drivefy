@@ -81,6 +81,8 @@ export const FleetTable: React.FC<FleetTableProps> = ({
       title: 'Клас',
       dataIndex: ['type', 'name'],
       key: 'type',
+      sorter: true,
+      sortOrder: getSortOrder(searchParams.sortBy as string, 'type.name', searchParams.sortOrder),
     },
     {
       title: 'Ціна/день',

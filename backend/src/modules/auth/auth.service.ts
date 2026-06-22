@@ -1,6 +1,7 @@
 import { UserRole } from '@common/enums';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { UniqueConstraintError } from 'sequelize';
 import { UsersService } from '../users/users.service';
 import { CompanyService } from '../company/company.service';
 
@@ -53,7 +54,6 @@ export class AuthService {
   async registerOwnerWithCompany(data: any) {
     const { company, ...userData } = data;
 
-    // Check if user already exists
     const existingUser = await this.usersService.findByEmail(userData.email);
     if (existingUser) {
       throw new UnauthorizedException(
@@ -61,7 +61,14 @@ export class AuthService {
       );
     }
 
-    // 1. Create User
+    // Check company name availability before creating anything to avoid orphaned users.
+    const nameConflict = await this.companyService.existsByName(company.name);
+    if (nameConflict) {
+      throw new ConflictException(
+        `Компанія з назвою "${company.name}" вже існує. Оберіть іншу назву.`,
+      );
+    }
+
     const hashedPassword = await bcrypt.hash(userData.password, 10);
     const user = await this.usersService.create({
       ...userData,
@@ -69,9 +76,19 @@ export class AuthService {
       role: UserRole.OWNER,
     });
 
-    // 2. Create Company and Link
-    const newCompany = await this.companyService.create(company);
-    await user.update({ companyId: newCompany.id });
+    try {
+      const newCompany = await this.companyService.create(company);
+      await user.update({ companyId: newCompany.id });
+    } catch (err) {
+      // Race condition: another request created the same company between our check and insert.
+      await user.destroy();
+      if (err instanceof UniqueConstraintError) {
+        throw new ConflictException(
+          `Компанія з назвою "${company.name}" вже існує. Оберіть іншу назву.`,
+        );
+      }
+      throw err;
+    }
 
     const { password: _p, ...result } = user.get({ plain: true });
     return result;

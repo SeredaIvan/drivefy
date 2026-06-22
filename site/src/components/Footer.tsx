@@ -57,7 +57,6 @@ export const Footer = () => {
           <nav className="flex flex-col gap-4">
             <Link href="/rent" className="text-gray-400 hover:text-brand-accent transition-colors">Оренда авто</Link>
             <Link href="/about" className="text-gray-400 hover:text-brand-accent transition-colors">Про нас</Link>
-            <Link href="/blog" className="text-gray-400 hover:text-brand-accent transition-colors">Блог</Link>
           </nav>
         </div>
 
