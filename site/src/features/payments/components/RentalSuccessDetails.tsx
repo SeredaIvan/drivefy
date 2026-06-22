@@ -75,7 +75,7 @@ export const RentalSuccessDetails: React.FC<RentalSuccessDetailsProps> = ({
           <div className="flex justify-between">
             <span className="text-gray-400">Пункт видачі</span>
             <Link
-              href={`/pickup/${pickup.id}`}
+              href={`/pickup-point/${pickup.id}`}
               className="font-bold text-brand-navy hover:text-brand-accent transition-colors underline decoration-dotted underline-offset-4 text-right"
             >
               {pickup.name}

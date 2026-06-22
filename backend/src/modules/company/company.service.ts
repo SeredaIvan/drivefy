@@ -84,6 +84,11 @@ export class CompanyService {
     return this.findOne(id, true);
   }
 
+  async existsByName(name: string): Promise<boolean> {
+    const count = await this.companyModel.count({ where: { name } });
+    return count > 0;
+  }
+
   async create(dto: CreateCompanyDto): Promise<Company> {
     return this.companyModel.create(dto as any);
   }

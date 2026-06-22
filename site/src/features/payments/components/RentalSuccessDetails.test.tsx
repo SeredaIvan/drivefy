@@ -42,7 +42,7 @@ describe('RentalSuccessDetails', () => {
     const carLink = screen.getByRole('link', { name: /Toyota Corolla/ });
     expect(carLink).toHaveAttribute('href', '/cars/car-9');
     const pickupLink = screen.getByRole('link', { name: /Центральний пункт/ });
-    expect(pickupLink).toHaveAttribute('href', '/pickup/10');
+    expect(pickupLink).toHaveAttribute('href', '/pickup-point/10');
   });
 
   it('hides the confirmation check icon when showConfirmation is false', () => {
